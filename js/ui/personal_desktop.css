@@ -4,6 +4,9 @@ body.personal-desktop:not(.workspace-disabled):not(.legacy-layout) #farm-panel,b
 body.personal-desktop:not(.workspace-disabled):not(.legacy-layout) #farm-panel { width: 460px; }
 body.personal-desktop:not(.workspace-disabled):not(.legacy-layout) #hud-profile-panel { width: 230px; height:auto; }
 body.personal-desktop:not(.workspace-disabled):not(.legacy-layout) #mobile-profile-side { display:flex; flex-direction:column; }
+body.personal-desktop:not(.workspace-disabled):not(.legacy-layout) #mobile-profile-row { flex-direction:column; align-items:stretch; }
+body.personal-desktop:not(.workspace-disabled):not(.legacy-layout) #hud-top-stats { flex-direction:column; gap:4px; }
+body.personal-desktop:not(.workspace-disabled):not(.legacy-layout) .player-level-info { flex-wrap:wrap; }
 body.personal-desktop:not(.workspace-disabled):not(.legacy-layout) #market { width: 460px; }
 .personal-desktop .personal-window-title { display: flex; justify-content: space-between; align-items: center; background: navy; color: white; font-weight: bold; padding: 3px 5px; cursor: move; touch-action: none; }
 .personal-window-title button { min-width: 24px; padding: 0 4px; color: black; }
@@ -12,8 +15,8 @@ body.personal-desktop:not(.workspace-disabled):not(.legacy-layout) #market { wid
 .personal-desktop #personal-taskbar { display: flex; gap: 5px; flex-wrap: wrap; position: fixed; bottom: 0; left: 0; right: 0; padding: 5px; background: silver; border-top: 2px solid white; z-index: 120; }
 body.personal-desktop:not(.workspace-disabled):not(.legacy-layout) #rest-dock { bottom: 46px; z-index: 121; }
 body.personal-desktop #farm-panel > .personal-window-title { order: -1; }
-body[data-wallpaper="meadow"] { background-color: #6f9676; }
-body[data-wallpaper="evening"] { background-color: #59617f; }
+body[data-wallpaper="meadow"] { background:#6f9676; background-image:linear-gradient(135deg,#6f9676,#adc49b); }
+body[data-wallpaper="evening"] { background:#59617f; background-image:linear-gradient(135deg,#35385d,#777395); }
 .options-popup fieldset label { display: block; margin: 6px 0; }
 .options-popup fieldset p { font-size: 11px; max-width: 240px; }
 #desktop-handbook { width: min(560px, 90vw); max-height: 80vh; overflow: auto; background: silver; color: #222; border: 3px outset white; }

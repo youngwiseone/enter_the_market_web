@@ -36,7 +36,7 @@ export function createPersonalDesktop({ state, saveState, isShopItemUnlocked }) 
     const wallpaper = make('select'); wallpaper.setAttribute('aria-label', 'Desktop wallpaper');
     for (const value of ['classic', 'meadow', 'evening']) { const option = make('option', value); option.value = value; wallpaper.append(option); }
     wallpaper.onchange = () => change({ wallpaper: wallpaper.value }); controls.wallpaper = wallpaper; options.append(wallpaper);
-    controls.names = [0, 1].map(i => { const label = make('label', `Farm ${i + 1} name `); const input = make('input'); input.maxLength = 32; input.onchange = () => { const names = prefs().names; names[i] = input.value; change({ names }); }; label.append(input); options.append(label); return input; });
+    controls.names = [0, 1].map(i => { const label = make('label', `Farm ${i + 1} name `); const input = make('input'); input.maxLength = 32; input.oninput = () => { const names = prefs().names; names[i] = input.value; updateDesktopPreference(state, { names }); saveState(); }; input.onchange = render; label.append(input); options.append(label); return input; });
     const reset = make('button', 'Reset window positions'); reset.type = 'button'; reset.onclick = () => { hidden.clear(); change({ positions: {} }); }; options.append(reset);
     document.querySelector('.options-popup')?.append(options);
     const taskbar = make('nav'); taskbar.id = 'personal-taskbar'; taskbar.setAttribute('aria-label', 'Desktop windows');

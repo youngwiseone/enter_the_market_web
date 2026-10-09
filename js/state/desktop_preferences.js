@@ -1,5 +1,6 @@
 export const DESKTOP_PANELS = ['farm-panel', 'hud-profile-panel', 'market'];
 export function normalizeDesktopPreferences(raw = {}) {
+  raw = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
   const positions = {};
   for (const id of DESKTOP_PANELS) {
     const point = raw.positions?.[id];

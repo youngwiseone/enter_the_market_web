@@ -556,7 +556,8 @@ export function renderMarketAction(deps) {
   const farmTitleEl = document.getElementById('farm-title');
 
   if (farmTitleEl) {
-    farmTitleEl.textContent = state.activeFarmId === FARM_SECONDARY_ID ? 'Farm 2' : 'Farm 1';
+    const farmIndex = state.activeFarmId === FARM_SECONDARY_ID ? 1 : 0;
+    farmTitleEl.textContent = String(state.player?.desktopPreferences?.names?.[farmIndex] || `Farm ${farmIndex + 1}`);
   }
   if (gridEl) {
     gridEl.classList.toggle('farm-two', state.activeFarmId === FARM_SECONDARY_ID);
