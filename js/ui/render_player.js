@@ -1,5 +1,6 @@
 import { resolveResourcePath } from '../content/resource_paths.js';
 import { getFarmSceneryPhase } from './farm_scenery_state.js';
+import { renderFarmMilestones } from './farm_milestones_ui.js';
 
 function getHudWeatherVisual(state) {
   const weatherId = String(state?.weather?.id || '').trim().toLowerCase();
@@ -268,6 +269,7 @@ export function renderHUDAction(deps) {
   } = deps;
 
   ensurePlayerProgressState();
+  renderFarmMilestones(state);
   updateNetWorth();
   const dayElems = document.querySelectorAll('#hud-day');
   const cashElems = document.querySelectorAll('#hud-cash');

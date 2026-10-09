@@ -1,0 +1,15 @@
+/* Small structures sit in the scenery strip, never over interactive tiles. */
+.farm-milestone-structures { position:absolute; inset:0 85px 0 0; overflow:hidden; pointer-events:none; }
+.farm-landmark { position:absolute; bottom:2px; image-rendering:pixelated; box-sizing:border-box; }
+.farm-landmark-fence { left:3px; width:75px; height:9px; border-top:2px solid #795034; border-bottom:2px solid #795034; background:repeating-linear-gradient(90deg,transparent 0 7px,#795034 7px 10px); transform:rotate(-3deg); }
+[data-farm-tier='established'] .farm-landmark-fence, [data-farm-tier='market'] .farm-landmark-fence { width:105px; border-color:#e7cc9c; background:repeating-linear-gradient(90deg,transparent 0 7px,#e7cc9c 7px 10px); transform:none; }
+.farm-landmark-sign { left:19px; bottom:10px; width:25px; height:9px; background:#ad7543; border:2px solid #593c27; box-shadow:0 5px 0 -2px #593c27; }
+[data-farm-tier='market'] .farm-landmark-sign { background:#fff3c1; border-color:#47694c; }
+.farm-landmark-tank { left:86px; width:13px; height:18px; border:2px solid #324e6c; border-radius:3px 3px 0 0; background:repeating-linear-gradient(0deg,#79aebd 0 4px,#457d94 4px 6px); }
+.farm-landmark-stall { left:116px; width:30px; height:17px; border:3px solid #b58a53; border-top:6px solid #db7253; background:repeating-linear-gradient(90deg,#f8d99d 0 5px,#da7253 5px 10px) top / 100% 3px no-repeat; }
+.farm-landmark-crate { left:157px; width:14px; height:11px; border:2px solid #6d442d; background:repeating-linear-gradient(0deg,#c29a64 0 2px,#835333 2px 3px); }
+.farm-landmark-flowers { left:182px; width:18px; height:5px; background:#689647; box-shadow:0 -3px #dc94bc,5px -6px 0 -1px #f9df86; }
+.farm-landmark-mailbox { left:215px; bottom:6px; width:11px; height:8px; background:#74a7c0; border:2px solid #3b5769; box-shadow:0 6px 0 -3px #6b4a35; }
+[data-farm-number='2'] .farm-landmark-fence { border-color:#8ba6d1; background:repeating-linear-gradient(90deg,transparent 0 7px,#8ba6d1 7px 10px); }
+[data-farm-number='2'] .farm-landmark-sign { background:#bac8ef; }
+@media (prefers-reduced-motion:reduce) { .farm-scenery * { animation:none !important; } }

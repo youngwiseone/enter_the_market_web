@@ -12,3 +12,19 @@ export function getFarmSceneryPhase(state) {
   if (progress < 0.75) return 'afternoon';
   return 'evening';
 }
+
+// Derived from existing saved achievements: no new migration or cash-spending
+// requirement, and selling down inventory never removes an earned upgrade.
+export function getFarmMilestones(state) {
+  const sold = Math.max(0, Number(state?.totalItemsSold) || 0);
+  const chapter = state?.player?.cookingChapter || {};
+  const keepsakes = Array.isArray(chapter.keepsakes) ? chapter.keepsakes : [];
+  const trading = sold >= 100 || !!state?.goalsClaimed?.['cash-1000000-boost'] || !!state?.goalFlags?.cash_millionaire;
+  return {
+    tier: trading ? 'market' : sold >= 25 ? 'established' : 'opening',
+    farm: Number(state?.activeFarmId) === 2 ? 2 : 1,
+    restaurant: Number(chapter.stage) >= 3 || keepsakes.includes('restaurant-crate'),
+    flowers: keepsakes.includes('bea-flowers'),
+    mailbox: keepsakes.includes('rowan-mailbox')
+  };
+}

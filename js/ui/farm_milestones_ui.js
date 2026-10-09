@@ -1,0 +1,36 @@
+import { getFarmMilestones } from './farm_scenery_state.js';
+
+export function ensureFarmSceneryStyles() {
+  if (document.getElementById('farm-milestones-styles')) return;
+  const link = document.createElement('link');
+  link.id = 'farm-milestones-styles';
+  link.rel = 'stylesheet';
+  link.href = new URL('../../css/farm_milestones.css', import.meta.url).href;
+  document.head.appendChild(link);
+}
+
+export function renderFarmMilestones(state) {
+  ensureFarmSceneryStyles();
+  const milestones = getFarmMilestones(state);
+  for (const scenery of document.querySelectorAll('.farm-scenery')) {
+    scenery.dataset.farmTier = milestones.tier;
+    scenery.dataset.farmNumber = String(milestones.farm);
+    let structures = scenery.querySelector('.farm-milestone-structures');
+    if (!structures) {
+      structures = document.createElement('span');
+      structures.className = 'farm-milestone-structures';
+      scenery.appendChild(structures);
+    }
+    const features = ['fence', 'sign', ...(milestones.tier !== 'opening' ? ['tank'] : []), ...(milestones.tier === 'market' ? ['stall'] : []), ...(milestones.restaurant ? ['crate'] : []), ...(milestones.flowers ? ['flowers'] : []), ...(milestones.mailbox ? ['mailbox'] : [])];
+    const key = features.join(',');
+    if (structures.dataset.features !== key) {
+      structures.replaceChildren(...features.map(feature => {
+        const element = document.createElement('span');
+        element.className = `farm-landmark farm-landmark-${feature}`;
+        return element;
+      }));
+      structures.dataset.features = key;
+    }
+    scenery.title = `Farm ${milestones.farm}: ${milestones.tier === 'opening' ? 'First plantings — sell 25 items to repair the fence and add a water tank' : milestones.tier === 'established' ? 'Established garden — sell 100 items to build a market stall' : 'Market garden — your trading achievement built a stall'}${milestones.restaurant ? '. Mina’s restaurant collection crate' : ''}${milestones.flowers ? '. Bea’s flowers' : ''}${milestones.mailbox ? '. Rowan’s mailbox' : ''}.`;
+  }
+}
