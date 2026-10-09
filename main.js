@@ -1,4 +1,4 @@
-import { createPersonalDesktop } from './js/ui/personal_desktop.js';
+import { createPersonalDesktop } from './js/ui/personal_desktop.js?v=88';
 import { createTradingNotebookUI } from './js/ui/trading_notebook_ui.js';
 import { createCookingController } from './js/controllers/cooking_controller.js';
 import { createCookingChapterUi } from './js/ui/cooking_chapter_ui.js?v=87';
@@ -2282,7 +2282,7 @@ function attachEventHandlers() {
  * Main entry point. Called when the DOM is fully loaded. Loads state,
  * attaches event handlers, selects the default tab and renders the UI.
  */
-const personalDesktop = createPersonalDesktop({ state, saveState, isShopItemUnlocked });
+const personalDesktop = createPersonalDesktop({ state, saveState, isShopItemUnlocked, onLayoutChange: updateGridSize });
 const tradingNotebook = createTradingNotebookUI({ state, host: document.getElementById('notebook-host'), saveState,
   getCellInsight: index => getSelectedGridItemInsightDataAction({ state, selectedGridCellIndex: index,
     getPlantGrowthState, getGridRarity, getRarityMultiplier, getActiveFarmSellMultiplier })

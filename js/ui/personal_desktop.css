@@ -1,4 +1,5 @@
 .personal-window-title { display: none; }
+
 body.personal-desktop:not(.workspace-disabled):not(.legacy-layout) #market-layout { display: block; min-height: calc(100vh - 100px); }
 body.personal-desktop:not(.workspace-disabled):not(.legacy-layout) #farm-panel,body.personal-desktop:not(.workspace-disabled):not(.legacy-layout) #hud-profile-panel,body.personal-desktop:not(.workspace-disabled):not(.legacy-layout) #market { position: fixed; margin: 0; z-index: 50; max-height: calc(100vh - 115px); overflow: auto; background: silver; padding: 5px; box-shadow: 2px 2px 0 #222; }
 body.personal-desktop:not(.workspace-disabled):not(.legacy-layout) #farm-panel { width: 460px; }
@@ -24,3 +25,7 @@ body[data-wallpaper="evening"] { background:#59617f; background-image:linear-gra
 .options-popup { max-height:calc(100vh - 85px); overflow-y:auto; }
 .options-popup button[aria-pressed="true"] { box-shadow:inset 1px 1px 2px #222; font-weight:bold; }
 .handbook-content article { padding: 6px; border-bottom: 1px solid #999; display: flex; align-items: center; gap: 5px; }
+body.personal-desktop:not(.workspace-disabled):not(.legacy-layout) #farm-panel,
+body.personal-desktop:not(.workspace-disabled):not(.legacy-layout) #hud-profile-panel,
+body.personal-desktop:not(.workspace-disabled):not(.legacy-layout) #market { overflow-x:hidden; min-width:0; }
+body.personal-desktop:not(.workspace-disabled):not(.legacy-layout) #energy-bar { width:100%; max-width:100%; box-sizing:border-box; }

@@ -3,10 +3,11 @@ import { RECIPES } from '../content/cooking_chapter.js';
 import { resolveResourcePath } from '../content/resource_paths.js';
 
 const make = (tag, text) => { const el = document.createElement(tag); if (text !== undefined) el.textContent = text; return el; };
-export function createPersonalDesktop({ state, saveState, isShopItemUnlocked }) {
+export function createPersonalDesktop({ state, saveState, isShopItemUnlocked, onLayoutChange }) {
   let installed = false;
   let highest = 50;
   let lastPlayer;
+  let lastEnabled;
   const narrow = window.matchMedia('(max-width: 1100px), (pointer: coarse)');
   const hidden = new Set();
   const panels = new Map();
@@ -73,6 +74,7 @@ export function createPersonalDesktop({ state, saveState, isShopItemUnlocked }) 
       else { panel.style.left = ''; panel.style.top = ''; panel.style.zIndex = ''; }
     }
     const title = document.getElementById('farm-title'); if (title) title.textContent = value.names[state.activeFarmId === 2 ? 1 : 0];
+    if (lastEnabled !== enabled) { lastEnabled = enabled; onLayoutChange?.(); }
   }
   return { install, render, openHandbook };
 }
