@@ -1,4 +1,4 @@
-import { RECIPES } from '../content/cooking_chapter.js';
+import { RECIPES, CHAPTER_PEOPLE, CUSTOMER_MILESTONES } from '../content/cooking_chapter.js';
 import { normalizeChapter, getChapterOffers, acceptRequest, declineRequest, claimPot, getDeliveryPreview, settleDelivery } from '../state/cooking_chapter.js';
 import { resolveResourcePath } from '../content/resource_paths.js';
 import { quoteRecipe } from '../controllers/cooking_controller.js';
@@ -37,6 +37,15 @@ export function createCookingChapterUi(deps) {
     host.replaceChildren();
     const c = normalizeChapter(state);
     host.append(make('h3', '', 'Friends of the farm'));
+    if (c.potUnlocked) {
+      const regulars = make('details', 'chapter-regulars');
+      regulars.append(make('summary', '', 'Your regular customers'));
+      for (const [person, milestone] of Object.entries(CUSTOMER_MILESTONES)) {
+        const relationship = c.relationships[person];
+        regulars.append(make('p', '', `${CHAPTER_PEOPLE[person].name}: ${milestone.preference}. ${relationship.completed} completed visits. ${relationship.milestoneClaimed ? `Keepsake earned: ${milestone.name}.` : `At 3 visits: ${milestone.name}.`}`));
+      }
+      host.append(regulars);
+    }
     if (c.lastOutcome) host.append(make('p', 'chapter-outcome', c.lastOutcome));
     const offers = c.active ? [c.active] : getChapterOffers(state);
     if (!offers.length) {

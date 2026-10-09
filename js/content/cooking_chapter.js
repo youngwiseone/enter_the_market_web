@@ -25,3 +25,10 @@ export const MEAL_REQUESTS = [
   { id: 'otis-stew', person: 'otis', title: 'Lunch between letters', requirements: [{ itemId: 102, quantity: 1 }], reward: 12, dialogue: ['My postal round smells wonderful today. May I buy a tomato stew?', 'The last stew kept me smiling up the hill. Another, please!'], completion: 'A sturdy lunch. Back to my letters!' },
   { id: 'nell-tomato', person: 'nell', title: 'A bright lunch', requirements: [{ itemId: 103, quantity: 1 }], reward: 40, dialogue: ['A pumpkin mash would brighten my rainy afternoon in the garden. May I buy one?', 'A bright pumpkin mash for a busy gardener, please!'], completion: 'Just the little lift I needed. Thank you!' }
 ];
+
+// Stable person keys retain legacy saved request compatibility.
+export const CUSTOMER_MILESTONES = {
+  mina: { preference: 'Potatoes and tomatoes for restaurant service', keepsake: 'restaurant-crate', name: 'Restaurant collection crate', dialogue: 'Three services together! I have left a collection crate by your farm. This place is part of my restaurant now.' },
+  nell: { preference: 'Garden Soup and Pumpkin Mash after gardening', keepsake: 'bea-flowers', name: 'Bea’s flower border', dialogue: 'You always remember my garden lunches. I brought flowers for your fence, grown from my favourite seedlings.' },
+  otis: { preference: 'Tomato Stew between postal rounds', keepsake: 'rowan-mailbox', name: 'Rowan’s mailbox', dialogue: 'Three hearty lunches have carried me through my rounds. I found a little mailbox for your farm!' }
+};

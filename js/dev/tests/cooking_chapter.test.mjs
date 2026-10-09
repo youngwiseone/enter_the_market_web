@@ -290,3 +290,21 @@ for (const change of ['cancel', 'tool', 'farm', 'day', 'request', 'reaccept', 'i
   refreshChapterJournal(state,storage); assert.equal(map.has(CHAPTER_JOURNAL_KEY),false);
 }
 console.log('Cooking chapter passed: legacy access, strict/partial/reload deliveries, story safety, bounded orders, full-board exact output, cost/rarity, cancellation/context/identity, dedupe and journal recovery.');
+
+// Regular customer progress is completion-only, once-only and reload-safe.
+{
+  let state = fixture();
+  Object.assign(normalizeChapter(state), { stage: 4, potUnlocked: true, cookedCount: 1 });
+  for (let visit = 0; visit < 3; visit++) {
+    assert.equal(acceptRequest(state, 'nell-soup').ok, true);
+    plant(state, 0, 101);
+    assert.equal(settleDelivery(state, [cell(state, 0)]).complete, true);
+    assert.equal(settleDelivery(state, [cell(state, 0)]).ok, false);
+    state.player.day++;
+    state = reload(state);
+  }
+  assert.equal(normalizeChapter(state).relationships.nell.completed, 3);
+  assert.deepEqual(state.player.cookingChapter.keepsakes, ['bea-flowers']);
+  acceptRequest(state, 'nell-soup'); declineRequest(state);
+  assert.equal(normalizeChapter(state).relationships.nell.completed, 3);
+}

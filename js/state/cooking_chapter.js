@@ -1,4 +1,4 @@
-import { STORY_REQUESTS, MEAL_REQUESTS, POT_GIFT_DIALOGUE, CHAPTER_PEOPLE } from '../content/cooking_chapter.js';
+import { STORY_REQUESTS, MEAL_REQUESTS, POT_GIFT_DIALOGUE, CHAPTER_PEOPLE, CUSTOMER_MILESTONES } from '../content/cooking_chapter.js';
 import { getSaleOriginFarm, isSaleCropPresent } from './crop_identity.js';
 import { getPlantGrowthProgressWithFertiliser } from '../controllers/fertiliser_controller.js';
 
@@ -12,6 +12,12 @@ export function normalizeChapter(state) {
   for (const key of ['readyDay', 'cooldownDay', 'restaurantDay', 'cookedCount', 'completedRequests']) c[key] = Math.max(0, Math.floor(Number(c[key]) || 0));
   c.potUnlocked = !!c.potUnlocked;
   c.visits = c.visits && typeof c.visits === 'object' ? c.visits : {};
+  c.relationships = c.relationships && typeof c.relationships === 'object' ? c.relationships : {};
+  c.keepsakes = Array.isArray(c.keepsakes) ? [...new Set(c.keepsakes.filter(id => Object.values(CUSTOMER_MILESTONES).some(m => m.keepsake === id)))] : [];
+  for (const person of Object.keys(CUSTOMER_MILESTONES)) {
+    const existing = c.relationships[person];
+    c.relationships[person] = { completed: Math.max(0, Math.floor(Number(existing?.completed ?? c.visits[person]) || 0)), milestoneClaimed: !!existing?.milestoneClaimed };
+  }
   c.storyDelivered = c.storyDelivered && typeof c.storyDelivered === 'object' ? c.storyDelivered : {};
   c.knownRecipes = Array.isArray(c.knownRecipes) ? c.knownRecipes.filter(id => [101, 102, 103].includes(id)) : [];
   if (!c.active || typeof c.active !== 'object' || !Array.isArray(c.active.requirements)) c.active = null;
@@ -126,6 +132,18 @@ export function settleDelivery(state, cells) {
     c.completedRequests++;
     if (request.kind === 'meal') c.visits[request.person] = Number(c.visits[request.person] || 0) + 1;
     c.lastOutcome = request.completion;
+    if (request.kind === 'meal' || request.kind === 'restaurant') {
+      const relationship = c.relationships[request.person];
+      const milestone = CUSTOMER_MILESTONES[request.person];
+      if (relationship && milestone) {
+        relationship.completed++;
+        if (relationship.completed >= 3 && !relationship.milestoneClaimed) {
+          relationship.milestoneClaimed = true;
+          if (!c.keepsakes.includes(milestone.keepsake)) c.keepsakes.push(milestone.keepsake);
+          c.lastOutcome = `${request.completion} ${milestone.dialogue}`;
+        }
+      }
+    }
     if (request.kind === 'story') {
       c.stage++;
       c.readyDay = day(state) + 1;
@@ -134,5 +152,5 @@ export function settleDelivery(state, cells) {
     c.cooldownDay = day(state) + 1;
     c.active = null;
   }
-  return { ok: true, complete: preview.completes, reward, count: cells.length, requestId: request.id, message: preview.completes ? request.completion : 'Delivered. The remaining quantities are still needed; reward waits until completion.' };
+  return { ok: true, complete: preview.completes, reward, count: cells.length, requestId: request.id, message: preview.completes ? c.lastOutcome : 'Delivered. The remaining quantities are still needed; reward waits until completion.' };
 }
