@@ -12,6 +12,22 @@ export function ensureFarmSceneryStyles() {
 export function renderFarmMilestones(state) {
   ensureFarmSceneryStyles();
   const milestones = getFarmMilestones(state);
+  const notes = document.getElementById('farm-notes');
+  if (notes) {
+    let description = document.getElementById('farm-milestone-description');
+    if (!description) {
+      description = document.createElement('details');
+      description.id = 'farm-milestone-description';
+      const summary = document.createElement('summary');
+      summary.textContent = 'Garden milestones';
+      description.appendChild(summary);
+      description.appendChild(document.createElement('p'));
+      notes.appendChild(description);
+    }
+    const earned = [milestones.tier !== 'opening' ? 'repaired fence and water tank' : 'a simple sign and rough fence', ...(milestones.tier === 'market' ? ['market stall'] : []), ...(milestones.restaurant ? ['Mina’s restaurant collection crate'] : []), ...(milestones.flowers ? ['Bea’s flowers'] : []), ...(milestones.mailbox ? ['Rowan’s mailbox'] : [])];
+    const next = milestones.tier === 'opening' ? ' Sell 25 items to repair the fence and add a water tank.' : milestones.tier === 'established' ? ' Sell 100 items to build a market stall.' : '';
+    description.querySelector('p').textContent = `Farm ${milestones.farm}: ${earned.join(', ')}.${next}`;
+  }
   for (const scenery of document.querySelectorAll('.farm-scenery')) {
     scenery.dataset.farmTier = milestones.tier;
     scenery.dataset.farmNumber = String(milestones.farm);
