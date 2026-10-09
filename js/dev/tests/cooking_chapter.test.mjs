@@ -1,3 +1,4 @@
+import { getFarmEventCalendar } from '../../sim/farm_events.js';
 import assert from 'node:assert/strict';
 import { createEmptyFarmStateForGrid } from '../../state/farm_state.js';
 import { applyFarmStateToActiveGridRuntime } from '../../state/farm_runtime.js';
@@ -307,4 +308,49 @@ console.log('Cooking chapter passed: legacy access, strict/partial/reload delive
   assert.deepEqual(state.player.cookingChapter.keepsakes, ['bea-flowers']);
   acceptRequest(state, 'nell-soup'); declineRequest(state);
   assert.equal(normalizeChapter(state).relationships.nell.completed, 3);
+}
+
+// Calendar starts with notice; event acceptance is optional and cash settles once.
+{
+  const state = fixture();
+  Object.assign(normalizeChapter(state), { stage: 4, potUnlocked: true, cookedCount: 1 });
+  normalizeChapter(state);
+  const start = state.player.cookingChapter.eventFirstStartDay;
+  assert.equal(start, state.player.day + 3);
+  assert.equal(getChapterOffers(state).some(o => o.kind === 'event'), false);
+  state.player.day = start;
+  const event = getChapterOffers(state).find(o => o.kind === 'event');
+  assert.equal(event.id, 'soup-festival-0');
+  assert.equal(acceptRequest(state, event.id).ok, true);
+  plant(state, 0, 101); plant(state, 1, 101);
+  const cash = state.player.cash;
+  assert.equal(settleDelivery(state, [cell(state, 0)]).complete, false);
+  assert.equal(state.player.cash, cash);
+  // An accepted order survives the public festival window.
+  state.player.day = start + 7;
+  assert.equal(settleDelivery(state, [cell(state, 1)]).complete, true);
+  assert.equal(state.player.cash, cash + 24);
+  assert.deepEqual(state.player.cookingChapter.eventCompletions, [event.id]);
+  assert.equal(normalizeChapter(state).relationships.nell.completed, 0);
+}
+
+{
+  assert.equal(getFarmEventCalendar(103, 103).phase, 'open');
+  assert.equal(getFarmEventCalendar(108, 103).phase, 'open');
+  assert.equal(getFarmEventCalendar(109, 103).id, 'restaurant-service-1');
+  assert.equal(getFarmEventCalendar(109, 103).phase, 'announced');
+  assert.equal(getFarmEventCalendar(119, 103).phase, 'open');
+  assert.equal(getFarmEventCalendar(135, 103).keepsake, 'festival-flowers');
+  const state = fixture();
+  Object.assign(normalizeChapter(state), { stage: 4, potUnlocked: true, cookedCount: 1, eventFirstStartDay: 68 });
+  const event = getChapterOffers(state).find(o => o.kind === 'event');
+  assert.equal(event.id, 'flower-week-2');
+  assert.equal(acceptRequest(state, event.id).ok, true);
+  state.items.push({ id: 103, name: 'Pumpkin Mash', type: 'dish' });
+  plant(state, 0, 103);
+  assert.equal(settleDelivery(state, [cell(state, 0)]).complete, true);
+  assert.ok(normalizeChapter(reload(state)).keepsakes.includes('festival-flowers'));
+  const cash = state.player.cash;
+  assert.equal(settleDelivery(state, [cell(state, 0)]).ok, false);
+  assert.equal(state.player.cash, cash);
 }

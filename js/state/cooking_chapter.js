@@ -1,3 +1,4 @@
+import { getFarmEventCalendar } from '../sim/farm_events.js';
 import { STORY_REQUESTS, MEAL_REQUESTS, POT_GIFT_DIALOGUE, CHAPTER_PEOPLE, CUSTOMER_MILESTONES } from '../content/cooking_chapter.js';
 import { getSaleOriginFarm, isSaleCropPresent } from './crop_identity.js';
 import { getPlantGrowthProgressWithFertiliser } from '../controllers/fertiliser_controller.js';
@@ -11,9 +12,12 @@ export function normalizeChapter(state) {
   c.stage = Math.min(4, Math.max(0, Math.floor(Number(c.stage) || 0)));
   for (const key of ['readyDay', 'cooldownDay', 'restaurantDay', 'cookedCount', 'completedRequests']) c[key] = Math.max(0, Math.floor(Number(c[key]) || 0));
   c.potUnlocked = !!c.potUnlocked;
+  c.eventFirstStartDay = Math.max(0, Math.floor(Number(c.eventFirstStartDay) || 0));
+  if (c.potUnlocked && !c.eventFirstStartDay) c.eventFirstStartDay = day(state) + 3;
+  c.eventCompletions = Array.isArray(c.eventCompletions) ? c.eventCompletions.filter(id => typeof id === 'string').slice(-12) : [];
   c.visits = c.visits && typeof c.visits === 'object' ? c.visits : {};
   c.relationships = c.relationships && typeof c.relationships === 'object' ? c.relationships : {};
-  c.keepsakes = Array.isArray(c.keepsakes) ? [...new Set(c.keepsakes.filter(id => Object.values(CUSTOMER_MILESTONES).some(m => m.keepsake === id)))] : [];
+  c.keepsakes = Array.isArray(c.keepsakes) ? [...new Set(c.keepsakes.filter(id => id === 'festival-flowers' || Object.values(CUSTOMER_MILESTONES).some(m => m.keepsake === id)))] : [];
   for (const person of Object.keys(CUSTOMER_MILESTONES)) {
     const existing = c.relationships[person];
     c.relationships[person] = { completed: Math.max(0, Math.floor(Number(existing?.completed ?? c.visits[person]) || 0)), milestoneClaimed: !!existing?.milestoneClaimed };
@@ -58,7 +62,15 @@ export function getChapterOffers(state) {
     const base = requirements.reduce((sum, r) => sum + r.quantity * Number(state.items?.find(i => i.id === r.itemId)?.price || 0), 0);
     offers.push({ id: 'mina-restaurant', person: 'mina', kind: 'restaurant', title: 'Our farm on the menu', requirements, reward: Math.round(base * 1.25 * 100) / 100, duration: 24, dialogue: 'The restaurant needs a larger basket of potatoes and tomatoes. I still remember that first soup. This is a fixed offer; the market may pay more today.', completion: 'Our farm is on the menu again. Thank you for helping me get here!' });
   }
+  const event = getChapterEvent(state);
+  if (event?.phase === 'open' && !c.eventCompletions.includes(event.id)) {
+    offers.push({ ...event, kind: 'event', duration: 12 });
+  }
   return offers.map(decorate);
+}
+export function getChapterEvent(state) {
+  const c = normalizeChapter(state);
+  return c.potUnlocked ? getFarmEventCalendar(day(state), c.eventFirstStartDay) : null;
 }
 export function acceptRequest(state, id) {
   const c = normalizeChapter(state);
@@ -147,6 +159,10 @@ export function settleDelivery(state, cells) {
     if (request.kind === 'story') {
       c.stage++;
       c.readyDay = day(state) + 1;
+    }
+    if (request.kind === 'event') {
+      c.eventCompletions = [...c.eventCompletions.filter(id => id !== request.id), request.id].slice(-12);
+      if (request.keepsake && !c.keepsakes.includes(request.keepsake)) c.keepsakes.push(request.keepsake);
     }
     if (request.kind === 'restaurant') c.restaurantDay = day(state) + 8;
     c.cooldownDay = day(state) + 1;

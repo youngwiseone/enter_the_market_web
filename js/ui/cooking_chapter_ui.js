@@ -1,5 +1,5 @@
 import { RECIPES, CHAPTER_PEOPLE, CUSTOMER_MILESTONES } from '../content/cooking_chapter.js';
-import { normalizeChapter, getChapterOffers, acceptRequest, declineRequest, claimPot, getDeliveryPreview, settleDelivery } from '../state/cooking_chapter.js';
+import { normalizeChapter, getChapterEvent, getChapterOffers, acceptRequest, declineRequest, claimPot, getDeliveryPreview, settleDelivery } from '../state/cooking_chapter.js';
 import { resolveResourcePath } from '../content/resource_paths.js';
 import { quoteRecipe } from '../controllers/cooking_controller.js';
 
@@ -37,6 +37,15 @@ export function createCookingChapterUi(deps) {
     host.replaceChildren();
     const c = normalizeChapter(state);
     host.append(make('h3', '', 'Friends of the farm'));
+    const event = getChapterEvent(state);
+    if (event) {
+      const notice = make('section', 'chapter-card chapter-event');
+      notice.append(make('strong', '', `${event.title} · ${event.phase === 'announced' ? `starts in ${event.daysUntil} in-game days` : `open through day ${event.endDay}`}`));
+      notice.append(make('p', '', `${event.requirements.map(r => `${r.quantity} ${name(r.itemId)}`).join(' + ')} · $${event.reward.toFixed(2)}${event.keepsake ? ' + festival flower pot' : ''}. Optional; accept during days ${event.startDay}–${event.endDay}, then take 12 days to deliver. Ordinary farming continues as usual.`));
+      if (c.eventCompletions.includes(event.id)) notice.append(make('p', '', 'You completed this event. Thank you for joining in!'));
+      else if (event.phase === 'open' && c.active) notice.append(make('p', '', 'Finish or decline your current request to accept this event.'));
+      host.append(notice);
+    }
     if (c.potUnlocked) {
       const regulars = make('details', 'chapter-regulars');
       regulars.append(make('summary', '', 'Your regular customers'));
@@ -69,7 +78,7 @@ export function createCookingChapterUi(deps) {
         copy.append(button('Receive Minaâ€™s pot & recipes', () => transact(() => { const result = claimPot(state); if (result.ok) feedback('Minaâ€™s pot is yours. Select Cook to make your first Garden Soup.', 'mina', 'excited'); })));
       } else {
         copy.append(make('p', 'chapter-requirements', requestText(offer)));
-        copy.append(make('p', '', `${offer.reward ? `$${offer.reward.toFixed(2)} paid once, on full delivery.` : 'A gift to help Mina; no cash payment.'} ${c.active ? `Give by day ${offer.deadlineDay}.` : `${offer.deadlineDays} in-game days after accepting.`} Partial deliveries are welcome.`));
+        copy.append(make('p', '', `${offer.reward ? `$${offer.reward.toFixed(2)}${offer.keepsake ? ' + festival flower pot' : ''} paid once, on full delivery.` : 'A gift to help Mina; no cash payment.'} ${c.active ? `Give by day ${offer.deadlineDay}.` : `${offer.deadlineDays} in-game days after accepting.`} Partial deliveries are welcome.`));
         if (c.active) copy.append(button('Decline remaining request', () => transact(() => { const result = declineRequest(state); feedback(result.message); })));
         else copy.append(button('Accept request', () => transact(() => { const result = acceptRequest(state, offer.id); if (result.ok) feedback(offer.dialogue, offer.person === 'nell' ? 'bea' : offer.person === 'otis' ? 'rowan' : 'mina'); })));
       }
