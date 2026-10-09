@@ -354,3 +354,17 @@ console.log('Cooking chapter passed: legacy access, strict/partial/reload delive
   assert.equal(settleDelivery(state, [cell(state, 0)]).ok, false);
   assert.equal(state.player.cash, cash);
 }
+
+// Pot ownership restores all taught recipes on incomplete legacy chapter saves.
+{
+  const state = fixture();
+  const chapter = normalizeChapter(state);
+  chapter.potUnlocked = true;
+  chapter.knownRecipes = [];
+  assert.deepEqual(normalizeChapter(state).knownRecipes, [101, 102, 103]);
+  chapter.knownRecipes = [101, 999, 101];
+  assert.deepEqual(normalizeChapter(reload(state)).knownRecipes, [101, 102, 103]);
+  chapter.potUnlocked = false;
+  chapter.knownRecipes = [];
+  assert.deepEqual(normalizeChapter(state).knownRecipes, []);
+}

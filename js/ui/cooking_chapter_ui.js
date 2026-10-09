@@ -43,6 +43,7 @@ export function createCookingChapterUi(deps) {
       notice.append(make('strong', '', `${event.title} · ${event.phase === 'announced' ? `starts in ${event.daysUntil} in-game days` : `open through day ${event.endDay}`}`));
       notice.append(make('p', '', `${event.requirements.map(r => `${r.quantity} ${name(r.itemId)}`).join(' + ')} · $${event.reward.toFixed(2)}${event.keepsake ? ' + festival flower pot' : ''}. Optional; accept during days ${event.startDay}–${event.endDay}, then take 12 days to deliver. Ordinary farming continues as usual.`));
       if (c.eventCompletions.includes(event.id)) notice.append(make('p', '', 'You completed this event. Thank you for joining in!'));
+      else if (c.active?.id === event.id) notice.append(make('p', '', `You accepted this event. Complete your delivery by day ${c.active.deadlineDay}; the public event closing does not cancel your request.`));
       else if (event.phase === 'open' && c.active) notice.append(make('p', '', 'Finish or decline your current request to accept this event.'));
       host.append(notice);
     }

@@ -23,7 +23,7 @@ export function normalizeChapter(state) {
     c.relationships[person] = { completed: Math.max(0, Math.floor(Number(existing?.completed ?? c.visits[person]) || 0)), milestoneClaimed: !!existing?.milestoneClaimed };
   }
   c.storyDelivered = c.storyDelivered && typeof c.storyDelivered === 'object' ? c.storyDelivered : {};
-  c.knownRecipes = Array.isArray(c.knownRecipes) ? c.knownRecipes.filter(id => [101, 102, 103].includes(id)) : [];
+  c.knownRecipes = c.potUnlocked ? [101, 102, 103] : Array.isArray(c.knownRecipes) ? [...new Set(c.knownRecipes.filter(id => [101, 102, 103].includes(id)))] : [];
   if (!c.active || typeof c.active !== 'object' || !Array.isArray(c.active.requirements)) c.active = null;
   if (c.active) {
     c.active.delivered = c.active.delivered && typeof c.active.delivered === 'object' ? c.active.delivered : {};
