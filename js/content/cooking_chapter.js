@@ -29,6 +29,6 @@ export const MEAL_REQUESTS = [
 // Stable person keys retain legacy saved request compatibility.
 export const CUSTOMER_MILESTONES = {
   mina: { preference: 'Potatoes and tomatoes for restaurant service', keepsake: 'restaurant-crate', name: 'Restaurant collection crate', dialogue: 'Three services together! I have left a collection crate by your farm. This place is part of my restaurant now.' },
-  nell: { preference: 'Garden Soup and Pumpkin Mash after gardening', keepsake: 'bea-flowers', name: 'Bea’s flower border', dialogue: 'You always remember my garden lunches. I brought flowers for your fence, grown from my favourite seedlings.' },
-  otis: { preference: 'Tomato Stew between postal rounds', keepsake: 'rowan-mailbox', name: 'Rowan’s mailbox', dialogue: 'Three hearty lunches have carried me through my rounds. I found a little mailbox for your farm!' }
+  nell: { preference: 'Garden Soup and Pumpkin Mash after gardening', keepsake: 'bea-flowers', name: "Bea's flower border", dialogue: 'You always remember my garden lunches. I brought flowers for your fence, grown from my favourite seedlings.' },
+  otis: { preference: 'Tomato Stew between postal rounds', keepsake: 'rowan-mailbox', name: "Rowan's mailbox", dialogue: 'Three hearty lunches have carried me through my rounds. I found a little mailbox for your farm!' }
 };
