@@ -1,0 +1,23 @@
+.personal-window-title { display: none; }
+body.personal-desktop:not(.workspace-disabled):not(.legacy-layout) #market-layout { display: block; min-height: calc(100vh - 100px); }
+body.personal-desktop:not(.workspace-disabled):not(.legacy-layout) #farm-panel,body.personal-desktop:not(.workspace-disabled):not(.legacy-layout) #hud-profile-panel,body.personal-desktop:not(.workspace-disabled):not(.legacy-layout) #market { position: fixed; margin: 0; z-index: 50; max-height: calc(100vh - 115px); overflow: auto; background: silver; padding: 5px; box-shadow: 2px 2px 0 #222; }
+body.personal-desktop:not(.workspace-disabled):not(.legacy-layout) #farm-panel { width: 460px; }
+body.personal-desktop:not(.workspace-disabled):not(.legacy-layout) #hud-profile-panel { width: 230px; height:auto; }
+body.personal-desktop:not(.workspace-disabled):not(.legacy-layout) #mobile-profile-side { display:flex; flex-direction:column; }
+body.personal-desktop:not(.workspace-disabled):not(.legacy-layout) #market { width: 460px; }
+.personal-desktop .personal-window-title { display: flex; justify-content: space-between; align-items: center; background: navy; color: white; font-weight: bold; padding: 3px 5px; cursor: move; touch-action: none; }
+.personal-window-title button { min-width: 24px; padding: 0 4px; color: black; }
+.personal-desktop .personal-minimised { display: none !important; }
+#personal-taskbar { display: none; }
+.personal-desktop #personal-taskbar { display: flex; gap: 5px; flex-wrap: wrap; position: fixed; bottom: 0; left: 0; right: 0; padding: 5px; background: silver; border-top: 2px solid white; z-index: 120; }
+body.personal-desktop:not(.workspace-disabled):not(.legacy-layout) #rest-dock { bottom: 46px; z-index: 121; }
+body.personal-desktop #farm-panel > .personal-window-title { order: -1; }
+body[data-wallpaper="meadow"] { background-color: #6f9676; }
+body[data-wallpaper="evening"] { background-color: #59617f; }
+.options-popup fieldset label { display: block; margin: 6px 0; }
+.options-popup fieldset p { font-size: 11px; max-width: 240px; }
+#desktop-handbook { width: min(560px, 90vw); max-height: 80vh; overflow: auto; background: silver; color: #222; border: 3px outset white; }
+#desktop-handbook::backdrop { background: #0006; }
+.options-popup { max-height:calc(100vh - 85px); overflow-y:auto; }
+.options-popup button[aria-pressed="true"] { box-shadow:inset 1px 1px 2px #222; font-weight:bold; }
+.handbook-content article { padding: 6px; border-bottom: 1px solid #999; display: flex; align-items: center; gap: 5px; }
