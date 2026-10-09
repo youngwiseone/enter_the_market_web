@@ -1,5 +1,7 @@
+import { createPersonalDesktop } from './js/ui/personal_desktop.js';
+import { createTradingNotebookUI } from './js/ui/trading_notebook_ui.js';
 import { createCookingController } from './js/controllers/cooking_controller.js';
-import { createCookingChapterUi } from './js/ui/cooking_chapter_ui.js?v=85';
+import { createCookingChapterUi } from './js/ui/cooking_chapter_ui.js?v=87';
 import { normalizeChapter } from './js/state/cooking_chapter.js';
 import { DISH_ITEMS } from './js/content/cooking_chapter.js';
 import { createChapterCommit, recoverChapterSettlement, refreshChapterJournal, finishChapterJournal } from './js/state/chapter_settlement.js';
@@ -228,8 +230,8 @@ import {
   setCreatorSignatureNodeState,
   setLicenseNoteNodeState
 } from './js/ui/creator_license.js';
-import { attachCoreEventHandlers } from './js/ui/bindings/core_bindings.js?v=85';
-import { calculateGoalProgress, renderGoalsPanel } from './js/ui/render_goals.js?v=85';
+import { attachCoreEventHandlers } from './js/ui/bindings/core_bindings.js?v=87';
+import { calculateGoalProgress, renderGoalsPanel } from './js/ui/render_goals.js?v=87';
 import { copyFeedbackTextAction, setFeedbackModalOpenDom } from './js/ui/feedback_controller.js';
 import {
   buildFeedbackStringAction,
@@ -245,7 +247,7 @@ import {
   renderHUDAction,
   renderPlayerLevelStatusAction,
   updateTimeOfDayMoodAction
-} from './js/ui/render_player.js?v=85';
+} from './js/ui/render_player.js?v=87';
 import {
   continueDailyRollModalAction,
   continueDaySummaryModalAction,
@@ -262,22 +264,22 @@ import {
   getSelectedGridItemInsightDataAction,
   getSelectedShopItemInsightDataAction
 } from './js/ui/market_insight_data.js';
-import { renderDataAction } from './js/ui/render_data.js?v=85';
+import { renderDataAction } from './js/ui/render_data.js?v=87';
 import { renderMarketAction } from './js/ui/render_market.js';
-import { renderSelectedItemInsightAction } from './js/ui/render_market_insight.js?v=85';
+import { renderSelectedItemInsightAction } from './js/ui/render_market_insight.js?v=87';
 import { createMessagesController } from './js/ui/messages_controller.js';
-import { renderAllAction } from './js/ui/render_root.js?v=85';
+import { renderAllAction } from './js/ui/render_root.js?v=87';
 import {
   installSidePanelScrollHandlersAction,
   updateGridSizeAction,
   updateSidePanelScrollAreaAction
-} from './js/ui/layout_controller.js?v=85';
+} from './js/ui/layout_controller.js?v=87';
 import {
   showTabDom,
   toggleMessagesPanelDom,
   updateMainTabButtonsDom,
   updateMainViewVisibilityDom
-} from './js/ui/tab_controller.js?v=85';
+} from './js/ui/tab_controller.js?v=87';
 import { createUiRuntimeController } from './js/ui/ui_runtime_controller.js';
 import { installFarmPointerHandlersAction, stopFarmPointerInteractionAction } from './js/ui/farm_pointer_bindings.js';
 import {
@@ -1007,6 +1009,7 @@ async function resetGame() {
  */
 function renderHUD() {
   renderHUDAction({
+    saveState,
     state,
     ensurePlayerProgressState,
     updateNetWorth,
@@ -1129,6 +1132,8 @@ function renderMarket() {
     renderSelectedItemInsight,
     renderGuidancePanel
   }));
+  tradingNotebook.render();
+  personalDesktop.render();
 }
 
 function renderData() {
@@ -1216,6 +1221,7 @@ function showTab(tabName) {
 
 function renderAll() {
   uiRuntimeController.renderAll();
+  personalDesktop.render();
 }
 
 function updateSidePanelScrollArea() {
@@ -2276,6 +2282,12 @@ function attachEventHandlers() {
  * Main entry point. Called when the DOM is fully loaded. Loads state,
  * attaches event handlers, selects the default tab and renders the UI.
  */
+const personalDesktop = createPersonalDesktop({ state, saveState, isShopItemUnlocked });
+const tradingNotebook = createTradingNotebookUI({ state, host: document.getElementById('notebook-host'), saveState,
+  getCellInsight: index => getSelectedGridItemInsightDataAction({ state, selectedGridCellIndex: index,
+    getPlantGrowthState, getGridRarity, getRarityMultiplier, getActiveFarmSellMultiplier })
+});
+
 async function main() {
   await runAppBootstrap({
     loadJSONData,
@@ -2318,6 +2330,8 @@ async function main() {
     setReduceMotion,
     initFxLayer
   });
+  personalDesktop.install();
+  personalDesktop.render();
   messageRuntimeController.start();
   const markActivity = () => {
     messageRuntimeController.notePlayerActivity();

@@ -24,7 +24,7 @@ export function getFarmMilestones(state) {
     tier: trading ? 'market' : sold >= 25 ? 'established' : 'opening',
     farm: Number(state?.activeFarmId) === 2 ? 2 : 1,
     restaurant: Number(chapter.stage) >= 3 || keepsakes.includes('restaurant-crate'),
-    flowers: keepsakes.includes('bea-flowers'),
+    flowers: keepsakes.includes('bea-flowers') || keepsakes.includes('festival-flowers'),
     mailbox: keepsakes.includes('rowan-mailbox')
   };
 }

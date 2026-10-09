@@ -1,0 +1,35 @@
+Farm, friends and desktop implementation - 9 October 2026
+
+Six feature areas implemented in separate commits, with follow-up integration fixes.
+No save keys or item IDs reordered. New player fields are additive and use ordinary full-state persistence. Customer/event delivery uses the existing multi-key settlement journal.
+
+Implementation:
+Scenery: js/ui/farm_scenery_state.js, farm_milestones_ui.js, css/farm_milestones.css.
+Life and opt-in sound: farm_life_ui.js, farm_sound_ui.js, controllers/farm_sound_controller.js.
+Regulars/events: content/cooking_chapter.js, state/cooking_chapter.js, sim/farm_events.js, ui/cooking_chapter_ui.js.
+Notebook: state/trading_notebook.js, ui/trading_notebook_ui.js; mounted at the top of Data.
+Desktop: state/desktop_preferences.js, ui/personal_desktop.js and CSS; mounted via main.js.
+
+Checks:
+All JavaScript syntax checked with bundled Node.
+Message catalog validates (97 entries).
+All existing *.test.mjs suites pass, including cooking, sale safety, growth costs, trading challenge, UI flow and scenery. New notebook and desktop preference suites pass.
+
+Browser smoke test on a disposable empty-origin 127.0.0.1:8027 save:
+Installed existing cooking workspace fixture, preserving other origins.
+Confirmed 49 mature tiles quote $105.60 proceeds / $87 recorded costs / $18.60 profit.
+Accepted restaurant request; notebook correctly shows six potatoes and six tomatoes to reserve.
+Pinned carrot; pin survived reload. Recipe pins appear for pot owners.
+Sold carrot for $1.20, replanted for $1, watered and rested; new crop advanced from six to five watered days and energy refilled.
+Named Farm 1 Carrot Corner; name survived reload and subsequent render/rest.
+Enabled desktop mode, moved a window, minimised/reopened Farmer.
+Enabled/disabled Sound through Options; UI correctly reflected preference.
+At 390 x 844, floating windows automatically disabled, scenery remained visible, notebook expanded without horizontal document overflow (374px viewport and scroll width).
+No captured runtime errors during final smoke checks.
+Desktop screenshot: guide/playtest/inspiration/desktop.jpg.
+
+Limits:
+New scenery is small CSS pixel-style decoration using existing background/portraits, not a replacement art set.
+Events use the game's in-game calendar; they do not run while the game is closed.
+Sound cues are short synthesized tones; no music or downloaded sound assets.
+Notebook profit is an estimate of current holdings; batch sales may change prices.

@@ -34,6 +34,17 @@ The pot is a tool, not a placed station. Choose Garden Soup, Tomato Stew or Pump
 
 Chapter implementation, balance and actual browser results: [guide/cooking_chapter.txt](guide/cooking_chapter.txt). Repeatable local fixture installer: `js/dev/cooking_playtest.html` (use an empty dedicated localhost origin). Focused checks: `node js/dev/tests/cooking_chapter.test.mjs` on Node 22+.
 
+## Farm, friends and personal desktop
+
+- Scenery gains a repaired fence and water tank at 25 sold items, then a market stall at 100 sales or the existing major cash milestone. Farm 2 has its own fence and sign. Mina's story and regular customer keepsakes add landmarks; Garden milestones under the farm explains earned and upcoming changes.
+- Three completed repeat deliveries for Mina, Bea or Rowan earn a permanent cosmetic keepsake. Partial deliveries do not count as completed visits. Progress and keepsakes survive ordinary saves.
+- After receiving the pot, Goals announces optional village events ahead of time. Accept within the displayed six-day window, then take twelve in-game days to deliver. Events have fixed disclosed rewards and leave crop growth and market prices unchanged.
+- Data includes a Trading notebook: current-farm sale estimates, recorded seed/treatment costs, uncertainty for incomplete old costs, up to seven observed price days, accepted-request reminders and a saved crop or recipe pin. Reservations are advisory and never block sales.
+- Options offers farm names, wallpaper, a crop/recipe handbook and optional movable desktop windows on wide mouse-driven screens. Window titles support dragging and minimising; the taskbar reopens them. Narrow/touch screens automatically retain the regular layout. Positions, names and pins travel with the player save.
+- A resting cat, customer portraits and delivery effects live outside the tiles. Sound defaults off; the Options button starts quiet rest/delivery cues only after a user gesture. Reduced motion is supported.
+
+Validation and local preview notes: [guide/inspiration_features.txt](guide/inspiration_features.txt).
+
 ## Architecture Snapshot
 
 - No framework and no build step.

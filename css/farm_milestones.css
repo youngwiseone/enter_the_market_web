@@ -1,4 +1,5 @@
 /* Small structures sit in the scenery strip, never over interactive tiles. */
+body:not(.workspace-disabled):not(.legacy-layout).mobile-layout .farm-scenery { display:block; height:28px; margin-bottom:4px; }
 .farm-milestone-structures { position:absolute; inset:0 85px 0 0; overflow:hidden; pointer-events:none; }
 .farm-landmark { position:absolute; bottom:2px; image-rendering:pixelated; box-sizing:border-box; }
 .farm-landmark-fence { left:3px; width:75px; height:9px; border-top:2px solid #795034; border-bottom:2px solid #795034; background:repeating-linear-gradient(90deg,transparent 0 7px,#795034 7px 10px); transform:rotate(-3deg); }
