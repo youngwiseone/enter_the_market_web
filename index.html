@@ -2219,40 +2219,51 @@
         .market-bulletin ul:focus-visible { outline: 2px solid #7c542e; outline-offset: 2px; }
         .market-bulletin li span { font-variant-numeric: tabular-nums; }
         .daily-roll-day-summary {
+            --receipt-paper: #fcf9ed;
+            position: relative;
+            box-sizing: border-box;
+            width: min(100%, 288px);
+            flex: 0 0 auto;
+            align-self: center;
             margin: 0 0 10px;
-            padding: 6px 8px;
-            border: 1px solid rgba(127, 127, 127, 0.45);
-            background: rgba(255, 255, 255, 0.65);
+            padding: 6px 10px 5px;
+            background: var(--receipt-paper);
+            color: #29261f;
+            border: 1px solid #9a9380;
+            border-bottom: 0;
+            box-shadow: 1px 2px 0 #b1a996;
+            font: var(--font-ui)/1.25 "Courier New", monospace;
+        }
+        .daily-roll-day-summary::after {
+            content: "";
+            position: absolute;
+            inset: 100% -1px auto;
+            height: 4px;
+            background: linear-gradient(135deg, var(--receipt-paper) 50%, transparent 51%) left top / 8px 4px repeat-x,
+                        linear-gradient(225deg, var(--receipt-paper) 50%, transparent 51%) left top / 8px 4px repeat-x;
+            pointer-events: none;
         }
         .daily-roll-day-summary-subtitle {
-            margin: 0 0 6px;
-            font-size: var(--font-ui);
-            color: #303030;
-        }
-        .daily-roll-day-summary-grid {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(120px, 1fr));
-            gap: 6px;
-        }
-        .daily-roll-day-summary-card {
-            border: 1px solid rgba(127, 127, 127, 0.5);
-            background: rgba(255, 255, 255, 0.68);
-            border-radius: 4px;
-            padding: 4px 6px;
-            display: flex;
-            flex-direction: column;
-            gap: 2px;
-        }
-        .daily-roll-day-summary-label {
-            font-size: var(--font-ui);
-            color: #444;
-        }
-        .daily-roll-day-summary-value {
+            margin: 0 0 3px;
+            padding-bottom: 3px;
+            border-bottom: 1px dashed #8c8573;
+            font: inherit;
             font-weight: bold;
-            font-size: calc(var(--font-ui) + 1px);
+            letter-spacing: .035em;
+            text-transform: uppercase;
         }
-        .daily-roll-day-summary-value.sales {
-            color: #1f7a1f;
+        .daily-roll-day-summary-lines {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            gap: 2px 8px;
+            margin: 0;
+        }
+        .daily-roll-day-summary-lines dd {
+            margin: 0;
+            text-align: right;
+            white-space: nowrap;
+            font-weight: bold;
+            font-variant-numeric: tabular-nums;
         }
         .daily-roll-reels {
             display: grid;
@@ -3712,19 +3723,15 @@
                 <p id="market-bulletin-range" class="market-bulletin-range" hidden></p>
                 <ul id="market-bulletin-list" aria-label="Biggest price moves" tabindex="0"></ul>
             </section>
-            <div id="daily-roll-day-summary" class="daily-roll-day-summary">
-                <p id="daily-roll-day-summary-subtitle" class="daily-roll-day-summary-subtitle">Day 1 wrap-up</p>
-                <div class="daily-roll-day-summary-grid">
-                    <div class="daily-roll-day-summary-card">
-                        <span class="daily-roll-day-summary-label">Items Sold</span>
-                        <span id="daily-roll-day-summary-sold" class="daily-roll-day-summary-value">0</span>
-                    </div>
-                    <div class="daily-roll-day-summary-card">
-                        <span class="daily-roll-day-summary-label">Sales Total</span>
-                        <span id="daily-roll-day-summary-sales" class="daily-roll-day-summary-value sales">$0.00</span>
-                    </div>
-                </div>
-            </div>
+            <section id="daily-roll-day-summary" class="daily-roll-day-summary" aria-labelledby="daily-roll-day-summary-subtitle">
+                <h3 id="daily-roll-day-summary-subtitle" class="daily-roll-day-summary-subtitle">Stall receipt · Day 1</h3>
+                <dl class="daily-roll-day-summary-lines">
+                    <dt>Items sold</dt>
+                    <dd id="daily-roll-day-summary-sold">0</dd>
+                    <dt>Sales total</dt>
+                    <dd id="daily-roll-day-summary-sales">$0.00</dd>
+                </dl>
+            </section>
             <p id="daily-roll-fatigue" class="daily-roll-fatigue"></p>
             <p id="daily-roll-fatigue-note" class="daily-roll-fatigue-note">Higher energy used = stronger market roll moves.</p>
             <div class="daily-roll-reels">
@@ -3782,7 +3789,7 @@
             image.setAttribute('src', `${src}?v=${encodeURIComponent(window.ETM_IMAGE_VERSION)}`);
         });
     </script>
-    <script type="module" src="main.js?v=104"></script>
+    <script type="module" src="main.js?v=105"></script>
     <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "1565723ff66a4156b0b14b3ada223aa5"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

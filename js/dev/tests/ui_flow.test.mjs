@@ -88,6 +88,9 @@ assert.equal(opened, true);
 assert.equal(canContinue, true);
 assert.match(nodes.get('daily-roll-fatigue-note').textContent, /Prices, weather and crop growth still update/);
 assert.equal(nodes.get('daily-roll-results').children.length, 0);
+assert.equal(nodes.get('daily-roll-day-summary-subtitle').textContent, 'Stall receipt · Day 1');
+assert.equal(nodes.get('daily-roll-day-summary-sold').textContent, '0');
+assert.equal(nodes.get('daily-roll-day-summary-sales').textContent, '$0.00');
 console.log('UI flow checks passed: stable farm geometry, ready-holdings advice, farm context, next unlocks, contextual controls, remembered quick preference and immediate quiet-day recap.');
 
 // Exercise actual modal event bindings: a preference must not count as a

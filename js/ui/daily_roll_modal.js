@@ -272,7 +272,7 @@ export async function showDailyMarketRollModalAction(deps) {
   }
 
   const marketDay = Math.max(1, Number(daySummary?.day) || 1);
-  if (daySummarySubtitleEl) daySummarySubtitleEl.textContent = `Stall takings · Day ${marketDay}`;
+  if (daySummarySubtitleEl) daySummarySubtitleEl.textContent = `Stall receipt · Day ${marketDay}`;
   renderMarketBulletin(modal.querySelector('.market-bulletin'), daySummary?.marketBulletin, marketDay + 1);
   if (daySummarySoldEl) {
     daySummarySoldEl.textContent = String(Math.max(0, Number(daySummary?.itemsSold) || 0));

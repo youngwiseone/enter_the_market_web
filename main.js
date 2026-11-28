@@ -260,7 +260,7 @@ import {
   setDaySummaryOpenDom,
   showDailyMarketRollModalAction,
   showDaySummaryModalDom
-} from './js/ui/daily_roll_modal.js?v=104';
+} from './js/ui/daily_roll_modal.js?v=105';
 import { createGoalCelebrationController } from './js/ui/goal_celebration_controller.js';
 import { createSeedPacketImageFactory } from './js/ui/seed_packet_image_factory.js';
 import {
