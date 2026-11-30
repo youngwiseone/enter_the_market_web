@@ -529,7 +529,7 @@ export function renderSelectedItemInsightAction(deps) {
     quick.className = 'market-insight-grid seed-summary';
     for (const [label, value] of [
       ['Seed cost', shopInsight.effectiveCost === 0 ? 'Free' : `$${shopInsight.effectiveCost.toFixed(2)}`],
-      [shopInsight.introductoryGrowth ? 'First carrot' : 'Growth', `${shopInsight.growthDays} watered days`]
+      [shopInsight.growthLabel, `${shopInsight.growthDays} watered days`]
     ]) {
       const metric = document.createElement('div');
       metric.className = 'market-insight-metric';
@@ -559,7 +559,7 @@ export function renderSelectedItemInsightAction(deps) {
     panel.appendChild(outlook);
     const growthNote = document.createElement('p');
     growthNote.className = 'market-context';
-    growthNote.textContent = `${shopInsight.introductoryGrowth ? 'Only your first carrot grows in 2 watered days. Normal carrots take 6. ' : ''}Farm ${shopInsight.farmId || 1}${Number(shopInsight.farmMultiplier) > 1 ? ' · 2× sale value' : ''}. Estimates use today’s price and average rarity, before any future treatments. Prices at harvest can rise or fall; these returns are not guaranteed.`;
+    growthNote.textContent = `${shopInsight.openingCarrot ? `Your first carrot takes 2 watered days. The next one takes ${shopInsight.normalGrowthDays}. ` : ''}Farm ${shopInsight.farmId || 1}${Number(shopInsight.farmMultiplier) > 1 ? ' · 2× sale value' : ''}. Estimates use today’s price and average rarity, before any future treatments. Prices at harvest can rise or fall; these returns are not guaranteed.`;
     outlook.appendChild(growthNote);
     const metricGrid = document.createElement('div');
     metricGrid.className = 'market-insight-grid';

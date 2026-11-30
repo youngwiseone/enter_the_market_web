@@ -266,10 +266,10 @@ import { createSeedPacketImageFactory } from './js/ui/seed_packet_image_factory.
 import {
   getSelectedGridItemInsightDataAction,
   getSelectedShopItemInsightDataAction
-} from './js/ui/market_insight_data.js';
+} from './js/ui/market_insight_data.js?v=107';
 import { renderDataAction } from './js/ui/render_data.js?v=85';
 import { renderMarketAction } from './js/ui/render_market.js?v=106';
-import { renderSelectedItemInsightAction } from './js/ui/render_market_insight.js?v=100';
+import { renderSelectedItemInsightAction } from './js/ui/render_market_insight.js?v=107';
 import { createMessagesController } from './js/ui/messages_controller.js';
 import { renderAllAction } from './js/ui/render_root.js?v=85';
 import {

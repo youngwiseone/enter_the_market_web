@@ -69,7 +69,9 @@ export function getSelectedShopItemInsightDataAction(deps) {
   const projectedDelta = expectedSale - effectiveCost;
   const guaranteedDelta = guaranteedSale - effectiveCost;
   const marginPct = effectiveCost > 0 ? ((projectedDelta / effectiveCost) * 100) : 0;
-  const introductoryGrowth = item.id === 4 && !!state.player?.openingTrade?.carrotAvailable && !state.player.openingTrade.completed;
+  const openingCarrot = item.id === 4 && !!state.player?.openingTrade && !state.player.openingTrade.completed;
+  const introductoryGrowth = openingCarrot && !!state.player.openingTrade.carrotAvailable;
+  const normalGrowthDays = Math.max(0, Number(item.growDays) || 0);
   return {
     isProduce: true,
     tableKey,
@@ -85,8 +87,10 @@ export function getSelectedShopItemInsightDataAction(deps) {
     projectedDelta,
     guaranteedDelta,
     marginPct,
-    growthDays: introductoryGrowth ? 2 : Math.max(0, Number(item.growDays) || 0),
-    introductoryGrowth,
+    growthDays: introductoryGrowth ? 2 : normalGrowthDays,
+    normalGrowthDays,
+    growthLabel: introductoryGrowth ? 'First carrot' : openingCarrot ? 'Next carrot' : 'Growth',
+    openingCarrot,
     farmMultiplier,
     farmId: state.activeFarmId || 1
   };
