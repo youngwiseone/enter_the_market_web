@@ -1,6 +1,6 @@
 import { createFarmSound, FARM_SOUND_KEY } from './js/fx/farm_sound.js?v=95';
 import { getWateringCanTilesPerEnergy } from './js/controllers/watering_infrastructure.js';
-import { showMarketOpening } from './js/ui/market_opening.js?v=88';
+import { showMarketOpening } from './js/ui/market_opening.js?v=106';
 import { createCookingController } from './js/controllers/cooking_controller.js?v=90';
 import { createCookingChapterUi } from './js/ui/cooking_chapter_ui.js?v=98';
 import { normalizeChapter } from './js/state/cooking_chapter.js';
@@ -268,7 +268,7 @@ import {
   getSelectedShopItemInsightDataAction
 } from './js/ui/market_insight_data.js';
 import { renderDataAction } from './js/ui/render_data.js?v=85';
-import { renderMarketAction } from './js/ui/render_market.js?v=104';
+import { renderMarketAction } from './js/ui/render_market.js?v=106';
 import { renderSelectedItemInsightAction } from './js/ui/render_market_insight.js?v=100';
 import { createMessagesController } from './js/ui/messages_controller.js';
 import { renderAllAction } from './js/ui/render_root.js?v=85';
@@ -2350,7 +2350,17 @@ function attachEventHandlers() {
  * attaches event handlers, selects the default tab and renders the UI.
  */
 async function main() {
-  showMarketOpening(loadFromStorage);
+  const opening = showMarketOpening(loadFromStorage);
+  try {
+    await startFarm();
+    opening?.ready();
+  } catch (error) {
+    opening?.failed();
+    throw error;
+  }
+}
+
+async function startFarm() {
   await runAppBootstrap({
     loadJSONData,
     initialiseState,

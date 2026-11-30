@@ -87,7 +87,8 @@
   font: bold 14px/1.2 ui-monospace, monospace;
   touch-action: manipulation;
 }
-#market-opening button:hover { background: #ffdb9e; }
+#market-opening button:not([aria-disabled="true"]):hover { background: #ffdb9e; }
+#market-opening button[aria-disabled="true"] { background: #dfb67f; cursor: wait; }
 #market-opening button:focus-visible { outline: 2px solid #f2e4bf; outline-offset: 4px; }
 #market-opening button img { width: 23px; height: 23px; object-fit: contain; image-rendering: pixelated; }
 .opening-credit { margin: 18px 0 0; color: #aeb7a1; font: 10px/1.3 ui-monospace, monospace; letter-spacing: .08em; }
@@ -161,3 +162,15 @@
 }
 /* The real seed action replaces the older, collapsible pointing instruction. */
 #farm-panel:has(#first-seed-ticket:not([hidden])) #guidance-panel { display: none; }
+
+/* The first crop takes over from the seed packet on short phone screens.
+   Keep the tools in the same place until that crop leaves the field. */
+@media (max-width: 650px) and (orientation: portrait) {
+  body:not(.workspace-disabled):not(.legacy-layout).mobile-layout
+    #farm-panel:has(#grid[data-first-carrot]) .farm-toolbar { order: 2; }
+  body:not(.workspace-disabled):not(.legacy-layout).mobile-layout
+    #farm-panel:has(#grid[data-first-carrot-next-water]) .tool-button[data-tool="watering"] {
+    outline: 2px solid #daab64;
+    outline-offset: -3px;
+  }
+}

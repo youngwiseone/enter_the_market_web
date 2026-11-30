@@ -920,6 +920,7 @@ export function renderMarketAction(deps) {
 
   const fieldMode = isPlantingSeed ? 'plant' : state.activeTool || 'glove';
   const field = { ready: 0, wet: 0, dry: 0, open: 0, refill: 0 };
+  let firstCarrotState = '';
   if (gridEl) gridEl.dataset.fieldMode = fieldMode;
   for (let i = 0; i < GRID_CELL_COUNT; i++) {
     const cell = document.createElement('div');
@@ -982,6 +983,9 @@ export function renderMarketAction(deps) {
           const cropState = getFieldCropState(growth, watered);
           cell.dataset.fieldCrop = cropState;
           field[cropState]++;
+          if (itmId === starterCarrotId && state.gridPlacedMeta?.[i]?.introductoryGrowDays > 0) {
+            firstCarrotState = cropState;
+          }
           status.textContent = growth.isGrown ? '✓' : `${growth.daysLeft}d`;
           if (cropState === 'wet') status.classList.add('is-watered');
           if (cropState === 'dry') status.classList.add('needs-water');
@@ -1117,8 +1121,17 @@ export function renderMarketAction(deps) {
     if (gridEl) gridEl.appendChild(cell);
   }
   farmKeyboard.restore();
+  const offerFirstWater = firstCarrotState === 'dry'
+    && (fieldMode === 'glove' || (fieldMode === 'plant' && field.open === 0));
+  if (gridEl) {
+    if (firstCarrotState) gridEl.dataset.firstCarrot = firstCarrotState;
+    else delete gridEl.dataset.firstCarrot;
+    gridEl.toggleAttribute('data-first-carrot-next-water', offerFirstWater);
+  }
   const readout = document.getElementById('field-readout');
-  const nextReadout = getFieldReadout(fieldMode, field, alwaysShowGridItemInfo);
+  const firstCarrotHint = offerFirstWater ? 'Water your carrot'
+    : firstCarrotState === 'dry' && fieldMode === 'watering' ? 'Tap the carrot' : '';
+  const nextReadout = firstCarrotHint || getFieldReadout(fieldMode, field, alwaysShowGridItemInfo);
   if (readout && readout.textContent !== nextReadout) readout.textContent = nextReadout;
   if (gridEl && String(state.weather?.id || '') === 'rain') {
     const rainOverlay = document.createElement('div');
