@@ -59,7 +59,7 @@ import {
   getGridIndexFromPointerEventAction,
   selectGridCellAction,
   selectShopItemAction
-} from './js/controllers/grid_interaction_controller.js';
+} from './js/controllers/grid_interaction_controller.js?v=108';
 import { createFarmPointerRuntimeController } from './js/controllers/farm_pointer_runtime_controller.js?v=99';
 import { createFarmUiRuntimeController } from './js/controllers/farm_ui_runtime_controller.js';
 import { createGameplayRuntimeController } from './js/controllers/gameplay_runtime_controller.js';
@@ -268,7 +268,7 @@ import {
   getSelectedShopItemInsightDataAction
 } from './js/ui/market_insight_data.js?v=107';
 import { renderDataAction } from './js/ui/render_data.js?v=85';
-import { renderMarketAction } from './js/ui/render_market.js?v=106';
+import { renderMarketAction } from './js/ui/render_market.js?v=108';
 import { renderSelectedItemInsightAction } from './js/ui/render_market_insight.js?v=107';
 import { createMessagesController } from './js/ui/messages_controller.js';
 import { renderAllAction } from './js/ui/render_root.js?v=85';

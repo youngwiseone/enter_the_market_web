@@ -94,6 +94,16 @@ export function applyGridActionForIndexAction(deps) {
       }
       return false;
     }
+    // The opening leaves Water equipped after the last watering. A tap on
+    // that ripe carrot should open its quote, without selling or changing tools.
+    if (allowInfoSelection && state.player?.openingTrade && !state.player.openingTrade.completed
+      && state.gridPlacedMeta?.[index]?.introductoryGrowDays > 0) {
+      const crop = state.items?.find(item => item.id === state.gridItems[index]);
+      if (isProduceItem(crop) && getPlantGrowthState(crop, index).isGrown) {
+        selectGridCell(index);
+        return true;
+      }
+    }
     const didMessage = waterGridTile(index);
     if (!didMessage) setChatProfile('player', 'neutral');
     return true;

@@ -1130,7 +1130,8 @@ export function renderMarketAction(deps) {
   }
   const readout = document.getElementById('field-readout');
   const firstCarrotHint = offerFirstWater ? 'Water your carrot'
-    : firstCarrotState === 'dry' && fieldMode === 'watering' ? 'Tap the carrot' : '';
+    : firstCarrotState === 'dry' && fieldMode === 'watering' ? 'Tap the carrot'
+    : firstCarrotState === 'ready' && fieldMode === 'watering' && !state.player?.openingTrade?.completed ? 'Tap the carrot for its price' : '';
   const nextReadout = firstCarrotHint || getFieldReadout(fieldMode, field, alwaysShowGridItemInfo);
   if (readout && readout.textContent !== nextReadout) readout.textContent = nextReadout;
   if (gridEl && String(state.weather?.id || '') === 'rain') {
