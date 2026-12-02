@@ -2,7 +2,7 @@ import { createFarmSound, FARM_SOUND_KEY } from './js/fx/farm_sound.js?v=95';
 import { getWateringCanTilesPerEnergy } from './js/controllers/watering_infrastructure.js';
 import { showMarketOpening } from './js/ui/market_opening.js?v=106';
 import { createCookingController } from './js/controllers/cooking_controller.js?v=90';
-import { createCookingChapterUi } from './js/ui/cooking_chapter_ui.js?v=98';
+import { createCookingChapterUi } from './js/ui/cooking_chapter_ui.js?v=109';
 import { normalizeChapter } from './js/state/cooking_chapter.js';
 import { DISH_ITEMS } from './js/content/cooking_chapter.js';
 import { createChapterCommit, recoverChapterSettlement, refreshChapterJournal, finishChapterJournal } from './js/state/chapter_settlement.js';

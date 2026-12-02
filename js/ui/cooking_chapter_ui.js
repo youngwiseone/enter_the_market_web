@@ -131,7 +131,8 @@ export function createCookingChapterUi(deps) {
     const host = document.getElementById('cooking-context');
     if (!host) return;
     const previousControl = host.contains(document.activeElement) ? document.activeElement.id : '';
-    const kitchenHome = document.getElementById(document.body.classList.contains('mobile-layout') ? 'farm-kitchen-host' : 'desktop-kitchen-host');
+    const mobile = document.body.classList.contains('mobile-layout');
+    const kitchenHome = document.getElementById(mobile ? 'farm-kitchen-host' : 'desktop-kitchen-host');
     if (kitchenHome && host.parentElement !== kitchenHome) kitchenHome.append(host);
     host.hidden = state.activeTool !== 'pot';
     const outfit = () => button(state.player.cookingOutfit ? 'Remove apron' : 'Wear apron', () => transact(() => { state.player.cookingOutfit = !state.player.cookingOutfit; refreshPortrait(); }));
@@ -180,7 +181,7 @@ export function createCookingChapterUi(deps) {
     status.setAttribute('role', 'status');
     if (ready) {
       const comparison = compareCookingSale(cells);
-      for (const [label, value] of [['Sell crops', comparison.raw], ['Meal at market', comparison.meal]]) {
+      for (const [label, value] of [['Sell crops', comparison.raw], ['Sell meal', comparison.meal]]) {
         const figure = make('span', 'kitchen-value');
         figure.append(make('span', '', label), make('strong', '', `$${value.toFixed(2)}`));
         quote.append(figure);
@@ -202,8 +203,10 @@ export function createCookingChapterUi(deps) {
     cook.id = 'kitchen-cook';
     actions.append(clear, cook);
     const bottom = make('div', 'kitchen-bottom');
-    bottom.append(ready ? quote : status, actions);
-    host.replaceChildren(header, slots, bottom, ...(ready ? [status] : []));
+    // On phones both rows stay in place while crops are staged.
+    quote.hidden = !ready;
+    bottom.append(mobile || ready ? quote : status, actions);
+    host.replaceChildren(header, slots, bottom, ...(mobile || ready ? [status] : []));
     if (previousControl) {
       const restore = document.getElementById(previousControl);
       (restore?.disabled ? select : restore)?.focus({ preventScroll: true });

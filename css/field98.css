@@ -82,6 +82,16 @@ body[class] :is(button,summary,a,select):focus-visible { outline:2px dashed var(
 #chapter-visit-desk #chapter-farm-hint { margin:5px 0; }
 .chapter-first-dialogue { font-size:14px; }
 #farm-kitchen-host { order:5; width:100%; }
+/* In cooking mode the comparison, not the tool tray, leads the phone view. */
+body.mobile-layout.is-cooking:not(.workspace-disabled):not(.legacy-layout) #farm-kitchen-host { order:2; }
+body.mobile-layout.is-cooking:not(.workspace-disabled):not(.legacy-layout) #farm-kitchen-host .kitchen-status {
+  min-height:2.64em;
+}
+.kitchen-quote[hidden] { display:none; }
+body.mobile-layout #farm-kitchen-host .kitchen-actions { grid-column:2; }
+body.mobile-layout.is-cooking:not(.workspace-disabled):not(.legacy-layout)
+  #farm-panel:has(.kitchen-quote:not([hidden])) #field-readout { visibility:hidden; }
+
 body[class] #desktop-kitchen-host #cooking-context,
 body[class] #farm-panel #cooking-context {
   display:grid; height:auto; max-height:none; gap:7px; overflow:visible; margin:5px 0; padding:8px;
