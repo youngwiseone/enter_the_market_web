@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -2172,41 +2172,98 @@
             font-size: var(--font-ui);
             text-align: center;
         }
+        .market-bulletin {
+            color: #342719;
+            background: #ffefd0;
+            border: 1px solid #9c7953;
+            border-top: 3px double #9c7953;
+            padding: 7px 10px;
+            margin: 0 0 8px;
+            flex: 0 0 auto;
+        }
+        .market-bulletin h2 {
+            margin: 0 0 2px;
+            letter-spacing: .035em;
+            font: bold clamp(14px, 4vw, 21px) Georgia, serif;
+        }
+        .market-bulletin p { margin: 0 0 2px; font-size: var(--font-ui); }
+        .market-bulletin ul { list-style: none; padding: 0; margin: 0; max-height: 18dvh; overflow: auto; }
+        .market-bulletin ul:empty { display: none; }
+        #current-gazette { margin: 6px 8px 0; }
+        #current-gazette summary {
+            box-sizing: border-box;
+            width: 100%;
+            padding: 5px 9px;
+            background: var(--theme-subtle-bg, #dfdfdf);
+            border: 1px solid var(--theme-subtle-border, #858585);
+            cursor: pointer;
+            font-weight: bold;
+        }
+        #current-gazette summary:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
+        body.mobile-layout #current-gazette summary {
+            min-height: 44px;
+            align-content: center;
+        }
+        #current-gazette .market-bulletin { margin: 4px 0 0; }
+        #current-gazette .market-bulletin ul { max-height: none; }
+        .daily-roll-panel { overflow-y: auto; }
+        .market-bulletin li {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            border-top: 1px dashed #aa8a67;
+            gap: 2px 6px;
+            padding: 3px 0;
+        }
+        .market-bulletin li small { grid-column: 1 / -1; }
+        .market-bulletin-range { font-weight: bold; }
+        .market-bulletin ul:focus-visible { outline: 2px solid #7c542e; outline-offset: 2px; }
+        .market-bulletin li span { font-variant-numeric: tabular-nums; }
         .daily-roll-day-summary {
+            --receipt-paper: #fcf9ed;
+            position: relative;
+            box-sizing: border-box;
+            width: min(100%, 288px);
+            flex: 0 0 auto;
+            align-self: center;
             margin: 0 0 10px;
-            padding: 6px 8px;
-            border: 1px solid rgba(127, 127, 127, 0.45);
-            background: rgba(255, 255, 255, 0.65);
+            padding: 6px 10px 5px;
+            background: var(--receipt-paper);
+            color: #29261f;
+            border: 1px solid #9a9380;
+            border-bottom: 0;
+            box-shadow: 1px 2px 0 #b1a996;
+            font: var(--font-ui)/1.25 "Courier New", monospace;
+        }
+        .daily-roll-day-summary::after {
+            content: "";
+            position: absolute;
+            inset: 100% -1px auto;
+            height: 4px;
+            background: linear-gradient(135deg, var(--receipt-paper) 50%, transparent 51%) left top / 8px 4px repeat-x,
+                        linear-gradient(225deg, var(--receipt-paper) 50%, transparent 51%) left top / 8px 4px repeat-x;
+            pointer-events: none;
         }
         .daily-roll-day-summary-subtitle {
-            margin: 0 0 6px;
-            font-size: var(--font-ui);
-            color: #303030;
-        }
-        .daily-roll-day-summary-grid {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(120px, 1fr));
-            gap: 6px;
-        }
-        .daily-roll-day-summary-card {
-            border: 1px solid rgba(127, 127, 127, 0.5);
-            background: rgba(255, 255, 255, 0.68);
-            border-radius: 4px;
-            padding: 4px 6px;
-            display: flex;
-            flex-direction: column;
-            gap: 2px;
-        }
-        .daily-roll-day-summary-label {
-            font-size: var(--font-ui);
-            color: #444;
-        }
-        .daily-roll-day-summary-value {
+            margin: 0 0 3px;
+            padding-bottom: 3px;
+            border-bottom: 1px dashed #8c8573;
+            font: inherit;
             font-weight: bold;
-            font-size: calc(var(--font-ui) + 1px);
+            letter-spacing: .035em;
+            text-transform: uppercase;
         }
-        .daily-roll-day-summary-value.sales {
-            color: #1f7a1f;
+        .daily-roll-day-summary-lines {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            gap: 2px 8px;
+            margin: 0;
+        }
+        .daily-roll-day-summary-lines dd {
+            margin: 0;
+            text-align: right;
+            white-space: nowrap;
+            font-weight: bold;
+            font-variant-numeric: tabular-nums;
         }
         .daily-roll-reels {
             display: grid;
@@ -3425,23 +3482,55 @@
         .sale-breakdown summary { cursor: pointer; min-height: 32px; display: list-item; }
         .sale-breakdown p { margin: 4px 0; }
         .crop-state { position: absolute; bottom: 2px; right: 3px; background: #fff9e6; color: #203527; border: 1px solid #746e53; font: bold 12px monospace; min-width: 14px; text-align: center; z-index: 6; pointer-events: none; }
-        .crop-just-ready { animation: crop-ready var(--action-settle) ease-out; }
-        @keyframes crop-ready { 50% { transform: scale(1.07); } }
+        .crop-just-ready > img:first-child { animation: crop-ready 420ms ease-out; }
+        .crop-just-ready > .crop-state { animation: crop-ready-badge 420ms ease-out; }
+        @keyframes crop-ready { 35% { transform: translateY(-2px) scale(1.16); } }
+        @keyframes crop-ready-badge { 20%, 44% { outline: 2px solid #fff6b0; outline-offset: 1px; } }
         button:focus-visible, summary:focus-visible { outline: 3px solid #343c91; outline-offset: 2px; }
         body.mobile-layout #farm-action-dock { bottom: calc(60px + var(--safe-bottom) + var(--bottom-bar-height)); }
         body.mobile-layout #mobile-bottom-tabs .tab-button { min-height: 44px; }
         body.mobile-layout #guidance-panel { padding: 7px 9px; }
         body.mobile-layout .market-insight-close { min-width: 44px; min-height: 44px; }
-        @media (prefers-reduced-motion: reduce) { .crop-just-ready { animation: none; } }
+        @media (prefers-reduced-motion: reduce) { .crop-just-ready > img:first-child, .crop-just-ready > .crop-state { animation: none; } }
     </style> 
     <link rel="stylesheet" href="css/desktop98.css?v=85">
-    <link rel="stylesheet" href="css/cooking.css?v=85">
-    <link rel="stylesheet" href="css/workspace.css?v=85">
+    <link rel="stylesheet" href="css/cooking.css?v=90">
+    <link rel="stylesheet" href="css/workspace.css?v=92">
+    <link rel="stylesheet" href="css/opening.css?v=106">
+    <link rel="stylesheet" href="css/field98.css?v=110">
+    <style>
+        /* Keyboard focus is separate from crop selection and tool overlays. */
+        #grid .grid-cell:focus-visible {
+            outline: 2px solid #fff8d8;
+            outline-offset: -2px;
+            box-shadow: inset 0 0 0 4px #21213d, inset 0 0 0 6px #fff8d8;
+        }
+        @media (forced-colors: active) {
+            #grid .grid-cell:focus-visible { outline-color: Highlight; }
+        }
+    </style>
 </head>
 <body>
+    <dialog id="market-opening" aria-labelledby="market-opening-title" aria-describedby="market-opening-description">
+        <div class="opening-spread">
+            <div class="opening-valley" aria-hidden="true">
+                <p class="opening-caption">THE VALLEY / FIRST LIGHT</p>
+            </div>
+            <div class="opening-copy">
+                <p class="opening-stamp">THE VALLEY MARKET</p>
+                <h1 id="market-opening-title">Enter the <span>Market</span></h1>
+                <p id="market-opening-description">One patch of dirt. A pocketful of change. A market that won’t sit still.</p>
+                <button id="market-opening-enter" type="button" autofocus>
+                    <img src="resources/items/produce/carrot.png" alt="" loading="lazy">
+                    <span id="market-opening-enter-label">Open the stall</span>
+                </button>
+                <p class="opening-credit">A GAME BY BLIGH HEDGES</p>
+            </div>
+        </div>
+    </dialog>
     <header id="desktop-titlebar">
         <span class="desktop-brand"><img data-versioned-src="resources/items/produce/carrot.png" alt=""><span>Enter The Market</span></span>
-        <details id="game-options"><summary>Options</summary><div class="options-popup"><div id="presentation-options"></div><strong>Appearance</strong><div id="appearance-options"></div><button id="options-cosmetics" type="button">Themes &amp; cosmetics</button></div></details>
+        <details id="game-options"><summary>Options</summary><div class="options-popup"><div id="presentation-options"></div><button id="farm-sounds" type="button" hidden aria-pressed="false">Farm sounds: Off</button><strong>Appearance</strong><div id="appearance-options"></div><button id="options-cosmetics" type="button">Themes &amp; cosmetics</button></div></details>
     </header>
     <div id="market-layout">
         <!-- Farmer's Market content consists of a single unified table and a 7x7 farm. The farm sits on the left and the market table on the right. -->
@@ -3451,8 +3540,9 @@
                 <img id="chat-profile" class="hud-profile-avatar" data-versioned-src="resources/profiles/player.png" alt="player neutral">
                 <div id="mobile-profile-side">
     <div id="hud-top-stats" class="panel">
-        <span id="hud-day">Day 1</span>
+        <span id="hud-date"><span id="hud-day">Day 1</span><img id="hud-weather-icon" class="hud-weather-icon" alt=""></span>
         <span id="hud-cash">$0.00</span>
+        <span id="hud-forecast" title="Rain will water crops tomorrow at dawn" hidden>Rain tomorrow</span>
 
     </div>
 
@@ -3482,7 +3572,7 @@
         <div id="farm-panel" class="panel">
             <!-- Side container holds the grid -->
                 <!-- Interactive grid area. -->
-                <div id="farm-title" class="panel-title">Farm 1</div>
+                <div id="farm-title" class="panel-title"><strong id="farm-name" title="Tab into the field. Move with the arrow keys and use your tool with Enter or Space.">Farm 1</strong><span id="field-readout" role="status"></span></div>
                 <div class="farm-scenery" aria-hidden="true"></div>
                 <div id="desktop-chat-log" aria-live="polite"></div>
                 <details id="guidance-panel" aria-live="polite">
@@ -3503,6 +3593,14 @@
                     <button class="tool-button" data-tool="pickaxe" title="Pickaxe">
                         <img data-versioned-src="resources/tools/pickaxe.png" alt="Pickaxe"><span class="tool-name">Mine</span>
                     </button>
+                    <details id="seed-drawer" hidden>
+                        <summary class="tool-name" aria-label="Seed drawer"><img src="resources/seeds/seeds.png" alt=""><span>Seeds</span></summary>
+                        <div id="seed-drawer-panel">
+                            <strong class="seed-drawer-title">Seed drawer</strong>
+                            <p id="seed-drawer-hint">Pick a seed. Pay when you plant.</p>
+                            <div id="seed-drawer-list"></div>
+                        </div>
+                    </details>
                     <button id="farm-toggle-button" class="tool-button tool-button-farm" title="Farm 2">
                         <span class="tool-label">Farm 2</span>
                     </button>
@@ -3511,10 +3609,28 @@
                     </button>
                 </div>
 
-                <button id="chapter-farm-hint" class="chapter-farm-hint" type="button" hidden></button>
-                <div id="grid-container">
-                    <div id="grid" style="width: 100%; height: 100%;"></div>
+                <div id="chapter-farm-home">
+                    <button id="chapter-farm-hint" class="chapter-farm-hint" type="button" hidden>
+                        <img id="chapter-visit-portrait" alt="" width="42" height="42" hidden>
+                        <span class="chapter-visit-copy">
+                            <strong id="chapter-visit-title"></strong>
+                            <span id="chapter-visit-note" hidden></span>
+                        </span>
+                        <span id="chapter-visit-action" hidden>Read note <span aria-hidden="true">›</span></span>
+                    </button>
                 </div>
+                <div id="first-seed-ticket" hidden aria-label="First seed packet">
+                    <img class="seed-ticket-icon" src="resources/items/produce/carrot.png" alt="" loading="lazy">
+                    <div class="seed-ticket-copy">
+                        <span class="seed-ticket-title" id="first-seed-title">Carrot seed</span>
+                        <span class="seed-ticket-note" id="first-seed-note" aria-live="polite"></span>
+                    </div>
+                    <button type="button" id="first-seed-pick" class="seed-ticket-button">Pick seed</button>
+                </div>
+                <div id="grid-container">
+                    <div id="grid" role="group" aria-label="Farm plots" aria-description="Use the arrow keys to pick a plot, then Enter or Space to use your tool." style="width: 100%; height: 100%;"></div>
+                </div>
+                <div id="farm-kitchen-host"><section id="cooking-context" aria-label="Mina’s kitchen" hidden></section></div>
                 <div id="farm-notes" aria-label="Farm information"></div>
         </div>
         <div id="market">
@@ -3525,12 +3641,23 @@
                         <button id="tab-data" data-main-tab="data" class="tab-button" role="tab" aria-selected="false">Data</button>
                         <a id="feedbackButton" class="tab-button" role="tab" aria-selected="false" href="https://forms.gle/4HQyx93Y4nvpao6j6" rel="noopener noreferrer">Review</a>
                     </div>
-                    <section id="current-action" aria-label="Current action"><div id="cooking-context" class="market-insight-panel" hidden aria-live="polite"></div>
+                    <div id="chapter-visit-desk"></div>
+                    <div id="desktop-kitchen-host"></div>
+                    <section id="current-action" aria-label="Current action">
                     <div id="market-insight-panel" class="market-insight-panel" aria-live="polite">
                         <div id="market-insight-empty" class="market-insight-empty">Select an item to preview expected return.</div>
                     </div></section>
                 </div>
         <div id="market-table-container" class="panel">
+            <details id="current-gazette" hidden>
+                <summary>Today’s Gazette</summary>
+                <section class="market-bulletin" aria-labelledby="current-gazette-title">
+                    <h2 id="current-gazette-title">The Market Gazette</h2>
+                    <p data-gazette-headline></p>
+                    <p class="market-bulletin-range" hidden></p>
+                    <ul aria-label="Biggest price moves"></ul>
+                </section>
+            </details>
             <div id="market-table"></div>
         </div>
         <div id="goals-panel" class="panel">
@@ -3590,21 +3717,22 @@
         </div>
     </div>
     <div id="daily-roll-modal" class="daily-roll-modal" aria-hidden="true">
-        <div class="panel daily-roll-panel" role="dialog" aria-labelledby="daily-roll-title" aria-modal="true">
-            <h2 id="daily-roll-title" class="daily-roll-title">Market Roll</h2>
-            <div id="daily-roll-day-summary" class="daily-roll-day-summary">
-                <p id="daily-roll-day-summary-subtitle" class="daily-roll-day-summary-subtitle">Day 1 wrap-up</p>
-                <div class="daily-roll-day-summary-grid">
-                    <div class="daily-roll-day-summary-card">
-                        <span class="daily-roll-day-summary-label">Items Sold</span>
-                        <span id="daily-roll-day-summary-sold" class="daily-roll-day-summary-value">0</span>
-                    </div>
-                    <div class="daily-roll-day-summary-card">
-                        <span class="daily-roll-day-summary-label">Sales Total</span>
-                        <span id="daily-roll-day-summary-sales" class="daily-roll-day-summary-value sales">$0.00</span>
-                    </div>
-                </div>
-            </div>
+        <div class="panel daily-roll-panel" role="dialog" aria-labelledby="market-bulletin-title" aria-modal="true">
+            <section class="market-bulletin" aria-labelledby="market-bulletin-title">
+                <h2 id="market-bulletin-title">The Market Gazette</h2>
+                <p id="market-bulletin-headline" data-gazette-headline></p>
+                <p id="market-bulletin-range" class="market-bulletin-range" hidden></p>
+                <ul id="market-bulletin-list" aria-label="Biggest price moves" tabindex="0"></ul>
+            </section>
+            <section id="daily-roll-day-summary" class="daily-roll-day-summary" aria-labelledby="daily-roll-day-summary-subtitle">
+                <h3 id="daily-roll-day-summary-subtitle" class="daily-roll-day-summary-subtitle">Stall receipt · Day 1</h3>
+                <dl class="daily-roll-day-summary-lines">
+                    <dt>Items sold</dt>
+                    <dd id="daily-roll-day-summary-sold">0</dd>
+                    <dt>Sales total</dt>
+                    <dd id="daily-roll-day-summary-sales">$0.00</dd>
+                </dl>
+            </section>
             <p id="daily-roll-fatigue" class="daily-roll-fatigue"></p>
             <p id="daily-roll-fatigue-note" class="daily-roll-fatigue-note">Higher energy used = stronger market roll moves.</p>
             <div class="daily-roll-reels">
@@ -3662,7 +3790,7 @@
             image.setAttribute('src', `${src}?v=${encodeURIComponent(window.ETM_IMAGE_VERSION)}`);
         });
     </script>
-    <script type="module" src="main.js?v=88"></script>
+    <script type="module" src="main.js?v=110"></script>
     <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "1565723ff66a4156b0b14b3ada223aa5"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

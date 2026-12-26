@@ -36,7 +36,7 @@ export function renderFarmSound({ state, saveState }) {
     });
   }
   const enabled = state.player?.farmSoundEnabled === true;
-  button.textContent = enabled ? session.context ? 'Sound: on' : 'Start saved sound preference' : 'Sound: off';
+  button.textContent = enabled ? session.context ? 'Rest & delivery sounds: On' : 'Start rest & delivery sounds' : 'Rest & delivery sounds: Off';
   button.setAttribute('aria-pressed', String(enabled && !!session.context));
   button.title = 'Optional quiet cues for completed deliveries and resting. No background music.';
   const day = Number(state.player?.day) || 1;

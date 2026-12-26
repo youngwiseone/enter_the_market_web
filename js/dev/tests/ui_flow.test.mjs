@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { getStableGridSize } from '../../ui/layout_controller.js';
+import { getStableGridSize, placeChapterFarmHint } from '../../ui/layout_controller.js';
 import { getBestReadySellSignal, getGuidancePayloadAction } from '../../controllers/guided_controller.js';
 import { getGestureHintContext } from '../../ui/farm_gesture_hints.js';
 import { getNextMeaningfulUnlock } from '../../ui/render_goals.js';
@@ -25,6 +25,31 @@ for (const [panelWidth, availableHeight] of [[470, 318], [585, 318], [600, 192],
   assert.equal(getStableGridSize({ ...context, receiptHeight: 180, selectionHeight: 100, guidanceHeight: 220 }), initial);
 }
 assert.equal(getStableGridSize({ panelWidth: 560, availableHeight: 510 }), 510);
+
+// The unaccepted visit occupies the side ledger on desktop rather than
+// pushing the farm out of view. The same control moves home on phone.
+{
+  let mobile = false, visit = true, numMoves = 0;
+  const hint = { hidden: false, classList: { contains: cls => cls === 'has-visit-note' && visit } };
+  const home = () => ({ append(el) { el.parentElement = this; numMoves++; } });
+  const farm = home(), desk = home();
+  const nodes = { 'chapter-farm-hint': hint, 'chapter-farm-home': farm, 'chapter-visit-desk': desk };
+  globalThis.document = { getElementById: id => nodes[id], body: { classList: { contains: cls => cls === 'mobile-layout' && mobile } } };
+  placeChapterFarmHint();
+  assert.equal(hint.parentElement, desk);
+  placeChapterFarmHint();
+  assert.equal(numMoves, 1);
+  mobile = true;
+  placeChapterFarmHint();
+  assert.equal(hint.parentElement, farm);
+  mobile = false;
+  placeChapterFarmHint();
+  assert.equal(hint.parentElement, desk);
+  visit = false;
+  placeChapterFarmHint();
+  assert.equal(hint.parentElement, farm);
+  delete globalThis.document;
+}
 
 const state = { activeFarmId: 2, player: { energy: 8 }, goalFlags: { selected: true, planted: true, harvest: true, rest: true, profit: true }, gridItems: [2, 6], items: [{ id: 2, name: 'Tomato' }, { id: 6, name: 'Onion' }], shop: [{ itemId: 2, price: 5, priceSum: 3, daysCount: 1 }, { itemId: 6, price: 2.2, priceSum: 2, daysCount: 1 }] };
 const snapshots = index => index === 1 ? { isProduce: true, sellNow: 4.4 } : null;
@@ -63,6 +88,9 @@ assert.equal(opened, true);
 assert.equal(canContinue, true);
 assert.match(nodes.get('daily-roll-fatigue-note').textContent, /Prices, weather and crop growth still update/);
 assert.equal(nodes.get('daily-roll-results').children.length, 0);
+assert.equal(nodes.get('daily-roll-day-summary-subtitle').textContent, 'Stall receipt · Day 1');
+assert.equal(nodes.get('daily-roll-day-summary-sold').textContent, '0');
+assert.equal(nodes.get('daily-roll-day-summary-sales').textContent, '$0.00');
 console.log('UI flow checks passed: stable farm geometry, ready-holdings advice, farm context, next unlocks, contextual controls, remembered quick preference and immediate quiet-day recap.');
 
 // Exercise actual modal event bindings: a preference must not count as a
@@ -117,6 +145,41 @@ assert.match(receiptText, /Older treatment costs are unknown/);
 assert.match(receiptText, /11\.35/);
 assert.equal(nodes.get('farm-action-button').textContent, 'Selling…');
 assert.equal(nodes.get('farm-action-button').disabled, true);
+const primary = nodes.get('market-insight-panel');
+const trade = primary.children.find(el => el.className?.includes('trade-action'));
+const details = primary.children.find(el => el.className?.includes('trade-details'));
+assert.ok(primary.children.indexOf(trade) < primary.children.indexOf(details));
+assert.equal(trade.children[0].textContent, 'Selling…');
+assert.equal(trade.children[0].disabled, true);
+assert.match(flattenedText(details).join(' '), /Known-cost profit/);
+
+// The workspace title takes only the presentation, not the settlement path.
+const dock = nodes.get('farm-action-dock');
+const dockButton = nodes.get('farm-action-button');
+const title = { append(el) { el.parentElement = this; } };
+const rest = { after(el) { el.parentElement = document.body; } };
+nodes.set('farm-title', title);
+nodes.set('rest-dock', rest);
+let saleTarget;
+const tradeDeps = {
+  getBulkSelectedGridInsightData: () => null,
+  getSelectedGridItemInsightData: () => cropInsight,
+  getSelectedShopItemInsightData: () => null,
+  sellSelectedGridItem: target => { saleTarget = target; }
+};
+renderSelectedItemInsightAction(tradeDeps);
+assert.equal(dock.parentElement, title);
+assert.equal(dockButton.textContent, 'Sell · $2.49');
+assert.equal(dockButton.dataset.sellActionButton, 'true');
+dockButton.onclick();
+assert.equal(saleTarget, dockButton);
+document.body.classList.contains = name => name === 'mobile-layout' || name === 'legacy-layout';
+renderSelectedItemInsightAction(tradeDeps);
+assert.equal(dock.parentElement, document.body);
+assert.match(dockButton.textContent, /known-cost profit/);
+document.body.classList.contains = name => name === 'mobile-layout';
+
+
 renderSelectedItemInsightAction({ getBulkSelectedGridInsightData: () => null, getSelectedGridItemInsightData: () => ({ ...cropInsight, canSell: false, growth: { isGrown: false, daysLeft: 1 }, wateredToday: false, waterRetainedToday: true }), getSelectedShopItemInsightData: () => null });
 assert.match(nodes.get('farm-action-button').textContent, /Moisture retained/);
 assert.doesNotMatch(nodes.get('farm-action-button').textContent, /Needs water/);
@@ -142,3 +205,10 @@ keyHandlers.forEach(handler => handler(buttonSpace));
 assert.equal(rested, 0);
 assert.equal(buttonSpace.prevented, undefined);
 console.log('Focused button Space preserves native activation without resting.');
+
+const focusedPlot = new Element();
+focusedPlot.closest = selector => selector === '#grid .grid-cell' ? focusedPlot : null;
+const plotSpace = { ...buttonSpace, target: focusedPlot };
+keyHandlers.forEach(handler => handler(plotSpace));
+assert.equal(rested, 0);
+assert.equal(plotSpace.prevented, undefined);

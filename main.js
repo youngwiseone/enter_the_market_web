@@ -1,7 +1,10 @@
-import { createPersonalDesktop } from './js/ui/personal_desktop.js?v=88';
+import { createPersonalDesktop } from './js/ui/personal_desktop.js?v=110';
 import { createTradingNotebookUI } from './js/ui/trading_notebook_ui.js';
-import { createCookingController } from './js/controllers/cooking_controller.js';
-import { createCookingChapterUi } from './js/ui/cooking_chapter_ui.js?v=87';
+import { createFarmSound, FARM_SOUND_KEY } from './js/fx/farm_sound.js?v=95';
+import { getWateringCanTilesPerEnergy } from './js/controllers/watering_infrastructure.js';
+import { showMarketOpening } from './js/ui/market_opening.js?v=106';
+import { createCookingController } from './js/controllers/cooking_controller.js?v=90';
+import { createCookingChapterUi } from './js/ui/cooking_chapter_ui.js?v=110';
 import { normalizeChapter } from './js/state/cooking_chapter.js';
 import { DISH_ITEMS } from './js/content/cooking_chapter.js';
 import { createChapterCommit, recoverChapterSettlement, refreshChapterJournal, finishChapterJournal } from './js/state/chapter_settlement.js';
@@ -31,9 +34,11 @@ import { isProduceItem } from './js/content/item_types.js';
 import { buildGoalCelebrationControllerDeps, buildSessionRuntimeDeps } from './js/app/bootstrap/session.js';
 import { buildFarmPointerRuntimeDeps, buildFarmUiRuntimeDeps } from './js/app/bootstrap/farm.js';
 import { buildRenderMarketDeps, buildUiRuntimeDeps } from './js/app/bootstrap/market.js';
-import { playQueuedSprinklerDawnFxAction } from './js/ui/sprinkler_fx_controller.js';
-import { mineGridTileAction, waterGridTileAction } from './js/controllers/farm_actions.js';
-import { nextDayAction } from './js/controllers/day_controller.js';
+import { playQueuedSprinklerDawnFxAction } from './js/ui/sprinkler_fx_controller.js?v=102';
+import { createCropReadyFx } from './js/ui/crop_ready_fx.js?v=102';
+import { getMiningWeatherReadout } from './js/sim/farm_weather.js';
+import { mineGridTileAction, waterGridTileAction } from './js/controllers/farm_actions.js?v=100';
+import { nextDayAction } from './js/controllers/day_controller.js?v=104';
 import { createDayEconomyController } from './js/controllers/day_economy_controller.js';
 import { createDayMarketRuntimeController } from './js/controllers/day_market_runtime_controller.js';
 import { createGrowthRuntimeController } from './js/controllers/growth_runtime_controller.js';
@@ -56,8 +61,8 @@ import {
   getGridIndexFromPointerEventAction,
   selectGridCellAction,
   selectShopItemAction
-} from './js/controllers/grid_interaction_controller.js';
-import { createFarmPointerRuntimeController } from './js/controllers/farm_pointer_runtime_controller.js';
+} from './js/controllers/grid_interaction_controller.js?v=108';
+import { createFarmPointerRuntimeController } from './js/controllers/farm_pointer_runtime_controller.js?v=99';
 import { createFarmUiRuntimeController } from './js/controllers/farm_ui_runtime_controller.js';
 import { createGameplayRuntimeController } from './js/controllers/gameplay_runtime_controller.js';
 import { createMessageRuntimeController } from './js/controllers/message_runtime_controller.js';
@@ -69,7 +74,7 @@ import {
   updateCursorForToolAction,
   updateFarmToggleButtonAction,
   updateToolButtonsAction
-} from './js/controllers/farm_ui_controller.js';
+} from './js/controllers/farm_ui_controller.js?v=93';
 import {
   applyGoalRewardAction,
   doesConditionMeetAction,
@@ -213,7 +218,7 @@ import {
   getBestRollOpportunityTextState,
   getDailyRollSummaryTextState,
   getFatigueFromEnergyState
-} from './js/sim/daily_roll.js';
+} from './js/sim/daily_roll.js?v=86';
 import {
   getDailyRollItemWeightState,
   getHeldQuantityForItemState,
@@ -230,8 +235,8 @@ import {
   setCreatorSignatureNodeState,
   setLicenseNoteNodeState
 } from './js/ui/creator_license.js';
-import { attachCoreEventHandlers } from './js/ui/bindings/core_bindings.js?v=87';
-import { calculateGoalProgress, renderGoalsPanel } from './js/ui/render_goals.js?v=87';
+import { attachCoreEventHandlers } from './js/ui/bindings/core_bindings.js?v=103';
+import { calculateGoalProgress, renderGoalsPanel } from './js/ui/render_goals.js?v=110';
 import { copyFeedbackTextAction, setFeedbackModalOpenDom } from './js/ui/feedback_controller.js';
 import {
   buildFeedbackStringAction,
@@ -247,7 +252,7 @@ import {
   renderHUDAction,
   renderPlayerLevelStatusAction,
   updateTimeOfDayMoodAction
-} from './js/ui/render_player.js?v=87';
+} from './js/ui/render_player.js?v=110';
 import {
   continueDailyRollModalAction,
   continueDaySummaryModalAction,
@@ -257,23 +262,23 @@ import {
   setDaySummaryOpenDom,
   showDailyMarketRollModalAction,
   showDaySummaryModalDom
-} from './js/ui/daily_roll_modal.js';
+} from './js/ui/daily_roll_modal.js?v=105';
 import { createGoalCelebrationController } from './js/ui/goal_celebration_controller.js';
 import { createSeedPacketImageFactory } from './js/ui/seed_packet_image_factory.js';
 import {
   getSelectedGridItemInsightDataAction,
   getSelectedShopItemInsightDataAction
-} from './js/ui/market_insight_data.js';
-import { renderDataAction } from './js/ui/render_data.js?v=87';
-import { renderMarketAction } from './js/ui/render_market.js';
-import { renderSelectedItemInsightAction } from './js/ui/render_market_insight.js?v=87';
+} from './js/ui/market_insight_data.js?v=110';
+import { renderDataAction } from './js/ui/render_data.js?v=110';
+import { renderMarketAction } from './js/ui/render_market.js?v=110';
+import { renderSelectedItemInsightAction } from './js/ui/render_market_insight.js?v=110';
 import { createMessagesController } from './js/ui/messages_controller.js';
 import { renderAllAction } from './js/ui/render_root.js?v=87';
 import {
   installSidePanelScrollHandlersAction,
   updateGridSizeAction,
   updateSidePanelScrollAreaAction
-} from './js/ui/layout_controller.js?v=87';
+} from './js/ui/layout_controller.js?v=92';
 import {
   showTabDom,
   toggleMessagesPanelDom,
@@ -281,7 +286,7 @@ import {
   updateMainViewVisibilityDom
 } from './js/ui/tab_controller.js?v=87';
 import { createUiRuntimeController } from './js/ui/ui_runtime_controller.js';
-import { installFarmPointerHandlersAction, stopFarmPointerInteractionAction } from './js/ui/farm_pointer_bindings.js';
+import { installFarmPointerHandlersAction, stopFarmPointerInteractionAction } from './js/ui/farm_pointer_bindings.js?v=99';
 import {
   getCurrentMarketUnlockIdsAction,
   getNewMarketUnlockCountAction,
@@ -1051,6 +1056,19 @@ function assignGridRarity(index) {
   return growthRuntimeController.assignGridRarity(index);
 }
 
+let sprinklerDawnFxPlaying = false;
+const cropReadyFx = createCropReadyFx({
+  state,
+  frame: (run) => requestAnimationFrame(run),
+  isFarmVisible: () => !sprinklerDawnFxPlaying && !document.hidden
+    && !!document.getElementById('grid')?.offsetParent
+    && !document.querySelector('.is-open [aria-modal="true"]'),
+  getCell: (index) => getGridActionFxTargetsDom(index).cell,
+  isReduceMotion: () => fxController.isReduceMotion()
+});
+document.addEventListener('etm-modal-closed', cropReadyFx.schedule);
+document.addEventListener('visibilitychange', cropReadyFx.schedule);
+
 /**
  * Render the Farmer's Market tab. Populates the shop and inventory tables with
  * current data and sets up buy/sell controls. This function
@@ -1085,6 +1103,7 @@ function renderMarket() {
     getHarvestImagePath,
     getPlantStageImagePath,
     getGridRarity,
+    queueCropReadyFx: cropReadyFx.queue,
     assignGridRarity,
     normalizeRarity,
     addRareGrowthMessage,
@@ -1127,13 +1146,13 @@ function renderMarket() {
         ? uiRuntimeController.getNewMarketUnlockCounts()
         : { market: 0, cosmetics: 0, total: 0 }
     ),
-    farmPointerState: farmPointerRuntimeController.getFarmPointerState(),
     applyGridActionForIndex,
     renderSelectedItemInsight,
     renderGuidancePanel
   }));
   tradingNotebook.render();
   personalDesktop.render();
+  cropReadyFx.schedule();
 }
 
 function renderData() {
@@ -1151,7 +1170,7 @@ const uiRuntimeController = createUiRuntimeController(buildUiRuntimeDeps({
   trackActionDuration,
   calculateGoalProgress,
   renderGoalsPanel,
-  startTradingChallenge: () => startTradingChallengeAction({ state, saveState, rerender: renderGoals }),
+  startTradingChallenge: () => startTradingChallengeAction({ state, saveState, rerender: () => { renderGoals(); renderMarket(); } }),
   updateMainViewVisibilityDom,
   updateMainTabButtonsDom,
   toggleMessagesPanelDom,
@@ -1472,6 +1491,7 @@ async function sellSelectedGridItem(sellButtonElement = null) {
 
 async function sellBulkSelectedGridItems(sellButtonElement = null) {
   if (getIsSellBatchInFlight()) return;
+  const itemsSoldBefore = state.totalItemsSold;
   await sellBulkSelectedGridItemsAction({
     state,
     getBulkSelectedGridInsightData,
@@ -1504,6 +1524,30 @@ async function sellBulkSelectedGridItems(sellButtonElement = null) {
     setIsSellBatchInFlight,
     sellButtonElement
   });
+  if (state.totalItemsSold > itemsSoldBefore) farmSound.play('sale');
+}
+
+const AudioEngine = window.AudioContext || window.webkitAudioContext;
+const farmSound = createFarmSound({
+  makeContext: AudioEngine ? () => new AudioEngine() : null,
+  readPreference: () => localStorage.getItem(FARM_SOUND_KEY),
+  writePreference: value => localStorage.setItem(FARM_SOUND_KEY, value)
+});
+const soundToggle = document.getElementById('farm-sounds');
+function reflectFarmSound() {
+  soundToggle.setAttribute('aria-pressed', String(farmSound.isEnabled()));
+  soundToggle.textContent = `Plant, water & sell sounds: ${farmSound.isEnabled() ? 'On' : 'Off'}`;
+}
+if (AudioEngine && soundToggle) {
+  soundToggle.hidden = false;
+  reflectFarmSound();
+  soundToggle.addEventListener('click', () => {
+    farmSound.setEnabled(!farmSound.isEnabled());
+    reflectFarmSound();
+  });
+  // Saved opt-in remains silent until the next intentional interaction.
+  document.addEventListener('pointerdown', farmSound.activate, { capture: true });
+  document.addEventListener('keydown', farmSound.activate, { capture: true });
 }
 
 function clearCurrentInfoSelection() {
@@ -1513,6 +1557,9 @@ function clearCurrentInfoSelection() {
 function renderSelectedItemInsight() {
   renderSelectedItemInsightAction({
     clearShopSelection,
+    getMiningInstruction: () => state.gridUnlocked.some(unlocked => !unlocked)
+      ? getMiningWeatherReadout(getActiveFarmMiningEnergyCost(), state.weather?.id, state.nextDayWeather?.id)
+      : 'All plots cleared.',
     isSellBatchInFlight: !!state.runtimeFlags?.isSellBatchInFlight,
     getBulkSelectedGridInsightData,
     getSelectedGridItemInsightData,
@@ -1520,6 +1567,20 @@ function renderSelectedItemInsight() {
     clearCurrentInfoSelection,
     sellBulkSelectedGridItems,
     sellSelectedGridItem,
+    getWaterAction: index => {
+      if (!isToolUnlocked(TOOL_WATERING) || state.activeTool !== TOOL_GLOVE || selectedShopItemId) return null;
+      const cost = 1 / getWateringCanTilesPerEnergy(state);
+      const day = state.player.day, farm = state.activeFarmId, instance = state.gridPlacedMeta?.[index]?.instanceId;
+      return {
+        label: cost === 1 ? 'Water · 1 energy' : 'Water',
+        disabled: !!(state.runtimeFlags?.isSellBatchInFlight || state.runtimeFlags?.isRestInProgress),
+        run: () => {
+          if (day !== state.player.day || farm !== state.activeFarmId || selectedGridCellIndex !== index
+            || instance !== state.gridPlacedMeta?.[index]?.instanceId || state.activeTool !== TOOL_GLOVE) return;
+          waterGridTile(index);
+        }
+      };
+    },
     updateGridSize
   });
   chapterUi.render();
@@ -1882,7 +1943,10 @@ function mineGridTile(index) {
 } 
 
 function waterGridTile(index) {
-  return gameplayRuntimeController.waterGridTile(index);
+  const wasWatered = state.gridWateredDay?.[index] === state.player.day;
+  const result = gameplayRuntimeController.waterGridTile(index);
+  if (!wasWatered && state.gridWateredDay?.[index] === state.player.day) farmSound.play('water');
+  return result;
 } 
 
 /**
@@ -1962,7 +2026,7 @@ const chapterUi = createCookingChapterUi({ state, cooking: cookingController, co
   getCellSnapshot: getGridCellSellSnapshot, getGrowth: getPlantGrowthState,
   getSelection: () => selectedGridCellIndices.size ? [...selectedGridCellIndices].sort((a,b) => a-b) : selectedGridCellIndex === null ? [] : [selectedGridCellIndex],
   clearSelection: () => { selectedGridCellIndices.clear(); selectedGridCellIndex = null; },
-  renderAll, feedback: chapterFeedback, showGoals: () => showTab('goals'),
+  renderAll, feedback: chapterFeedback, isGoalsUnlocked: isGoalsTabUnlocked, showGoals: () => showTab('goals'),
   refreshPortrait: () => setChatProfile('player', 'neutral') });
 document.querySelector('#game-options > summary')?.addEventListener('click', () => renderGoals());
 document.getElementById('options-cosmetics')?.addEventListener('click', () => {
@@ -2174,8 +2238,12 @@ function setActiveTool(tool) {
 
 function notifyDailyRollClosed() {
   sessionRuntimeController.showNextGoalCelebration();
-  playQueuedSprinklerDawnFxAction({
+  sprinklerDawnFxPlaying = playQueuedSprinklerDawnFxAction({
     state,
+    onSettled: () => {
+      sprinklerDawnFxPlaying = false;
+      cropReadyFx.schedule();
+    },
     renderMarket,
     getTileCenter,
     getGridActionFxTargets: getGridActionFxTargetsDom,
@@ -2190,11 +2258,16 @@ function notifyDailyRollClosed() {
 }
 
 function purchaseAndPlaceSelected(cellIndex) {
+  const wasEmpty = !state.gridItems?.[cellIndex];
   gameplayRuntimeController.purchaseAndPlaceSelected(cellIndex);
+  const item = state.items.find(it => it.id === state.gridItems?.[cellIndex]);
+  if (wasEmpty && item?.type === 'produce') farmSound.play('plant');
 }
 
 async function harvestPlant(cellIndex, sellButtonElement = null) {
+  const itemsSoldBefore = state.totalItemsSold;
   await gameplayRuntimeController.harvestPlant(cellIndex, sellButtonElement);
+  if (state.totalItemsSold > itemsSoldBefore) farmSound.play('sale');
 }
 
 /**
@@ -2289,6 +2362,17 @@ const tradingNotebook = createTradingNotebookUI({ state, host: document.getEleme
 });
 
 async function main() {
+  const opening = showMarketOpening(loadFromStorage);
+  try {
+    await startFarm();
+    opening?.ready();
+  } catch (error) {
+    opening?.failed();
+    throw error;
+  }
+}
+
+async function startFarm() {
   await runAppBootstrap({
     loadJSONData,
     initialiseState,

@@ -1,3 +1,10 @@
+import { getCurrentGazette } from '../state/day_sales_state.js?v=104';
+import { renderCurrentGazette } from './market_gazette.js?v=104';
+import { prepareFarmKeyboard } from './farm_keyboard.js?v=103';
+import { shouldUseFarmCellClick } from './farm_pointer_bindings.js?v=99';
+import { getSeedChallengeNote, renderSeedDrawer } from './seed_drawer.js?v=101';
+import { getTradingChallengeView } from '../state/trading_challenge.js';
+import { getFieldCropState, getFieldReadout } from './field_readout.js?v=94';
 import { isProduceItem as isProduceTypedItem, getNormalizedItemTableKey } from '../content/item_types.js';
 import { resolveResourcePath } from '../content/resource_paths.js';
 import { getRefillableTankState } from '../controllers/watering_infrastructure.js';
@@ -527,6 +534,7 @@ export function renderMarketAction(deps) {
     getHarvestImagePath,
     getPlantStageImagePath,
     getGridRarity,
+    queueCropReadyFx,
     assignGridRarity,
     normalizeRarity,
     addRareGrowthMessage,
@@ -534,7 +542,6 @@ export function renderMarketAction(deps) {
     getRarityMultiplier,
     getActiveFarmSellMultiplier,
     getGridPriceBadgeDisplayState,
-    farmPointerState,
     applyGridActionForIndex,
     renderSelectedItemInsight,
     renderGuidancePanel,
@@ -553,7 +560,7 @@ export function renderMarketAction(deps) {
 
   const tableContainer = document.getElementById('market-table');
   const gridEl = document.getElementById('grid');
-  const farmTitleEl = document.getElementById('farm-title');
+  const farmTitleEl = document.getElementById('farm-name');
 
   if (farmTitleEl) {
     const farmIndex = state.activeFarmId === FARM_SECONDARY_ID ? 1 : 0;
@@ -574,6 +581,49 @@ export function renderMarketAction(deps) {
     ? state.items.find(item => item.id === selectedShopItemId)
     : null;
   const isPlantingSeed = !!selectedSeed && isProduceTypedItem(selectedSeed);
+  renderSeedDrawer({ state, isShopItemUnlocked, getFreePurchaseCount, getShopSeedVisualPath,
+    selectShopItem, selectedItemId: selectedSeed?.id ?? null, isPlantingSeed });
+
+  // This is the normal seed selection and planting flow, not a separate tutorial save.
+  const starterCarrotId = 4;
+  const starterSoil = state.player?.openingTrade?.carrotAvailable
+    && !state.player.openingTrade.completed
+    && state.activeFarmId !== FARM_SECONDARY_ID
+    && !state.gridItems?.some(Boolean)
+    ? (state.gridUnlocked?.findIndex(Boolean) ?? -1) : -1;
+  const starterQuote = starterSoil >= 0 && isShopItemUnlocked(starterCarrotId)
+    ? state.shop.find(entry => entry.itemId === starterCarrotId) : null;
+  const starterSelected = !!starterQuote && isPlantingSeed && selectedSeed.id === starterCarrotId;
+  const firstTicket = document.getElementById('first-seed-ticket');
+  if (firstTicket) {
+    firstTicket.hidden = !starterQuote;
+    if (starterQuote) {
+      const title = document.getElementById('first-seed-title');
+      const note = document.getElementById('first-seed-note');
+      const pick = document.getElementById('first-seed-pick');
+      if (title) title.textContent = starterSelected ? 'Seed in hand' : 'Your first seed packet';
+      const cost = getFreePurchaseCount(starterCarrotId) > 0
+        ? 'free' : `$${Number(starterQuote.price).toFixed(2)}`;
+      const text = starterSelected
+        ? `Plant on the marked plot · ${cost}`
+        : `Carrot · ${cost} to plant · 2 watered days`;
+      if (note && note.textContent !== text) note.textContent = text;
+      if (pick) {
+        pick.hidden = starterSelected;
+        pick.onclick = (event) => {
+          selectShopItem(starterCarrotId);
+          if (event.detail === 0) {
+            window.requestAnimationFrame(() => {
+              if (document.activeElement === document.body || document.activeElement === pick
+                || document.activeElement?.classList?.contains('starter-seed-plot')) {
+                gridEl?.querySelector('.starter-seed-plot')?.focus({ preventScroll: true });
+              }
+            });
+          }
+        };
+      }
+    }
+  }
 
   const selectedGridCellIndex = getSelectedGridCellIndex();
   if (
@@ -596,6 +646,14 @@ export function renderMarketAction(deps) {
     stale.forEach((index) => selectedGridCellIndices.delete(index));
   }
 
+  const farmKeyboard = prepareFarmKeyboard(gridEl, {
+    farm: state.activeFarmId,
+    preferred: starterSelected ? starterSoil : -1,
+    fallback: Array.isArray(state.gridUnlocked) ? state.gridUnlocked.findIndex(Boolean) : -1,
+    count: GRID_CELL_COUNT,
+    columns: 7,
+    activate: (index) => applyGridActionForIndex(index, { mode: 'tap' })
+  });
   if (tableContainer) tableContainer.innerHTML = '';
   if (gridEl) gridEl.innerHTML = '';
 
@@ -629,6 +687,8 @@ export function renderMarketAction(deps) {
     ? getNewMarketUnlockCounts()
     : { market: 0, utility: 0, decorations: 0, cosmetics: 0, total: 0 };
 
+  renderCurrentGazette(document.getElementById('current-gazette'),
+    activeMarketTableView === 'items' ? getCurrentGazette(state) : null);
   const tableHost = document.createElement('div');
   tableHost.id = MARKET_SUBTAB_PANEL_ID;
   tableHost.setAttribute('role', 'tabpanel');
@@ -709,6 +769,7 @@ export function renderMarketAction(deps) {
     });
     table.appendChild(headerRow);
 
+    const challengeActive = getTradingChallengeView(state).status === 'active';
     const marketRows = [];
     state.shop.forEach((entry) => {
       if (!isShopItemUnlocked(entry.itemId)) return;
@@ -753,6 +814,14 @@ export function renderMarketAction(deps) {
           ? `$${entry.price.toFixed(2)} (${freeCount} free)`
           : `$${entry.price.toFixed(2)}`;
         priceCell.appendChild(priceText);
+        const challengeNote = getSeedChallengeNote(challengeActive, entry.price, freeCount);
+        if (challengeNote) {
+          const note = document.createElement('small');
+          note.className = 'market-day-move';
+          note.style.display = 'block';
+          note.textContent = challengeNote;
+          priceCell.appendChild(note);
+        }
         const dayMove = Number(state.lastPriceMovesByItem?.[String(item.id)]) || 0;
         if (dayMove !== 0) {
           const move = document.createElement('small');
@@ -850,6 +919,10 @@ export function renderMarketAction(deps) {
     }
   }
 
+  const fieldMode = isPlantingSeed ? 'plant' : state.activeTool || 'glove';
+  const field = { ready: 0, wet: 0, dry: 0, open: 0, refill: 0 };
+  let firstCarrotState = '';
+  if (gridEl) gridEl.dataset.fieldMode = fieldMode;
   for (let i = 0; i < GRID_CELL_COUNT; i++) {
     const cell = document.createElement('div');
     cell.className = 'grid-cell';
@@ -862,9 +935,21 @@ export function renderMarketAction(deps) {
     }
 
     const unlocked = Array.isArray(state.gridUnlocked) ? state.gridUnlocked[i] : false;
+    let plotDescription = unlocked
+      ? (isPlantingSeed ? `Plant ${selectedSeed.name}` : 'Open soil')
+      : 'Locked soil';
     if (unlocked) {
       cell.classList.add('revealed');
+      if (!state.gridItems?.[i]) field.open++;
       if (isPlantingSeed && !state.gridItems?.[i]) cell.classList.add('plant-target');
+      if (starterSelected && i === starterSoil) {
+        const ghost = document.createElement('img');
+        ghost.src = resolveResourcePath('items/produce/carrot.png');
+        ghost.alt = '';
+        ghost.className = 'seed-plot-ghost';
+        cell.classList.add('starter-seed-plot');
+        cell.appendChild(ghost);
+      }
     }
 
     const hideItemVisualForMove = i === moveHiddenFromIndex || i === moveHiddenToIndex;
@@ -889,24 +974,33 @@ export function renderMarketAction(deps) {
           img.src = gridImagePath;
         }
         img.alt = it.name;
+        plotDescription = it.name;
         cell.appendChild(img);
         if (isProduceGridItem) {
           if (!growth.isGrown && Number(state.gridWateredCount?.[i] || 0) === 0) cell.classList.add('crop-seeded');
           const status = document.createElement('span');
           status.className = 'crop-state';
           const watered = isPlantWateredForDay(state, i);
+          const cropState = getFieldCropState(growth, watered);
+          cell.dataset.fieldCrop = cropState;
+          field[cropState]++;
+          if (itmId === starterCarrotId && state.gridPlacedMeta?.[i]?.introductoryGrowDays > 0) {
+            firstCarrotState = cropState;
+          }
           status.textContent = growth.isGrown ? '✓' : `${growth.daysLeft}d`;
-          if (watered && !growth.isGrown) status.classList.add('is-watered');
+          if (cropState === 'wet') status.classList.add('is-watered');
+          if (cropState === 'dry') status.classList.add('needs-water');
           const moistureLabel = state.gridWateredDay?.[i] === state.player.day ? 'watered today' : 'retained moisture today';
           status.title = growth.isGrown ? 'Ready to sell or hold' : `${growth.daysLeft} watered growth days left; ${watered ? moistureLabel : 'needs water today'}`;
           status.setAttribute('aria-label', status.title);
+          plotDescription += `, ${status.title}`;
           cell.appendChild(status);
-          if (growth.isGrown && !getGridRarity(i)) cell.classList.add('crop-just-ready');
         }
         if (isProduceGridItem && growth.isGrown) {
           const hadRarity = !!getGridRarity(i);
           const rarity = assignGridRarity(i);
           if (!hadRarity) {
+            queueCropReadyFx?.(i, itmId);
             const normalizedRarity = normalizeRarity(rarity);
             if (normalizedRarity === 'rare' || normalizedRarity === 'mythic') {
               addRareGrowthMessage(it, normalizedRarity);
@@ -951,7 +1045,16 @@ export function renderMarketAction(deps) {
             ? `Sell for $${resale.toFixed(2)} | Tank days ${Number(tankState.current || 0)}/${Number(tankState.capacity || 0)}`
             : `Sell for $${resale.toFixed(2)}`;
         }
-        if (gridPriceBadgeDisplayState.visible && isProduceGridItem && growth.isGrown) {
+        if (fieldMode === 'watering' && !isProduceGridItem) {
+          const tank = getRefillableTankState(it, state.gridPlacedMeta?.[i]);
+          if (tank && tank.current < tank.capacity) {
+            cell.classList.add('field-refill');
+            field.refill++;
+          }
+        }
+        const explicitlySelected = selectedGridCellIndices.has(i) || getSelectedGridCellIndex() === i;
+        if (gridPriceBadgeDisplayState.visible && isProduceGridItem && growth.isGrown
+          && (alwaysShowGridItemInfo || (fieldMode === 'glove' && explicitlySelected))) {
           const priceDeltaBadge = createGridPriceDeltaBadge(gridMarketPercentDelta, !!gridPriceBadgeDisplayState.fading);
           if (priceDeltaBadge) {
             cell.appendChild(priceDeltaBadge);
@@ -1006,15 +1109,32 @@ export function renderMarketAction(deps) {
       cell.appendChild(waterImg);
     }
 
-    cell.addEventListener('click', () => {
-      if (Date.now() < farmPointerState.suppressClickUntil) return;
+    cell.addEventListener('click', (event) => {
+      if (!shouldUseFarmCellClick(event)) return;
       applyGridActionForIndex(i, { mode: 'tap' });
     });
     cell.addEventListener('contextmenu', (ev) => {
       ev.preventDefault();
     });
+    const keyboardLabel = starterSelected && i === starterSoil ? 'Plant carrot in this plot'
+      : `Row ${Math.floor(i / 7) + 1}, column ${i % 7 + 1}: ${plotDescription}`;
+    farmKeyboard.bind(cell, i, keyboardLabel);
     if (gridEl) gridEl.appendChild(cell);
   }
+  farmKeyboard.restore();
+  const offerFirstWater = firstCarrotState === 'dry'
+    && (fieldMode === 'glove' || (fieldMode === 'plant' && field.open === 0));
+  if (gridEl) {
+    if (firstCarrotState) gridEl.dataset.firstCarrot = firstCarrotState;
+    else delete gridEl.dataset.firstCarrot;
+    gridEl.toggleAttribute('data-first-carrot-next-water', offerFirstWater);
+  }
+  const readout = document.getElementById('field-readout');
+  const firstCarrotHint = offerFirstWater ? 'Water your carrot'
+    : firstCarrotState === 'dry' && fieldMode === 'watering' ? 'Tap the carrot'
+    : firstCarrotState === 'ready' && fieldMode === 'watering' && !state.player?.openingTrade?.completed ? 'Tap the carrot for its price' : '';
+  const nextReadout = firstCarrotHint || getFieldReadout(fieldMode, field, alwaysShowGridItemInfo);
+  if (readout && readout.textContent !== nextReadout) readout.textContent = nextReadout;
   if (gridEl && String(state.weather?.id || '') === 'rain') {
     const rainOverlay = document.createElement('div');
     rainOverlay.className = 'weather-rain-overlay';

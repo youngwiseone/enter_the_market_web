@@ -73,7 +73,9 @@ export function createPersonalDesktop({ state, saveState, isShopItemUnlocked, on
       if (enabled) { panel.style.left = `${Math.min(point.x, Math.max(0, window.innerWidth - 100))}px`; panel.style.top = `${Math.min(point.y, Math.max(40, window.innerHeight - 100))}px`; }
       else { panel.style.left = ''; panel.style.top = ''; panel.style.zIndex = ''; }
     }
-    const title = document.getElementById('farm-title'); if (title) title.textContent = value.names[state.activeFarmId === 2 ? 1 : 0];
+    // The title also hosts the field status and mobile Sell/Give controls.
+    const farmName = document.getElementById('farm-name');
+    if (farmName) farmName.textContent = value.names[state.activeFarmId === 2 ? 1 : 0];
     if (lastEnabled !== enabled) { lastEnabled = enabled; onLayoutChange?.(); }
   }
   return { install, render, openHandbook };
