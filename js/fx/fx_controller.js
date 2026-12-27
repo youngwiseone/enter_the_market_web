@@ -203,7 +203,16 @@ export function createFxController(deps) {
   }
 
   function getGridElement() {
-    return document.getElementById('grid');
+    return document.getElementById(document.body.classList.contains('garden-mode') ? 'garden-beds' : 'grid');
+  }
+
+  function plotElement(index) {
+    const grid = getGridElement();
+    return grid?.id === 'garden-beds' ? grid.querySelector(`[data-plot="${index}"]`) : grid?.children[index];
+  }
+
+  function cashTargets() {
+    return document.querySelectorAll(document.body.classList.contains('garden-mode') ? '#garden-cash' : '#hud-cash, #hud-networth');
   }
 
   function getMarketTableElement() {
@@ -231,13 +240,19 @@ export function createFxController(deps) {
   }
 
   function animateSingleSellItem(cellIndex, targetRect) {
-    const cell = document.querySelector(`#grid .grid-cell[data-index="${cellIndex}"]`);
+    const cell = plotElement(cellIndex);
     if (!cell) return Promise.resolve(false);
     const cellRect = cell.getBoundingClientRect();
     const image = getGridCellVisual(cell);
     const sourcePath = image?.currentSrc || image?.src || '';
-    const sprite = document.createElement(sourcePath ? 'img' : 'div');
-    if (sourcePath) {
+    const plant = cell.querySelector('canvas.g-plant');
+    const sprite = plant ? plant.cloneNode() : document.createElement(sourcePath ? 'img' : 'div');
+    if (plant) {
+      // Carry the visible grade, including its pixel ornaments, through the sale.
+      sprite.className = '';
+      sprite.getContext('2d').drawImage(plant, 0, 0);
+      sprite.style.imageRendering = 'pixelated';
+    } else if (sourcePath) {
       sprite.src = sourcePath;
       sprite.alt = '';
     } else {
@@ -247,15 +262,15 @@ export function createFxController(deps) {
     }
     const startX = cellRect.left + cellRect.width / 2;
     const startY = cellRect.top + cellRect.height / 2;
-    const endX = targetRect.left + targetRect.width / 2;
+    const endX = plant ? targetRect.right - Math.min(42, targetRect.width / 2) : targetRect.left + targetRect.width / 2;
     const endY = targetRect.top + targetRect.height / 2;
-    const size = Math.max(32, Math.min(46, Math.round(Math.min(cellRect.width, cellRect.height) * 0.95)));
+    const size = plant ? cellRect.width : Math.max(32, Math.min(46, Math.round(Math.min(cellRect.width, cellRect.height) * 0.95)));
     Object.assign(sprite.style, {
       position: 'fixed',
       left: `${startX}px`,
       top: `${startY}px`,
       width: `${size}px`,
-      height: `${size}px`,
+      height: `${plant ? size * plant.height / plant.width : size}px`,
       transform: 'translate(-50%, -50%) scale(1)',
       transformOrigin: 'center',
       opacity: '1',
@@ -409,10 +424,10 @@ export function createFxController(deps) {
   }
 
   function getTileCenter(index) {
-    const grid = document.getElementById('grid');
+    const grid = getGridElement();
     const farmPanel = document.getElementById('farm-panel');
     if (!grid || !farmPanel) return null;
-    const cell = grid.children[index];
+    const cell = plotElement(index);
     if (!cell) return null;
     const cellRect = cell.getBoundingClientRect();
     const panelRect = farmPanel.getBoundingClientRect();
@@ -437,7 +452,7 @@ export function createFxController(deps) {
     const farmPanel = document.getElementById('farm-panel');
     if (!farmPanel) return [];
     const panelRect = farmPanel.getBoundingClientRect();
-    return Array.from(document.querySelectorAll('#hud-cash, #hud-networth'))
+    return Array.from(cashTargets())
       .map((element) => {
         const rect = element.getBoundingClientRect();
         return {
@@ -451,7 +466,7 @@ export function createFxController(deps) {
 
   function pulseHud(isGain) {
     const className = isGain ? 'fx-pulse-up' : 'fx-pulse-down';
-    document.querySelectorAll('#hud-cash, #hud-networth').forEach((element) => {
+    cashTargets().forEach((element) => {
       triggerFxClass(element, className);
     });
   }

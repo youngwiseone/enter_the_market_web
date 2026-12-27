@@ -2,8 +2,8 @@ import { getDishSaleQuote } from '../sim/dish_quote.js';
 import { getSaleQuote, getCropCostBasis } from '../sim/sale_quote.js';
 import { getCropCycleOffsetPercent } from '../sim/crop_identity.js';
 import { isProduceItem, getNormalizedItemTableKey } from '../content/item_types.js';
-import { getRefillableTankState, getSprinklerPlacementConfig } from '../controllers/watering_infrastructure.js';
-import { getPlantFertiliserEffectsSummary, isPlantWateredForDay } from '../controllers/fertiliser_controller.js';
+import { getRefillableTankState, getSprinklerPlacementConfig } from '../controllers/watering_infrastructure.js?v=121';
+import { getPlantFertiliserEffectsSummary, isPlantWateredForDay } from '../controllers/fertiliser_controller.js?v=121';
 import { RARITY_ROLLS } from '../sim/rarity.js';
 import { getCropAdjustedRarityMultiplier, getCropIdentity, getCropIdentityLabels, getExpectedCropRarityMultiplier } from '../sim/crop_identity.js';
 

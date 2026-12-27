@@ -1,7 +1,7 @@
 // Existing saves use multiple keys. This journal makes chapter grid + reward
 // changes recoverable if a tab closes or a write fails between those keys.
 export const CHAPTER_JOURNAL_KEY = 'etm.chapterSettlement.v1';
-const FIELDS = ['player', 'farms', 'unlockedTools', 'unlockedShopItems', 'shop', 'inventory', 'store', 'freePurchasesByItem', 'dayEnergySpent', 'dayActionCount', 'goalStats', 'goalFlags', 'goalsClaimed'];
+const FIELDS = ['player', 'farms', 'secondFarmPurchased', 'unlockedTools', 'unlockedShopItems', 'shop', 'inventory', 'store', 'freePurchasesByItem', 'dayEnergySpent', 'dayActionCount', 'goalStats', 'goalFlags', 'goalsClaimed'];
 function snapshot(state) {
   const value = Object.fromEntries(FIELDS.map(key => [key, state[key]]));
   value.activeFarmId = state.activeFarmId || 1;

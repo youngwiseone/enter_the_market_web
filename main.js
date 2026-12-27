@@ -1,11 +1,14 @@
+import { cropLadder } from './js/sim/garden_board.js?v=130';
+import { createGardenController } from './js/controllers/garden_controller.js?v=130';
+import { createGardenUi } from './js/ui/garden.js?v=131';
+import { isFreshStorage } from './js/state/opening_state.js';
 import { createPersonalDesktop } from './js/ui/personal_desktop.js?v=110';
 import { createTradingNotebookUI } from './js/ui/trading_notebook_ui.js';
-import { createFarmSound, FARM_SOUND_KEY } from './js/fx/farm_sound.js?v=95';
-import { getWateringCanTilesPerEnergy } from './js/controllers/watering_infrastructure.js';
-import { showMarketOpening } from './js/ui/market_opening.js?v=106';
+import { createFarmSound, FARM_SOUND_KEY } from './js/fx/farm_sound.js?v=130';
+import { getWateringCanTilesPerEnergy } from './js/controllers/watering_infrastructure.js?v=130';
 import { createCookingController } from './js/controllers/cooking_controller.js?v=90';
 import { createCookingChapterUi } from './js/ui/cooking_chapter_ui.js?v=110';
-import { normalizeChapter } from './js/state/cooking_chapter.js';
+import { normalizeChapter } from './js/state/cooking_chapter.js?v=130';
 import { DISH_ITEMS } from './js/content/cooking_chapter.js';
 import { createChapterCommit, recoverChapterSettlement, refreshChapterJournal, finishChapterJournal } from './js/state/chapter_settlement.js';
 /*
@@ -37,11 +40,11 @@ import { buildRenderMarketDeps, buildUiRuntimeDeps } from './js/app/bootstrap/ma
 import { playQueuedSprinklerDawnFxAction } from './js/ui/sprinkler_fx_controller.js?v=102';
 import { createCropReadyFx } from './js/ui/crop_ready_fx.js?v=102';
 import { getMiningWeatherReadout } from './js/sim/farm_weather.js';
-import { mineGridTileAction, waterGridTileAction } from './js/controllers/farm_actions.js?v=100';
-import { nextDayAction } from './js/controllers/day_controller.js?v=104';
+import { mineGridTileAction, waterGridTileAction } from './js/controllers/farm_actions.js?v=130';
+import { nextDayAction } from './js/controllers/day_controller.js?v=130';
 import { createDayEconomyController } from './js/controllers/day_economy_controller.js';
 import { createDayMarketRuntimeController } from './js/controllers/day_market_runtime_controller.js';
-import { createGrowthRuntimeController } from './js/controllers/growth_runtime_controller.js';
+import { createGrowthRuntimeController } from './js/controllers/growth_runtime_controller.js?v=130';
 import {
   countReadyToHarvestTilesAction,
   getGridUnlockCostAction,
@@ -49,7 +52,7 @@ import {
   purchaseGridSlotAction,
   removeItemFromGridAction
 } from './js/controllers/grid_slot_controller.js';
-import { purchaseAndPlaceSelectedAction } from './js/controllers/grid_controller.js';
+import { purchaseAndPlaceSelectedAction } from './js/controllers/grid_controller.js?v=130';
 import {
   addGridCellToBulkSelectionAction,
   applyGridActionForIndexAction,
@@ -61,10 +64,10 @@ import {
   getGridIndexFromPointerEventAction,
   selectGridCellAction,
   selectShopItemAction
-} from './js/controllers/grid_interaction_controller.js?v=108';
+} from './js/controllers/grid_interaction_controller.js?v=130';
 import { createFarmPointerRuntimeController } from './js/controllers/farm_pointer_runtime_controller.js?v=99';
 import { createFarmUiRuntimeController } from './js/controllers/farm_ui_runtime_controller.js';
-import { createGameplayRuntimeController } from './js/controllers/gameplay_runtime_controller.js';
+import { createGameplayRuntimeController } from './js/controllers/gameplay_runtime_controller.js?v=130';
 import { createMessageRuntimeController } from './js/controllers/message_runtime_controller.js';
 import { createSessionRuntimeController } from './js/controllers/session_runtime_controller.js';
 import {
@@ -122,7 +125,7 @@ import {
   harvestPlantAction,
   sellBulkSelectedGridItemsAction,
   sellSelectedGridItemAction
-} from './js/controllers/harvest_controller.js';
+} from './js/controllers/harvest_controller.js?v=130';
 import {
   applyShopEntryPriceRecoveryStepAction,
   ensureShopEntryMarketFieldsAction,
@@ -134,7 +137,7 @@ import {
   resetShopEntryToBasePriceAction,
   startShopEntryPriceRecoveryAction,
   syncGoalLockedShopUnlocksAction
-} from './js/controllers/shop_market_controller.js';
+} from './js/controllers/shop_market_controller.js?v=130';
 import { buyItemAction, sellItemAction } from './js/controllers/shop_controller.js';
 import {
   purchaseDecorationAction,
@@ -178,7 +181,7 @@ import { normalizeGoalStateShape } from './js/state/goal_state.js';
 import {
   normalizeMarketHistoryState,
   upsertCurrentMarketHistorySnapshotAction
-} from './js/state/market_history_state.js';
+} from './js/state/market_history_state.js?v=130';
 import { persistFullState, persistLegacyPrimaryGridState } from './js/state/persistence.js';
 import { persistResetState } from './js/state/reset_persistence.js';
 import { initialiseStateRuntimeAction, saveStateRuntimeAction } from './js/state/state_runtime_controller.js';
@@ -235,7 +238,7 @@ import {
   setCreatorSignatureNodeState,
   setLicenseNoteNodeState
 } from './js/ui/creator_license.js';
-import { attachCoreEventHandlers } from './js/ui/bindings/core_bindings.js?v=103';
+import { attachCoreEventHandlers } from './js/ui/bindings/core_bindings.js?v=130';
 import { calculateGoalProgress, renderGoalsPanel } from './js/ui/render_goals.js?v=110';
 import { copyFeedbackTextAction, setFeedbackModalOpenDom } from './js/ui/feedback_controller.js';
 import {
@@ -263,14 +266,14 @@ import {
   showDailyMarketRollModalAction,
   showDaySummaryModalDom
 } from './js/ui/daily_roll_modal.js?v=105';
-import { createGoalCelebrationController } from './js/ui/goal_celebration_controller.js';
+import { createGoalCelebrationController } from './js/ui/goal_celebration_controller.js?v=130';
 import { createSeedPacketImageFactory } from './js/ui/seed_packet_image_factory.js';
 import {
   getSelectedGridItemInsightDataAction,
   getSelectedShopItemInsightDataAction
-} from './js/ui/market_insight_data.js?v=110';
+} from './js/ui/market_insight_data.js?v=130';
 import { renderDataAction } from './js/ui/render_data.js?v=110';
-import { renderMarketAction } from './js/ui/render_market.js?v=110';
+import { renderMarketAction } from './js/ui/render_market.js?v=130';
 import { renderSelectedItemInsightAction } from './js/ui/render_market_insight.js?v=110';
 import { createMessagesController } from './js/ui/messages_controller.js';
 import { renderAllAction } from './js/ui/render_root.js?v=87';
@@ -300,7 +303,7 @@ import {
 } from './js/ui/notifications_controller.js';
 import { createCreatorVisibilityController } from './js/ui/creator_visibility_controller.js';
 import { createProfileChatController } from './js/ui/profile_chat_controller.js';
-import { getGridActionFxTargetsDom } from './js/ui/grid_fx_targets.js';
+import { getGridActionFxTargetsDom } from './js/ui/grid_fx_targets.js?v=130';
 import { renderGuidancePanelDom } from './js/ui/render_guidance.js';
 import { applyThemeDom } from './js/ui/theme_dom.js';
 import { getElementFromPointDom } from './js/ui/pointer_dom.js';
@@ -317,7 +320,7 @@ import {
 
 // FX
 import { allocParticleFromState, releaseParticleToState } from './js/fx/particle_pool.js';
-import { createFxController } from './js/fx/fx_controller.js';
+import { createFxController } from './js/fx/fx_controller.js?v=130';
 
 const BUILD_VERSION = 'Web v0.1';
 const VERSION_CONTROL = 'eyJkaXNwbGF5TmFtZSI6IkJsaWdoIEhlZGdlcyIsImF1dGhvcklkcyI6WyJ5b3VuZ3dpc2VvbmUiLCJibGlnaGhlZGdlcyJdfQ==';
@@ -479,12 +482,12 @@ const growthRuntimeController = createGrowthRuntimeController({
   saveState
 });
 
-const goalCelebrationController = createGoalCelebrationController(buildGoalCelebrationControllerDeps({
-  state,
-  moveFocusOutsideModal,
-  isReduceMotion: () => fxController.isReduceMotion(),
-  getToolDisplayName
-}));
+const goalCelebrationController = createGoalCelebrationController({
+  ...buildGoalCelebrationControllerDeps({
+    state, moveFocusOutsideModal, isReduceMotion: () => fxController.isReduceMotion(), getToolDisplayName
+  }),
+  presentInGarden: queue => gardenUi.celebrate(queue)
+});
 
 const sessionRuntimeController = createSessionRuntimeController(buildSessionRuntimeDeps({
   playtestStats,
@@ -580,19 +583,7 @@ function syncGoalLockedShopUnlocks() {
 }
 
 function unlockShopItemForLevel(level) {
-  const unlockOrder = Array.isArray(state.items)
-    ? state.items
-      .filter((item) => item && typeof item.id === 'number' && isProduceItem(item))
-      .slice()
-      .sort((a, b) => {
-        const aPrice = Math.max(0, Number(a?.price) || 0);
-        const bPrice = Math.max(0, Number(b?.price) || 0);
-        if (aPrice !== bPrice) return aPrice - bPrice;
-        return a.id - b.id;
-      })
-      .map((item) => item.id)
-    : [];
-  const unlockItemId = unlockOrder[Math.max(0, Math.floor(Number(level) || 1) - 1)];
+  const unlockItemId = cropLadder(state.items)[level-1]?.id;
   if (!Number.isInteger(unlockItemId)) return null;
   const wasUnlocked = !!(state.unlockedShopItems && state.unlockedShopItems[unlockItemId]);
   syncGoalLockedShopUnlocks();
@@ -659,6 +650,7 @@ function isShopItemUnlocked(itemId) {
 }
 
 function getFreePurchaseCount(itemId) {
+  if (itemId === 4 && state.player?.garden?.firstSale) return 1;
   return getFreePurchaseCountAction(state, itemId);
 }
 
@@ -880,8 +872,8 @@ function toggleLicenseAndCreator() {
   creatorVisibilityController.toggleLicenseAndCreator();
 }
 
-function addRareGrowthMessage(item, rarity) {
-  growthRuntimeController.addRareGrowthMessage(item, rarity);
+function addRareGrowthMessage(item, rarity, saleMultiplier) {
+  growthRuntimeController.addRareGrowthMessage(item, rarity, saleMultiplier);
 }
 
 // ----------- Utility Functions -----------
@@ -1061,7 +1053,7 @@ const cropReadyFx = createCropReadyFx({
   state,
   frame: (run) => requestAnimationFrame(run),
   isFarmVisible: () => !sprinklerDawnFxPlaying && !document.hidden
-    && !!document.getElementById('grid')?.offsetParent
+    && !!document.getElementById(gardenUi.active() ? 'garden-beds' : 'grid')?.offsetParent
     && !document.querySelector('.is-open [aria-modal="true"]'),
   getCell: (index) => getGridActionFxTargetsDom(index).cell,
   isReduceMotion: () => fxController.isReduceMotion()
@@ -1152,6 +1144,7 @@ function renderMarket() {
   }));
   tradingNotebook.render();
   personalDesktop.render();
+  gardenUi.render();
   cropReadyFx.schedule();
 }
 
@@ -1281,7 +1274,8 @@ function spawnCoinTravel(from, to, count) {
 }
 
 function spawnCoinsForSaleValue(amount, from, to) {
-  fxController.spawnCoinsForSaleValue(amount, from, to);
+  // The garden launches its gold burst once the sale has settled.
+  if (!gardenUi.active()) fxController.spawnCoinsForSaleValue(amount, from, to);
 }
 
 function playSellItemsToButton(cellEntries, preferredButtonElement = null, options = null) {
@@ -1305,6 +1299,8 @@ function pulseHud(isGain) {
 }
 
 function spawnFloatingText(options) {
+  // The CRT shows the actual payout including the merge bonus, in gold.
+  if (gardenUi.active() && options.text?.includes('$')) return;
   fxController.spawnFloatingText(options);
 }
 
@@ -1313,7 +1309,7 @@ function showXpGainFeedback(xpGain, center, delayMs = 0) {
 }
 
 function playDayTransition() {
-  fxController.playDayTransition();
+  if (!gardenUi.active()) fxController.playDayTransition();
 }
 
 function playGridItemMoveFx(options) {
@@ -1499,7 +1495,7 @@ async function sellBulkSelectedGridItems(sellButtonElement = null) {
     registerSaleEvent,
     registerItemSalePressure,
     guidedHarvestFlag: GUIDED_FLAGS.harvest,
-    awardPlayerXp,
+    getXpToNextLevel, awardPlayerXp,
     xpRewards: XP_REWARDS,
     selectedGridCellIndices,
     setSelectedGridCellIndex: (index) => {
@@ -1682,7 +1678,7 @@ const gameplayRuntimeController = createGameplayRuntimeController({
   farmSecondaryId: FARM_SECONDARY_ID,
   getActiveFarmMiningEnergyCost,
   getPlantGrowthState,
-  awardPlayerXp,
+  getXpToNextLevel, awardPlayerXp,
   xpRewards: XP_REWARDS,
   getTileCenter,
   getGridActionFxTargets: getGridActionFxTargetsDom,
@@ -1785,7 +1781,10 @@ const dayMarketRuntimeController = createDayMarketRuntimeController({
   getCurrentDaySnapshot,
   formatEnergyValue,
   addMessage,
-  showDailyMarketRollModal: sessionRuntimeController.showDailyMarketRollModal,
+  showDailyMarketRollModal: (...args) => {
+    if (!gardenUi.active()) return sessionRuntimeController.showDailyMarketRollModal(...args);
+    gardenUi.marketRoll(args[0],notifyDailyRollClosed);
+  },
   ensurePlayerProgressState,
   resetLowEnergyNoticeDay: dayEconomyController.resetLowEnergyNoticeDay,
   applyShopEntryPriceRecoveryStep,
@@ -1860,9 +1859,13 @@ function getBestRollOpportunityText(rollResult) {
   return dayMarketRuntimeController.getBestRollOpportunityText(rollResult);
 }
 
+function canRest() {
+  return Date.now() >= (state.runtimeFlags?.chapterInputCooldownUntil || 0)
+    && !document.querySelector('.is-open [role="dialog"]') && !getIsSellBatchInFlight();
+}
+
 function nextDay() {
-  if (Date.now() < (state.runtimeFlags?.chapterInputCooldownUntil || 0)) return;
-  if (document.querySelector('.is-open [role="dialog"]') || getIsSellBatchInFlight()) return;
+  if (!canRest()) return;
   cookingController.cancel();
   messageRuntimeController.notePlayerActivity();
   dayMarketRuntimeController.nextDay();
@@ -2035,6 +2038,7 @@ document.getElementById('options-cosmetics')?.addEventListener('click', () => {
   showTab('market');
 });
 document.addEventListener('keydown', event => {
+  if (gardenUi.active()) return;
   if (event.target.closest('input, textarea, select, button, a, summary, [contenteditable="true"]')) return;
   if (event.key === 'Escape' && state.activeTool === 'pot') { cookingController.cancel(); chapterUi.note('Combination cleared. No ingredients spent.'); renderAll(); }
   if (event.key.toLowerCase() === 'v' && state.unlockedTools.pot && !document.querySelector('.is-open [role="dialog"]')) { event.preventDefault(); setActiveTool('pot'); }
@@ -2361,18 +2365,38 @@ const tradingNotebook = createTradingNotebookUI({ state, host: document.getEleme
     getPlantGrowthState, getGridRarity, getRarityMultiplier, getActiveFarmSellMultiplier })
 });
 
+const gardenController = createGardenController({
+  state, getGrowth: getPlantGrowthState, snapshot: getGridCellSellSnapshot,
+  awardPlayerXp, getXpToNextLevel,
+  isUnlocked: isShopItemUnlocked, freeSeeds: getFreePurchaseCount,
+  commit: chapterCommit, saveState, registerDayAction, evaluateGoals, updateNetWorth, nextDay, canRest,
+  water: index => gameplayRuntimeController.waterGridTile(index, true),
+  soundWater: () => farmSound.play('water'),
+  onExhausted: () => gardenUi.render(),
+  plant(id, index) {
+    // Reuse the paid placement path without leaving a seed on the full-farm cursor.
+    const previous = selectedShopItemId;
+    selectedShopItemId = id;
+    try { gameplayRuntimeController.purchaseAndPlaceSelected(index, true); }
+    finally { selectedShopItemId = previous; }
+  }
+});
+const gardenUi = createGardenUi({
+  state, controller: gardenController, formatEnergyValue,
+  slotCost: getGridUnlockCost, buyPlot: purchaseGridSlot, sell: harvestPlant, refresh: renderAll, setActiveFarm,
+  pop: triggerFxClass, sound: farmSound, reduced: () => fxController.isReduceMotion()
+});
+
 async function main() {
-  const opening = showMarketOpening(loadFromStorage);
   try {
-    await startFarm();
-    opening?.ready();
+    await startFarm(isFreshStorage(loadFromStorage));
   } catch (error) {
-    opening?.failed();
+    document.getElementById('garden-failure').hidden = false;
     throw error;
   }
 }
 
-async function startFarm() {
+async function startFarm(fresh) {
   await runAppBootstrap({
     loadJSONData,
     initialiseState,
@@ -2416,6 +2440,8 @@ async function startFarm() {
   });
   personalDesktop.install();
   personalDesktop.render();
+  gardenUi.install(fresh);
+  updateGridSize();
   messageRuntimeController.start();
   const markActivity = () => {
     messageRuntimeController.notePlayerActivity();

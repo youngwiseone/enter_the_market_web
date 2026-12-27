@@ -1,7 +1,7 @@
 import { getFarmEventCalendar } from '../sim/farm_events.js';
 import { STORY_REQUESTS, MEAL_REQUESTS, POT_GIFT_DIALOGUE, CHAPTER_PEOPLE, CUSTOMER_MILESTONES } from '../content/cooking_chapter.js';
 import { getSaleOriginFarm, isSaleCropPresent } from './crop_identity.js';
-import { getPlantGrowthProgressWithFertiliser } from '../controllers/fertiliser_controller.js';
+import { getPlantGrowthProgressWithFertiliser } from '../controllers/fertiliser_controller.js?v=121';
 
 const day = state => Math.max(1, Math.floor(Number(state.player?.day) || 1));
 const copy = value => JSON.parse(JSON.stringify(value));

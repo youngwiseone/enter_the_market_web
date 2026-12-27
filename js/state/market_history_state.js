@@ -9,7 +9,7 @@ function normalizePriceMap(rawPrices) {
   const normalized = {};
   Object.entries(rawPrices).forEach(([itemId, price]) => {
     const normalizedId = String(itemId || '').trim();
-    const normalizedPrice = roundHistoryValue(price);
+    const normalizedPrice = Math.max(0, Number(price));
     if (!normalizedId || !Number.isFinite(normalizedPrice)) return;
     normalized[normalizedId] = normalizedPrice;
   });
@@ -43,7 +43,8 @@ export function buildMarketHistorySnapshotAction(state, isShopItemUnlocked) {
   shopEntries.forEach((entry) => {
     const itemId = Number(entry?.itemId);
     if (!itemId || !isShopItemUnlocked(itemId)) return;
-    prices[String(itemId)] = roundHistoryValue(entry.price);
+    // Historical quotes must retain the same precision as a sale at that time.
+    prices[String(itemId)] = Math.max(0, Number(entry.price) || 0);
   });
   return {
     day: Math.max(1, Math.floor(Number(state?.player?.day) || 1)),

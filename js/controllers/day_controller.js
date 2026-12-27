@@ -4,8 +4,8 @@ import { WEATHER_IDS, rollWeatherId, normalizeWeatherId } from '../sim/weather.j
 import { isProduceItem } from '../content/item_types.js';
 import { buildItemsByIdMap } from '../content/item_index.js';
 import { getCropCycleAnchorPrice } from '../sim/crop_identity.js';
-import { applyDawnSprinklersToFarm, refillSprinklersForRainToFull } from './watering_infrastructure.js';
-import { getPlantGrowthProgressWithFertiliser, persistRetainedWaterProgress } from './fertiliser_controller.js';
+import { applyDawnSprinklersToFarm, refillSprinklersForRainToFull } from './watering_infrastructure.js?v=121';
+import { getPlantGrowthProgressWithFertiliser, persistRetainedWaterProgress } from './fertiliser_controller.js?v=121';
 
 const ROLL_MEAN_REVERSION_DAYS = 3;
 

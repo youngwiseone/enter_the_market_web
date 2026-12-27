@@ -9,7 +9,6 @@ import { isProduceItem as isProduceTypedItem, getNormalizedItemTableKey } from '
 import { resolveResourcePath } from '../content/resource_paths.js';
 import { getRefillableTankState } from '../controllers/watering_infrastructure.js';
 import { isPlantWateredForDay } from '../controllers/fertiliser_controller.js';
-import { getCropAdjustedRarityMultiplier } from '../sim/crop_identity.js';
 
 const MARKET_SORT_KEYS = Object.freeze({
   NAME: 'name',
@@ -539,8 +538,6 @@ export function renderMarketAction(deps) {
     normalizeRarity,
     addRareGrowthMessage,
     addMessage,
-    getRarityMultiplier,
-    getActiveFarmSellMultiplier,
     getGridPriceBadgeDisplayState,
     applyGridActionForIndex,
     renderSelectedItemInsight,
@@ -1003,7 +1000,7 @@ export function renderMarketAction(deps) {
             queueCropReadyFx?.(i, itmId);
             const normalizedRarity = normalizeRarity(rarity);
             if (normalizedRarity === 'rare' || normalizedRarity === 'mythic') {
-              addRareGrowthMessage(it, normalizedRarity);
+              addRareGrowthMessage(it, normalizedRarity, getGridCellSellSnapshot(i)?.quote?.saleMultiplier);
             } else {
               addMessage({
                 id: 'progress.harvest_ready',
@@ -1028,8 +1025,7 @@ export function renderMarketAction(deps) {
               cell.appendChild(holo);
             }
           }
-          const multiplier = getCropAdjustedRarityMultiplier(it, rarity, getRarityMultiplier);
-          const sellPrice = shopEntry ? shopEntry.price * multiplier * getActiveFarmSellMultiplier() : 0;
+          const sellPrice = getGridCellSellSnapshot(i)?.sellNow || 0;
           cell.title = `Harvest for $${sellPrice.toFixed(2)}`;
         } else if (isProduceGridItem && growDays > 0) {
           cell.title = `Grows in ${growth.daysLeft} day${growth.daysLeft === 1 ? '' : 's'}`;

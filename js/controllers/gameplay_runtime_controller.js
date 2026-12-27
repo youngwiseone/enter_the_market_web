@@ -35,6 +35,7 @@ export function createGameplayRuntimeController(deps) {
     farmSecondaryId,
     getActiveFarmMiningEnergyCost,
     getPlantGrowthState,
+    getXpToNextLevel,
     awardPlayerXp,
     xpRewards,
     getTileCenter,
@@ -179,7 +180,7 @@ export function createGameplayRuntimeController(deps) {
     });
   }
 
-  function waterGridTile(index) {
+  function waterGridTile(index, deferRender = false) {
     return waterGridTileAction({
       state,
       index,
@@ -190,7 +191,7 @@ export function createGameplayRuntimeController(deps) {
       xpRewards,
       addMessage,
       saveState,
-      renderAll,
+      renderAll: deferRender ? () => {} : renderAll,
       getTileCenter,
       getGridActionFxTargets,
       spawnBurst,
@@ -200,9 +201,10 @@ export function createGameplayRuntimeController(deps) {
     });
   }
 
-  function purchaseAndPlaceSelected(cellIndex) {
+  function purchaseAndPlaceSelected(cellIndex, gardenPlant = false) {
     purchaseAndPlaceSelectedAction({
       state,
+      gardenPlant,
       selectedShopItemId: selectedShopItemIdGetter(),
       cellIndex,
       setSelectedGridCellIndex: selectedGridCellIndexSetter,
@@ -244,6 +246,7 @@ export function createGameplayRuntimeController(deps) {
       registerSaleEvent,
       registerItemSalePressure,
       guidedHarvestFlag: guidedFlags.harvest,
+      getXpToNextLevel,
       awardPlayerXp,
       xpRewards,
       updateNetWorth,

@@ -2,7 +2,7 @@ import {
   getPlantGrowthProgressWithFertiliser,
   getPlantFertiliserStacks,
   transformRarityWeightsForQualityFertiliser
-} from './fertiliser_controller.js';
+} from './fertiliser_controller.js?v=121';
 import { RARITY_ROLLS } from '../sim/rarity.js';
 import { getCropAdjustedRarityMultiplier } from '../sim/crop_identity.js';
 
@@ -55,8 +55,15 @@ export function createGrowthRuntimeController(deps) {
     const rarityRolls = qualityStacks > 0
       ? transformRarityWeightsForQualityFertiliser(RARITY_ROLLS, qualityStacks)
       : RARITY_ROLLS;
-    const rolled = rollRarity(rarityRolls);
+    const rolled = state.gridPlacedMeta?.[index]?.gardenSeed && !qualityStacks
+      ? rollRarity([{ rarity:'common', weight:85 }, { rarity:'uncommon', weight:13 }, { rarity:'rare', weight:2 }])
+      : rollRarity(rarityRolls);
     state.gridRarity[index] = rolled;
+    if (state.gridPlacedMeta?.[index]?.gardenSeed && state.player?.garden) {
+      const collection = state.player.garden.collection ??= {};
+      const grades = collection[itemId] ??= [];
+      if (!grades.includes(rolled)) grades.push(rolled);
+    }
     if (typeof saveState === 'function') {
       // Persist full farm state so rarity cannot be rerolled via page refresh.
       saveState();
@@ -66,11 +73,11 @@ export function createGrowthRuntimeController(deps) {
     return rolled;
   }
 
-  function addRareGrowthMessage(item, rarity) {
+  function addRareGrowthMessage(item, rarity, saleMultiplier) {
     const normalized = normalizeRarity(rarity);
     if (normalized !== 'rare' && normalized !== 'mythic') return;
     const rarityLabel = normalized.charAt(0).toUpperCase() + normalized.slice(1);
-    const multiplier = getCropAdjustedRarityMultiplier(item, normalized, getRarityMultiplier);
+    const multiplier = saleMultiplier ?? getCropAdjustedRarityMultiplier(item, normalized, getRarityMultiplier);
     const multiplierLabel = Number.isInteger(multiplier) ? String(multiplier) : multiplier.toFixed(2);
     const basePrice = getItemCurrentPrice(item.id);
     addMessage({

@@ -152,9 +152,10 @@ export function getPlantGrowthProgressWithFertiliser(state, item, cellIndex) {
   const retainedWaterBonusDays = getRetainedWaterBonusDays(state, cellIndex, stacks);
   const effectiveWateredCount = Math.max(0, wateredCount + retainedWaterBonusDays - (wateredToday ? 1 : 0));
   const meta = state?.gridPlacedMeta?.[cellIndex];
-  const introductoryItem = Number(item?.id) === 4 && meta?.introductoryGrowDays === 2
-    ? { ...item, growDays: 2 } : item;
-  const effectiveGrowDays = getEffectiveGrowDaysForPlant(introductoryItem, stacks);
+  const gardenDays = meta?.gardenSeed && Number.isInteger(meta.gardenDays) && meta.gardenDays>0
+    ? meta.gardenDays : item?.growDays;
+  const growDays = Number(item?.id) === 4 && meta?.introductoryGrowDays === 2 ? 2 : gardenDays;
+  const effectiveGrowDays = getEffectiveGrowDaysForPlant({ growDays }, stacks);
   const isGrown = effectiveWateredCount >= effectiveGrowDays;
   const daysLeft = Math.max(0, effectiveGrowDays - effectiveWateredCount);
   return {

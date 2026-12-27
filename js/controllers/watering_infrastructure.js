@@ -1,5 +1,5 @@
 import { getItemBehavior, isProduceItem } from '../content/item_types.js';
-import { getPlantGrowthProgressWithFertiliser, isPlantWateredForDay, persistRetainedWaterProgress } from './fertiliser_controller.js';
+import { getPlantGrowthProgressWithFertiliser, isPlantWateredForDay, persistRetainedWaterProgress } from './fertiliser_controller.js?v=121';
 
 export const SPRINKLER_DEFAULT_CONFIG_BY_LEVEL = Object.freeze({
   1: Object.freeze({ capacity: 4, radius: 1, waterPerCrop: 1, efficiencyLevel: 1 })
@@ -61,6 +61,8 @@ export function tryApplyGrowthAccelerationBonus({
   random = Math.random
 }) {
   if (!farmState || !item || !isProduceItem(item)) return false;
+  // The opening carrot demonstrates two separate watered days.
+  if (item.id === 4 && farmState.gridPlacedMeta?.[cellIndex]?.introductoryGrowDays === 2) return false;
   if (!Array.isArray(farmState.gridWateredDay) || !Array.isArray(farmState.gridWateredCount)) return false;
   if (farmState.gridWateredDay[cellIndex] !== dayNumber) return false;
   const growDays = Math.max(0, Number(item.growDays) || 0);

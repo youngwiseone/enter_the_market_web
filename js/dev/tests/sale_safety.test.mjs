@@ -44,6 +44,23 @@ function depsFor(state) {
   };
   return deps;
 }
+// The lantern premium must be present on both the chart and the real payout.
+{
+  const state=fixture(), deps=depsFor(state);
+  state.player.garden={enabled:true};
+  state.player.playerLevel=7;
+  deps.cellIndex=24;
+  state.gridUnlocked[24]=true;
+  state.gridWateredCount[24]=6;
+  state.gridItems[24]=6;
+  state.gridRarity[24]='uncommon';
+  state.gridPlacedMeta[24]=withNewCropIdentity({gardenSeed:true});
+  const price=getGridCellSellSnapshotAction(deps).sellNow;
+  assert.equal(price,2.49*3*2);
+  await harvestPlantAction(deps);
+  assert.equal(state.player.cash,100+price);
+  assert.equal(state.gridItems[24],null);
+}
 // Force an active-array change during the first animation, bypassing UI locks:
 // only the originating farm's exact instances can settle, with frozen quotes.
 {

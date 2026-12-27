@@ -4,6 +4,8 @@ export function isFreshStorage(load) {
   return SAVE_EVIDENCE_KEYS.every(key => load(key, null) === null);
 }
 export function beginOpening(state, primaryFarm) {
+  state.player.cash = state.player.netWorth = 0;
+  state.player.garden = { enabled:true, firstSale:true };
   state.player.openingTrade = { carrotAvailable: true };
   primaryFarm.gridUnlocked[24] = true;
   state.unlockedTools = { ...state.unlockedTools, watering: true };

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <base href="../../">
+  <title>Night Market · Episode preview</title>
+  <link rel="stylesheet" href="css/garden.css?v=130">
+  <style>
+    body { margin:0; background:#061610; color:#c5ffe0; font:14px Tahoma, sans-serif; }
+    main { max-width:460px; margin:5vh auto; padding:8px; }
+    h1 { margin:4px 0; font:bold 22px monospace; }
+    #garden nav { display:grid; grid-template-columns:repeat(5,1fr); gap:3px; }
+    #garden nav button { background:#12291e; color:#8bff91; font:bold 17px monospace; }
+    #garden nav button.star { color:#ffe078; }
+    #garden nav button:focus { outline:2px solid white; outline-offset:-4px; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Night Market</h1>
+  <p>Episode preview · ★ Farm ability</p>
+  <div id="garden">
+    <div class="g-title"><strong>Enter the Market</strong></div>
+    <nav aria-label="Episodes"></nav>
+  </div>
+  <p>Pick any episode. This silent preview leaves your farm untouched.</p>
+</main>
+<script type="module">
+  import { playChapter } from './js/ui/garden_cinema.js?v=130';
+  import { marketStory } from './js/content/garden_story.js?v=130';
+  import { skillAt } from './js/sim/garden_unlocks.js';
+
+  // Use the game's own dialog without starting a session or attaching save handlers.
+  const template=document.createElement('template');
+  template.innerHTML=await (await fetch('index.html')).text();
+  document.querySelector('#garden').append(template.content.querySelector('#garden-film'));
+  const deps={sound:{play(){}},reduced:()=>matchMedia('(prefers-reduced-motion: reduce)').matches};
+  marketStory.forEach((chapter,index)=>{
+    const level=index+1, ability=skillAt(level);
+    const button=document.createElement('button');
+    button.textContent=String(level).padStart(2,'0')+(ability?' ★':'');
+    button.title=chapter.title;
+    button.classList.toggle('star',!!ability);
+    button.onclick=()=>playChapter(level,deps);
+    document.querySelector('nav').append(button);
+  });
+</script>
+</body>
+</html>

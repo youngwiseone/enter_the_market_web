@@ -212,7 +212,7 @@ export function attachCoreEventHandlers(deps) {
         event.stopPropagation();
         return;
       }
-      if (!desktopShortcuts || isTextInputTarget) return;
+      if (!desktopShortcuts || isTextInputTarget || document.body.classList.contains('garden-mode')) return;
       if (target instanceof Element && target.closest('button, a, summary, [role="button"]:not(.grid-cell), [contenteditable]')) return;
       const summaryModal = document.getElementById('day-summary-modal');
       const isDaySummaryOpen = !!(summaryModal && summaryModal.classList.contains('is-open'));

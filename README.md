@@ -4,7 +4,23 @@ Browser farming + trading game focused on progression, market timing, and day-by
 
 Play here: https://youngwiseone.github.io/enter_the_market_web/
 
-## Current Gameplay
+## Garden
+
+Drag a free carrot onto soil and water it on two days. Tap the ripe crop for its price chart. Drag it to Sell for the current price or leave it planted while you water or rest. After two safe days, a crow marks the oldest ripe crop and shows the chance of a raid. Tap the bird to save your crop and set off a mushroom cloud.
+
+Your level, XP and energy sit under the portrait. The title bar shows the next seed. Water a single plant by tapping it, drag the can over several, or tap Water for the whole field. The last energy point starts the next day automatically. If nothing needs water, Rest lets you finish early. Tap the market roll to skip it. The first sale earns level 2 and tomato seeds. Merge Bea’s two carrots by dragging one onto the other, then deliver the Uncommon carrot to Bea or sell it on the market. You can also tap the source and then its destination.
+
+Planting, watering, selling, merging and filling orders earn XP. Each of the first 31 levels pairs a crop with a playable chapter of the night market story. **Menu → Story & crops** shows locked silhouettes and lets you replay any chapter you have reached. Tap a visitor to find their seed, or deliver a qualifying crop when their request turns green. Higher grades earn more.
+
+Look for ★ in **Story & crops**. Seven episodes teach a permanent farm ability. For example, Bea’s compost speeds up sprouts next to a merge, and the market lantern doubles sales from the centre plot. Your level activates each ability, even if you skip the scene or load a previous garden save.
+
+Tap **+** on empty soil to see the price and growing time of every unlocked seed. Tap one to buy and plant it there. The free carrot and the last non-carrot seed you chose or unlocked stay handy for dragging. Visitor deliveries earn two boosts. Select a growing crop with two or more days left and choose **Grow 1 day faster** to spend a boost.
+
+The garden is the only play view. The previous save format and economy are retained, with 1,000 G displayed per internal dollar.
+
+See [Garden design and playtests](guide/garden.md) for board rules, balance, promotion ideas and asset provenance.
+
+## Full farm
 
 - 7x7 farm grid with tool-based interaction:
   - `glove`: plant and harvest

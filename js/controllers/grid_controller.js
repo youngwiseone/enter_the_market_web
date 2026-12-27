@@ -1,3 +1,4 @@
+import { seedPrice, gardenDays } from '../sim/garden_board.js?v=121';
 import { takeIntroCropMeta } from '../state/opening_state.js';
 import { withNewCropIdentity } from '../state/crop_identity.js';
 import { withTradingChallengeCropMeta } from '../state/trading_challenge.js';
@@ -6,14 +7,14 @@ import {
   shouldSuppressSeedStandardBuyMessage
 } from './seed_buy_streak_controller.js';
 import { isProduceItem, getNormalizedItemTableKey } from '../content/item_types.js';
-import { ensureInfrastructureMetaForPlacedItem } from './watering_infrastructure.js';
+import { ensureInfrastructureMetaForPlacedItem } from './watering_infrastructure.js?v=121';
 import {
   canApplyFertiliserToPlant,
   getFertiliserTypeKeyForItem,
   isFertiliserItem,
   withAppliedPlantFertiliserMeta,
   persistRetainedWaterProgress
-} from './fertiliser_controller.js';
+} from './fertiliser_controller.js?v=121';
 import { RARITY_ROLLS } from '../sim/rarity.js';
 
 export function purchaseAndPlaceSelectedAction(deps) {
@@ -147,7 +148,7 @@ export function purchaseAndPlaceSelectedAction(deps) {
     ? state.shop.find((entry) => entry.itemId === selectedShopItemId)
     : null;
   if (isProduce && !shopEntry) return;
-  const baseBuyPrice = isProduce
+  const baseBuyPrice = deps.gardenPlant && isProduce ? seedPrice(item) : isProduce
     ? Math.max(0, Number(shopEntry?.price) || 0)
     : Math.max(0, Number(item.price) || 0);
   const freeQty = isProduce ? Math.min(getFreePurchaseCount(selectedShopItemId), 1) : 0;
@@ -178,7 +179,9 @@ export function purchaseAndPlaceSelectedAction(deps) {
   if (Array.isArray(state.gridPurchasePrice)) state.gridPurchasePrice[cellIndex] = totalCost;
   if (Array.isArray(state.gridPlacedMeta)) {
     state.gridPlacedMeta[cellIndex] = withNewCropIdentity(isProduce
-      ? withTradingChallengeCropMeta(state, takeIntroCropMeta(state, item), { seedCost: totalCost })
+      ? withTradingChallengeCropMeta(state, deps.gardenPlant
+        ? { ...takeIntroCropMeta(state, item), gardenSeed:true, gardenDays:gardenDays(item) }
+        : takeIntroCropMeta(state, item), { seedCost: totalCost })
       : ensureInfrastructureMetaForPlacedItem(item, {
         tableKey,
         itemType: String(item.type || '').trim().toLowerCase() || 'unknown'
@@ -272,6 +275,6 @@ export function purchaseAndPlaceSelectedAction(deps) {
   }
   pulseHud(false);
   const hudCenters = getHudCenters();
-  if (center && hudCenters.length > 0) spawnCoinTravel(hudCenters[0], center, 5);
+  if (totalCost && center && hudCenters.length > 0) spawnCoinTravel(hudCenters[0], center, 5);
   if (center) showXpGainFeedback(xpRewards.plant, center);
 }

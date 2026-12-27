@@ -1,6 +1,6 @@
 // Original, deterministic material sounds. No recordings or network requests.
 export const FARM_SOUND_KEY = 'enter-the-market.farm-sounds';
-const durations = { plant: .12, water: .24, sale: .20 };
+const durations = { plant: .12, water: .24, sale: .20, crow: .28, merge: .26, boom:.84 };
 
 export function renderFarmCue(name, sampleRate) {
   if (!Object.hasOwn(durations, name)) return null;
@@ -23,6 +23,17 @@ export function renderFarmCue(name, sampleRate) {
     if (name === 'plant') {
       s = .28 * sine(t, 150) * pulse(t, 0, .003, .025)
         + grain * (.4 * pulse(t, 0, .0015, .016) + .25 * pulse(t, .028, .002, .014));
+    } else if (name === 'boom') {
+      s = .42 * sine(t, 42 + 95 * Math.exp(-12*t)) * pulse(t, 0, .004, .19)
+        + .4 * slow * pulse(t, .012, .002, .21)
+        + .1 * grain * pulse(t, .08, .002, .13);
+    } else if (name === 'merge') {
+      s = .32 * sine(t, 120 + 1250 * t) * pulse(t, 0, .005, .042)
+        + .21 * sine(t, 515 + 940 * t) * pulse(t, .055, .002, .035)
+        + .16 * grain * pulse(t, .068, .003, .033);
+    } else if (name === 'crow') {
+      const croak = sine(t, 660 - 620 * t + 5 * sine(t, 19));
+      s = (.28 * Math.tanh(3 * croak) + .17 * grain) * pulse(t, .005, .012, .09);
     } else if (name === 'water') {
       s = .47 * grain * pulse(t, 0, .025, .063)
         + .14 * sine(t, 810 - 2500 * t) * pulse(t, .028, .003, .03)

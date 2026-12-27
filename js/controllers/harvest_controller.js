@@ -1,8 +1,9 @@
-import { getGridCellSellSnapshotAction } from './grid_interaction_controller.js';
+import { getGridCellSellSnapshotAction } from './grid_interaction_controller.js?v=130';
 import { recordTradingChallengeSale } from '../state/trading_challenge.js';
 import { emitSellFxAction } from './sell_fx_controller.js';
 import { runSellSequenceAction } from './sell_sequence_controller.js';
 import { isProduceItem } from '../content/item_types.js';
+import { recordGardenSale } from '../state/garden_bonus.js?v=121';
 
 export async function sellSelectedGridItemAction(deps) {
   const {
@@ -156,10 +157,16 @@ function settleSaleRewards(deps, { cell, cropMeta, isProduce, saleValue, buyPric
   const { state, awardPlayerXp, xpRewards, updateNetWorth, evaluateGoals, saveState } = deps;
   state.player.lastTrade = { cost: buyPrice, saleValue, profit, quote: cell.quote };
   if (isProduce) {
+    const firstCarrot = state.player.garden?.firstSale && cell.itemId===4;
+    recordGardenSale(state, cell);
     recordTradingChallengeSale(state, { cropMeta, cropId: cell.instanceId, revenue: saleValue,
       farmMultiplier: cell.farmMultiplier, costBasis: buyPrice,
       costBasisKnown: !!cell.quote && !cell.quote.historicalCostUnknown });
-    awardPlayerXp(xpRewards.harvest);
+    // Rain can replace the first two watering actions. The opening trade
+    // still earns enough XP to reach level two, exactly once.
+    const toSecond = firstCarrot && state.player.playerLevel===1
+      ? deps.getXpToNextLevel(1)-state.player.playerXp : 0;
+    awardPlayerXp(Math.max(xpRewards.harvest,toSecond));
   }
   updateNetWorth();
   evaluateGoals();

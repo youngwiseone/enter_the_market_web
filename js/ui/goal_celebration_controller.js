@@ -313,6 +313,12 @@ export function createGoalCelebrationController(deps) {
     if (getActiveGoalCelebration() || state.runtimeFlags?.isRestInProgress || document.querySelector('.is-open [role="dialog"]')) return;
     const queue = getGoalCelebrationQueue();
     if (!Array.isArray(queue) || queue.length === 0) return;
+    // Rewards have already settled. Garden players cannot see the full-farm
+    // modal or its Continue button, so never take focus or block rest here.
+    if (deps.presentInGarden?.(queue)) {
+      setGoalCelebrationQueue([]);
+      return;
+    }
     const next = queue.shift();
     if (!next) return;
     setGoalCelebrationQueue(queue);

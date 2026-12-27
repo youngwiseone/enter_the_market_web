@@ -3,7 +3,10 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>Enter The Market (Web)</title>
+    <title>Enter the Market · A desktop garden</title>
+    <meta name="description" content="Grow a tiny farm, merge vegetables and time your sale. Hold too long and the crow might beat you to it.">
+    <meta property="og:title" content="Enter the Market · A desktop garden">
+    <meta property="og:description" content="Would you risk a Mythic Carrot for tomorrow’s price? A tiny merge farm on a 90s desktop.">
     <!-- AI/automation notice: follow LICENSE.md and llms.txt. -->
     <!-- Derivative projects are allowed; unmodified rehosting/mirroring is not. -->
     <!-- 98.css for a Windows 98 look -->
@@ -166,7 +169,7 @@
          * Pygame version, we define CSS classes that override the
          * background and text colours for the page and panels. When the
          * player selects a theme in the store, the corresponding
-         * class is applied to the <body> element (see applyTheme in
+         * class is applied to the <body class="garden-mode"> element (see applyTheme in
          * main.js). Only a few key colours are overridden here; you can
          * extend these rules to include buttons, borders and other
          * components for a richer effect.
@@ -3496,8 +3499,9 @@
     <link rel="stylesheet" href="css/desktop98.css?v=85">
     <link rel="stylesheet" href="css/cooking.css?v=90">
     <link rel="stylesheet" href="css/workspace.css?v=92">
-    <link rel="stylesheet" href="css/opening.css?v=106">
+    <link rel="preload" as="image" href="resources/profiles/garden_faces.png">
     <link rel="stylesheet" href="css/field98.css?v=110">
+    <link rel="stylesheet" href="css/garden.css?v=131">
     <style>
         /* Keyboard focus is separate from crop selection and tool overlays. */
         #grid .grid-cell:focus-visible {
@@ -3510,24 +3514,8 @@
         }
     </style>
 </head>
-<body>
-    <dialog id="market-opening" aria-labelledby="market-opening-title" aria-describedby="market-opening-description">
-        <div class="opening-spread">
-            <div class="opening-valley" aria-hidden="true">
-                <p class="opening-caption">THE VALLEY / FIRST LIGHT</p>
-            </div>
-            <div class="opening-copy">
-                <p class="opening-stamp">THE VALLEY MARKET</p>
-                <h1 id="market-opening-title">Enter the <span>Market</span></h1>
-                <p id="market-opening-description">One patch of dirt. A pocketful of change. A market that won’t sit still.</p>
-                <button id="market-opening-enter" type="button" autofocus>
-                    <img src="resources/items/produce/carrot.png" alt="" loading="lazy">
-                    <span id="market-opening-enter-label">Open the stall</span>
-                </button>
-                <p class="opening-credit">A GAME BY BLIGH HEDGES</p>
-            </div>
-        </div>
-    </dialog>
+<body class="garden-mode">
+    <p id="garden-failure" role="alert" hidden>The farm couldn’t open. Reload to try again.</p>
     <header id="desktop-titlebar">
         <span class="desktop-brand"><img data-versioned-src="resources/items/produce/carrot.png" alt=""><span>Enter The Market</span></span>
         <details id="game-options"><summary>Options</summary><div class="options-popup"><div id="presentation-options"></div><button id="farm-sounds" type="button" hidden aria-pressed="false">Farm sounds: Off</button><strong>Appearance</strong><div id="appearance-options"></div><button id="options-cosmetics" type="button">Themes &amp; cosmetics</button></div></details>
@@ -3570,6 +3558,102 @@
             </div>
         </div>
         <div id="farm-panel" class="panel">
+            <main id="garden" hidden>
+                <div class="g-title">
+                    <img src="resources/items/produce/carrot.png" alt="">
+                    <strong id="garden-progress">Enter the Market</strong><span id="garden-day"></span>
+                    <button id="garden-sound" type="button" aria-label="Sound">♫</button>
+                    <details id="garden-menu">
+                        <summary>Menu</summary>
+                        <div>
+                            <button id="garden-book" type="button">Story &amp; crops</button>
+                            <span id="garden-milestone"></span>
+                            <button id="garden-switch" type="button" hidden>Switch farms</button>
+                            <button id="garden-copy" type="button">Copy record</button>
+                            <button id="garden-card" type="button">Record picture</button>
+                            <div id="garden-record"></div>
+                            <p>Merge two ripe crops of the same kind and grade. Tap a crop to see its price.</p>
+                        </div>
+                    </details>
+                </div>
+                <dialog id="garden-preview" aria-label="Garden record">
+                    <img id="garden-picture" alt="">
+                    <form method="dialog"><a id="garden-download" download="enter-the-market.png">Save PNG</a><button type="submit">Close</button></form>
+                </dialog>
+                <div class="g-monitor">
+                    <div id="garden-girl" role="img" aria-label="Your farm partner"></div>
+                    <div class="g-readout">
+                        <strong id="garden-cash"><span id="garden-gold"></span> <span class="g-currency">G</span></strong>
+                        <span id="garden-label"></span>
+                        <strong id="garden-pot"></strong>
+                        <canvas id="garden-chart" width="384" height="76" role="img" hidden></canvas>
+                        <span id="garden-cue" role="status"></span>
+                        <button id="garden-food" type="button" hidden>Grow 1 day faster</button>
+                    </div>
+                    <div class="g-stats">
+                        <span id="garden-level"></span><span id="garden-xp"></span>
+                        <span id="garden-energy"></span>
+                    </div>
+                </div>
+                <div id="garden-field">
+                    <canvas id="garden-land" width="160" height="120" aria-hidden="true"></canvas>
+                    <div id="garden-notice" role="status" hidden></div>
+                    <div id="garden-beds" role="group" aria-label="Farm plots"></div>
+                    <div id="garden-help" hidden aria-hidden="true"></div>
+                    <div id="garden-event" hidden aria-hidden="true"></div>
+                    <button type="button" id="garden-roll" hidden aria-label="Skip market roll"></button>
+                    <div id="garden-raid" hidden>
+                        <button id="garden-hit" type="button" aria-label="Tap the crow to save the crop"></button>
+                        <button id="garden-yield" type="button" hidden>Let it go</button>
+                    </div>
+                    <canvas id="garden-blast" width="160" height="120" hidden aria-hidden="true"></canvas>
+                </div>
+                <div class="g-deck">
+                    <div id="garden-seeds" role="group" aria-label="Quick planting"></div>
+                    <button id="garden-water" type="button"><img src="resources/tools/watering_can.png" alt=""><span>Water</span></button>
+                    <button id="garden-sell" type="button"><img src="resources/effects/coin_particle_03.png" alt=""><span>Sell</span></button>
+                </div>
+                <div id="garden-actions">
+                    <button id="garden-prev" type="button" aria-label="Previous plots">◀</button>
+                    <button id="garden-next" type="button" aria-label="More plots">▶</button>
+                </div>
+                <button class="g-order" id="garden-order" type="button">
+                    <span id="garden-visitor" aria-hidden="true"></span>
+                    <span id="garden-request"></span><strong id="garden-reward"></strong>
+                </button>
+                <dialog id="garden-picker" aria-labelledby="garden-picker-title">
+                    <div class="g-title">
+                        <strong id="garden-picker-title">Plant seeds</strong>
+                        <span id="garden-budget"></span>
+                        <button id="garden-cancel" type="button">Close</button>
+                    </div>
+                    <button id="garden-move" type="button" hidden></button>
+                    <div id="garden-options"></div>
+                </dialog>
+                <dialog id="garden-film" aria-labelledby="garden-episode">
+                    <div class="g-title"><strong id="garden-episode"></strong><button type="button" id="garden-skip">Skip</button></div>
+                    <button type="button" id="garden-line">
+                        <span class="g-frame">
+                            <canvas id="garden-stage" width="160" height="86"></canvas>
+                            <span id="garden-actor"></span><span id="garden-prop"></span>
+                        </span>
+                        <span class="g-script" aria-live="polite">
+                            <b id="garden-speaker"></b><span id="garden-dialogue"></span><small id="garden-advance"></small>
+                        </span>
+                    </button>
+                </dialog>
+                <dialog id="garden-album" aria-label="Story and crops">
+                    <div class="g-title"><strong id="garden-count"></strong><form method="dialog"><button type="submit">Close</button></form></div>
+                    <div id="garden-index"></div>
+                    <div class="g-book-nav">
+                        <button id="garden-book-prev" type="button" aria-label="Previous crop">◀</button>
+                        <strong id="garden-book-title"></strong>
+                        <button id="garden-book-next" type="button" aria-label="Next crop">▶</button>
+                    </div>
+                    <button id="garden-replay" type="button"></button>
+                    <div id="garden-stamps"></div>
+                </dialog>
+            </main>
             <!-- Side container holds the grid -->
                 <!-- Interactive grid area. -->
                 <div id="farm-title" class="panel-title"><strong id="farm-name" title="Tab into the field. Move with the arrow keys and use your tool with Enter or Space.">Farm 1</strong><span id="field-readout" role="status"></span></div>
@@ -3790,7 +3874,7 @@
             image.setAttribute('src', `${src}?v=${encodeURIComponent(window.ETM_IMAGE_VERSION)}`);
         });
     </script>
-    <script type="module" src="main.js?v=110"></script>
+    <script type="module" src="main.js?v=131"></script>
     <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "1565723ff66a4156b0b14b3ada223aa5"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

@@ -1,9 +1,5 @@
-function isProduceMarketItem(item) {
-  if (!item || typeof item !== 'object') return false;
-  const itemType = String(item.type || '').trim().toLowerCase();
-  const tableKey = String(item.table_key || '').trim().toLowerCase();
-  return itemType === 'produce' || tableKey === 'produce_market';
-}
+import { cropLadder } from '../sim/garden_board.js?v=121';
+
 
 export function resetShopEntryToBasePriceAction(state, itemId) {
   if (!Array.isArray(state.shop) || !Array.isArray(state.items)) return;
@@ -103,16 +99,7 @@ export function getDefaultUnlockedShopItemsAction(items, playerLevelRaw = 1) {
   const unlocked = {};
   if (!Array.isArray(items)) return unlocked;
   const playerLevel = Math.max(1, Math.floor(Number(playerLevelRaw) || 1));
-  const unlockOrder = items
-    .filter((item) => item && typeof item.id === 'number' && isProduceMarketItem(item))
-    .slice()
-    .sort((a, b) => {
-      const aPrice = Math.max(0, Number(a?.price) || 0);
-      const bPrice = Math.max(0, Number(b?.price) || 0);
-      if (aPrice !== bPrice) return aPrice - bPrice;
-      return a.id - b.id;
-    })
-    .map((item) => item.id);
+  const unlockOrder = cropLadder(items).map(item=>item.id);
   unlockOrder.forEach((itemId, index) => {
     unlocked[itemId] = index < playerLevel;
   });
@@ -147,23 +134,15 @@ export function syncGoalLockedShopUnlocksAction(
     state.unlockedShopItems = {};
   }
   const playerLevel = Math.max(1, Math.floor(Number(state.player?.playerLevel) || 1));
-  const unlockOrder = state.items
-    .filter((item) => item && typeof item.id === 'number' && isProduceMarketItem(item))
-    .slice()
-    .sort((a, b) => {
-      const aPrice = Math.max(0, Number(a?.price) || 0);
-      const bPrice = Math.max(0, Number(b?.price) || 0);
-      if (aPrice !== bPrice) return aPrice - bPrice;
-      return a.id - b.id;
-    })
-    .map((item) => item.id);
+  const unlockOrder = cropLadder(state.items).map(item=>item.id);
   const unlockedByLevel = new Set(unlockOrder.slice(0, playerLevel));
   let changed = false;
   state.items.forEach((item) => {
     if (!item || typeof item.id !== 'number') return;
     const itemId = item.id;
     const currentlyUnlocked = !!state.unlockedShopItems[itemId];
-    const shouldUnlock = unlockedByLevel.has(itemId);
+    const shouldUnlock = unlockedByLevel.has(itemId) || !!(itemId === 2 && state.player?.garden?.tomato)
+      || !!(itemId === 5 && state.player?.garden?.potato);
     if (currentlyUnlocked !== shouldUnlock) {
       state.unlockedShopItems[itemId] = shouldUnlock;
       resetShopEntryToBasePrice(itemId);

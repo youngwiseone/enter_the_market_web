@@ -11,8 +11,8 @@ import { normalizeChapter } from '../state/cooking_chapter.js';
 export function quoteRecipe(cells) {
   const sum = key => cells.reduce((n, cell) => n + (Number(cell.quote?.[key]) || 0), 0);
   const saleValue = cells.reduce((n, cell) => n + Number(cell.item.price)
-    * getCropAdjustedRarityMultiplier(cell.item, cell.rarity, getRarityMultiplier)
-    * (Number(cell.farmMultiplier) || 1), 0) * 1.15;
+    * (cell.quote?.saleMultiplier ?? (getCropAdjustedRarityMultiplier(cell.item, cell.rarity, getRarityMultiplier)
+    * (Number(cell.farmMultiplier) || 1))), 0) * 1.15;
   const cost = sum('cost');
   return { saleValue, cost, seedCost: sum('seedCost'), treatmentCost: sum('treatmentCost'),
     historicalCostUnknown: cells.some(cell => !!cell.quote?.historicalCostUnknown), profit: saleValue - cost,

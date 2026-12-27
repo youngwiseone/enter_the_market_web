@@ -1,0 +1,88 @@
+# Garden playtest
+
+The garden uses the existing farm, inventory, weather and market. The nine visible plots correspond to the center of the 7×7 field. Extra plots can be paged through. A dollar in the save displays as 1,000 G here. Only the display rounds to whole G. Use a fresh localhost port to see the opening without changing an existing game.
+
+Preview all growth stages and grades at [the garden sprite sheet](../js/dev/garden_sprites.html) on the local server.
+
+[Preview all 31 episodes](../js/dev/garden_story.html) without opening a save. The preview uses the same dialogue, animation and layout as the farm, with sound muted.
+
+## First minute
+
+1. A fresh game starts with 0 G and one free carrot packet. Tap **+** on a plot, then choose a seed to plant there. Closing the picker spends nothing. You can also drag a shortcut onto soil or tap the packet and then the plot.
+2. Tap the sprout or drag the can over it to water. Tap Rest after watering, then repeat the next day. Tap Water to cover the driest beds first. The number on the can shows how many you can water with your current energy. A level-up can refill it mid-sweep. Spending the last energy point starts the next day automatically. When there is nothing to water, including on rainy days, Rest lets you sleep early. The market roll shows the actual price effects. Tap to skip or use Escape, Enter or Space.
+3. Tap a ripe crop. The chart applies its current grade and farm to up to ten recorded prices. Drag the crop to Sell or tap Sell with the crop selected.
+4. The first sale reaches level 2, unlocks tomato seeds for 800 G and brings two common carrots from Bea. Drag either one onto the other. Deliver the result to Bea for 4,500 G, two servings of plant food and 12 XP. The ordinary market is also open.
+5. Grow tomatoes for Mina or merge up to a higher grade. Select a plant with two or more days left to use Grow 1 day faster. Choose Menu → Story & crops to revisit the story and see discovered grades.
+
+## Levels and the night market
+
+The garden keeps the original player level and XP. Each of the first 31 levels unlocks the next crop in base-price order, with ties broken by item ID. The portrait shows level, XP and remaining energy. The title bar names the next seed. An illustrated packet appears when you level up. Merges award at least 9 XP and deliveries at least 12 XP. At higher levels they pay 9% and 12% of the current level cost, rounded up. Garden visitors accept their minimum grade or better. The payout scales with grade. Tapping a green request uses the selected qualifying crop or the lowest qualifying grade. Drag to choose a specific crop.
+
+Every level through 31 has a three-shot scene in js/content/garden_story.js. The first runs as a short opening gag. The key, pennants and lights on the fence reflect progress. Menu → Story & crops shows all 31 crop slots and replays unlocked scenes without awarding a second packet. Legacy tomato and potato unlocks remain valid and previously planted crops retain their durations.
+
+A ★ episode ends with an illustrated ability reveal. The rules in `js/sim/garden_unlocks.js` use the saved player level, so skipping or replaying the reveal has no economic effect. Only the cart’s last use and the end of crow protection need additional save fields (`cartDay` and `protectedThrough` on the garden).
+
+| Level | Change on the farm |
+| --- | --- |
+| 4 | A merge shortens growth by one day on eligible plants directly above, below, left or right of its destination. They must have at least two days left. |
+| 7 | The centre plot doubles the quoted market price. Visitor orders keep their own rates. |
+| 12 | Move one ripe crop a day to an empty plot. Its grade, costs and exposure to the crow travel with it. |
+| 18 | Tapping the crow protects the farm through the following day. |
+| 23 | Delivering an order restores up to two energy. |
+| 27 | Double prices extend to all three middle plots. |
+| 31 | The same three plots now pay triple. |
+
+## Twenty-day playtest
+
+In a fresh baseline run the first sale, merge and two unlocks all fell on Day 3. Days 4–7 and 11–14 were mostly watering and resting. Requests returned to Bea’s carrot on Day 9. The rare onion merge on Day 17 made waiting for twins worthwhile.
+
+In a second fresh run with the revised progression, I reached tomato on Day 3, onion on Day 5, potato on Day 6, radish on Day 9, garlic on Day 12, spinach on Day 14 and corn on Day 18. By Day 20 Bea wanted merged spinach. These are observations from two runs. Rain, prices, grade rolls, bonuses and planting choices change the timing. After the second run I also made higher grades eligible for orders and kept story text on screen during quick planting.
+
+## Timing the market
+
+Leave ripe produce planted to follow its price while you water other beds or tap Rest. The first two garden days are safe. A crow perches on the oldest ripe crop and warns of a raid on the next day change. Odds rise from 25% to 50% to 75% at most. Tap the perched crow to reset the crop’s timer and protect the field for the day. Off-page produce cannot trigger a raid. If the crow dives, tap it within three seconds to blow it up and save the crop. Switching to a hidden tab pauses that timer. Reduced motion offers the same choice without a timer. A missed rescue costs only the targeted crop. Cash, other crops and food stay put.
+
+
+Two ripe crops of exactly the same kind and grade merge into one. Both original purchase and treatment costs carry forward. Garden grades scale the market price by 1.2, 3, 8, 24, 80 and 300 from Common to Mythic. Legacy pricing is preserved for unmerged classic crops. A Rare merge opens two more central beds. Holding 10,000 G after a trade opens the remaining central plots, and 1,000,000 G opens Farm 2. The first Mythic marks the collection with a star.
+
+## Playtest and sharing
+
+For a blind test, hand someone the game without explaining the gestures. Watch where they click first. Ask what just happened after the tomato unlock, what Bea wants, and what they expect to lose when a crow perches. Record the time to their first unprompted merge and whether they try another crop after a loss. These are proposed observations for human testing.
+
+For a short video, open on the price of a rare carrot with the bird perched on it. Pause on the visible odds, then show the next dawn and the girl's reaction. Try a second cut opening with the two carrots merging. Compare how often viewers start the game and reach their first sale. Menu → Record picture creates a 1080×1350 PNG locally. Copy record uses only the largest payout or loss and omits the link on localhost. Neither action posts anything.
+
+## Art
+
+The original produce sprites, watering can and coin come from the game's existing resources. Garden growth stages are pixel drawings in js/ui/garden_growth_art.js. The crown and crow are 16-pixel drawings defined in js/ui/garden_pixels.js. The live landscape is drawn in js/ui/garden_landscape.js at 160×120. The terrain, shadows and crops use a common pixel grid. Each plant is drawn with its lowest opaque row at the planting line. The mushroom cloud uses the same resolution. The portraits were generated with OpenAI image generation. They use the existing player and customer art for character reference. The game crops the sheets with CSS and uses the original produce sprites in the cut-ins. The game respects reduced motion for the demonstrations and cut-ins.
+
+### Active player art
+
+resources/profiles/garden_faces.png is the clean sheet. It uses the earlier girl, tend and drama sheets as references. The active customer sheet is resources/profiles/garden_guests.png. The older portraits and background below are concept art.
+
+Create one finished 4:3 landscape game asset. A precise 4 COLUMN by 3 ROW character portrait sprite atlas of twelve expressions for the same long-haired adult anime farmer hero in these three reference sheets. RE-INK all poses with cleaner flat coloring. Each row = one reference sheet in reading order, converting its four portraits to a single row. Exactly four columns in EVERY row, exactly 3 rows. Equal square cells, each portrait centered with black clearance on all sides and nothing crossing into another cell. Pure solid black unbroken background. No dividing lines, no words, no borders.
+Strict expressive 1990s Japanese manga art, energetic angular shoulders-up portraits faithful to her huge jagged side fringe and long hair side ponytail and little daisy clip, huge graphic black shapes with thick sharp swooshes of luminous lime green hair highlights, bold individual hand drawn brush strokes, super readable. TWO FLAT inks only, true black and bright green #64ff64, no white, no other color, no shading texture, ABSOLUTELY NO stippling, NO dots, NO hatching or patterns, no gradients, NO halftone, NO grain. Important: all open mouths have PLAIN SOLID BLACK interiors with a very simple little flat GREEN tongue curve at the bottom and a clean narrow top tooth row, no dithered marks on ANY skin, no visible texture on tongue.
+Row ONE left to right: holding carrot smirking; happy with watering can; ecstatic screaming with stars in eyes fists at cheeks; DEVASTATED crying tiny pupils grabbing head waterfall tears.
+Row TWO: winking pointing down; tender hugging sprout; dollar signs in eyes rubbing hands; clever pushing her round analyst glasses up.
+Row THREE: worried suspicious sweat drop; totally furious clenched teeth fist with hair flying up; awe hands on cheeks; queen in tiny crown laughing in triumph and coins. Keep silhouette, scale and clothes consistent. All twelve need expressive original hand-inked character acting and distinct gestures.
+
+### Earlier generation prompts
+
+#### resources/profiles/garden_girl.png
+
+For a tiny hand-crafted indie farming computer game, make a production-ready square 2x2 expression sheet for the SAME adult anime protagonist as supplied in these two game assets. Stay completely faithful to her long cascading hair and distinctive jagged side fringe, side tie, angular face and retro shoujo face proportions and green-black aesthetic. TWO INK COLORS ONLY: solid ink-black and luminous phosphor lime green #50ff56 exactly as in references, no white or other color. Make an arresting, radically stylized 1990s Japanese doujin PC game look. This MUST read as handmade pixel drawings: carved, scratchy black ink lash lines, imperfect pixel stair-steps and broken outlines, dark blocks of heavy black hair with bold green slashes of shine, old manga stipple and xerox halftone on lit green planes, diagonal hatch cheeks, an expressive spiky forelock, angular eyebrows, bold graphic emoting. Chunky pixel clusters like a talented artist drew at 128x128 using a two-color pencil tool. Kinetic hand-drawn energy. No 3d, no modern gacha, no glossy generic chibi. Add a tiny simple five-petal daisy hairclip to her side tie. Each drawing isolated on transparent, NO FRAMES or background panels. FOUR separate square quadrants, all the same character, all same huge head size and consistent outfit. Tight shoulders-up portraits, NO torsos. Each character centered entirely in its own square quadrant with a transparent gutter of 6% of each side to allow sprite cropping. Top left: cocky inviting half-smile holding up a tiny leafy carrot next to her cheek. Top right: happily closed arched eyes smiling tenderly looking down at a small watering can in her hands. Bottom left: INSANELY excited just won the lottery, big joyful scream, clenched fists at cheeks like second reference, big 4-point star sparkles in her eyes and little shine marks. Bottom right: ridiculously DEVASTATED comic shock with tiny dot pupils, waterfall tears, one hand grabbing her bangs, sweat drops. No text, no labels, no numbers, no grid or frames. Only vibrant green light and solid pitch black ink on transparent. No fade at edges.
+
+#### resources/profiles/garden_tend.png
+
+An additional square 2x2 expression sprite atlas for exactly the same original young adult farmer woman in the reference. Draw brand new poses and expressions, identical character design angular long spiky hair tied to one side with a little daisy, thick long side bangs, uniform and same face proportions. Strikingly expressive over-the-top 90s Japanese RPG manga art. Intentionally handmade chunky screen printed inks with slashes of solid black, stippled shading and hatching and energetic hand-drawn lashes. Solid BLACK background. Strict 2 inks ONLY bright green #6aff68 and true black. No words, no frames, no panel lines, no background objects. EXACTLY four separate equally sized square tiles. 2 columns x 2 rows. Portraits must fit entirely inside their respective quadrants with 6% black margin on all four sides. Each tile is a CLOSE-UP head and shoulders icon, can crop at shoulders. Top left: open-eyed warm confident welcome, winking and pointing excitedly down below with one index finger, coaxing the player. Top right: peaceful closed eyes gentle smile, carefully holding a little two-leaf seedling with soil in her cupped hands up near her chin. Bottom left: enormous goofy greedy grin showing teeth, dollar signs for pupils, rubbing hands together like a scheming villain. Bottom right: hyper focused examining the market, wearing large round glasses with small jagged price graph reflected on them, pushing glasses up nose with a determined smirk.
+
+#### resources/profiles/garden_drama.png
+
+An additional square 2x2 expression sprite atlas for exactly the same original young adult farmer woman in the reference. Draw brand new poses and expressions, identical character design angular long spiky hair tied to one side with a little daisy, thick long side bangs, uniform and same face proportions. Strikingly expressive over-the-top 90s Japanese RPG manga art. Intentionally handmade chunky screen printed inks with slashes of solid black, stippled shading and hatching and energetic hand-drawn lashes. Solid BLACK background. Strict 2 inks ONLY bright green #6aff68 and true black. No words, no frames, no panel lines, no background objects. EXACTLY four separate equally sized square tiles. 2 columns x 2 rows. Portraits must fit entirely inside their respective quadrants with 6% black margin on all four sides. Each tile is a CLOSE-UP head and shoulders icon, can crop at shoulders. Top left: very suspicious, one eyebrow raised, eyes looking up to the right with one huge anime sweat drop on temple and biting lip. Top right: absolutely furious with a thieving bird, gritted shark teeth, clenched fist, vein marks, hair flying upright with rage like flames. Bottom left: astonishment at seeing a miracle, mouth tiny o, both hands cupping cheeks, eyes huge sparkly, cheeks flushed and floating starburst marks. Bottom right: triumphant ecstatic raised hands at cheeks, head tilted back, mouth wide cheering, eyes joyfully squeezed shut, gold coins raining down in monochrome green and a small tilted crown.
+
+#### resources/profiles/garden_guests.png
+
+Make a retro videogame pixel portrait sheet, landscape ratio EXACTLY 3:2, three columns and TWO rows of equally sized squares on a solid black background. SIX simple face icons for a 90s portable RPG. Make new simplified, cute sprites readable at 48 pixels. Closely match the three different people in the reference portraits. Use ONLY bright phosphor GREEN #67ff69 and BLACK, pure two-tone! NO frames, text, tile borders, gradients or white. Bold thick chunky black pixel outlines and very clear green faces with big dark sparkling eyes. No noise or fine lines. Crop tightly on the face, little shoulders. Keep 8% black margin within each cell. Column one is the female gardener in straw hat with big round glasses and hair in bun (reference 1). Column two is the female chef with short wavy hair, apron, and white chef's toque rendered as green (reference 2). Column three is the boy courier wearing a newsboy cap (reference 3). Top row: three different characters each looking at player with a friendly expectant smile. Bottom row: same three characters in same order but all JOYFULLY laughing with arched closed happy eyes, open grinning mouths, blushing cheeks and tiny sparkles. Strong readable different silhouettes, hand drawn iconic anime. Match the grid precisely so each portrait is inside its own cell.
+
+#### resources/ui/garden_field.png
+
+Create ONE square seamless-looking top-down retro 16-bit handheld RPG farm game playfield background. This is a finished background tile art asset, no text, no interface, no characters, NO CROPS and NO brown soil whatsoever. 90s hand-placed pixel art on a 160x160 pixel grid upscaled with crisp nearest-neighbor pixels. A sunny overhead grassy meadow in lively apple greens with light celadon tufts, dappled leaf shadows, tiny clusters of daisy pixels. A charming low wooden picket fence with golden brown planks runs right along the TOP edge, with darker green bushes and a couple of sunflowers behind. A small matching fence and violets along the BOTTOM edge. Tiny scattered clovers, little wildflowers, tufts of grass and little pebble pixels along LEFT and RIGHT edges. All details except grass confined to the extreme outer 9% of each edge. Center 82% of image unobstructed, a single continuous flat bright meadow of gorgeous spring green with very restrained subtle pixel grass texture and no dirt, no paths, no lines, no fences across it. This is for placing farm plots later on top of short grass. Clear chunky angular square pixels, two-tone shadows, intentional small-scale tile work, no gradients, no perspective, no shadows across center. No buildings, no pathways, no people, no tools, no animals, no drawn frame, no logo.

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Garden sprite sheet</title>
+<style>
+  body {margin:0 auto;width:max-content;min-width:100%;background:#07100b;color:#ccffc1;font:13px monospace}
+  table {border-collapse:collapse;margin:auto;text-align:center}
+  th {background:#102818;padding:8px}
+  thead {position:sticky;top:0;z-index:1;color:#72ff84}
+  tbody th {text-align:left}
+  td {background:#99512e;padding:0;border-bottom:2px solid #522f20}
+  td:nth-child(n+8){background:#563022}
+  canvas {width:84px;image-rendering:pixelated;display:block}
+  @media (max-width:1100px) {canvas {width:62px} th {padding:4px;font-size:11px}}
+</style>
+<table>
+  <thead><tr><th>Crop</th></tr></thead>
+  <tbody></tbody>
+</table>
+<script type="module">
+import { growthSprite } from '../ui/garden_growth_art.js?v=124';
+import { plantSprite } from '../ui/garden_landscape.js?v=124';
+import { tiers } from '../sim/garden_board.js';
+import { getHarvestImagePath } from '../content/resource_paths.js';
+const {items}=await (await fetch('../../data/items.json')).json();
+function label(row,name) {
+  const th=document.createElement('th');
+  th.textContent=name;
+  row.append(th);
+}
+const stages=[0,1,2,3,4,5];
+for (const name of [...stages.map(i=>'Day '+(i+1)),...tiers]) label(document.querySelector('thead tr'),name);
+for (const crop of items.filter(it=>it.type==='produce')) {
+  const row=document.querySelector('tbody').insertRow();
+  label(row,crop.name);
+  for (const stage of stages) row.insertCell().append(growthSprite(crop.id,stage));
+  const img=new Image();
+  img.src='../../'+getHarvestImagePath(crop);
+  for (const tier of tiers) row.insertCell().append(plantSprite(img,tier));
+}
+</script>
+</html>

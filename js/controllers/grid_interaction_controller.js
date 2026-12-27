@@ -1,3 +1,4 @@
+import { lanternRate } from '../sim/garden_unlocks.js';
 import { getSaleQuote, getCropCostBasis } from '../sim/sale_quote.js';
 import { ensureCropInstanceId } from '../state/crop_identity.js';
 import { getDishSaleQuote } from '../sim/dish_quote.js';
@@ -271,7 +272,7 @@ export function getGridCellSellSnapshotAction(deps) {
   const growth = getPlantGrowthState(item, cellIndex);
   if (!growth.isGrown) return null;
   const rarity = getGridRarity(cellIndex) || 'common';
-  const farmMultiplier = getActiveFarmSellMultiplier();
+  const farmMultiplier = getActiveFarmSellMultiplier() * lanternRate(state.player,cellIndex);
   const quote = getSaleQuote({ item, marketPrice: shopEntry.price, ...getCropCostBasis({ buyPrice: state.gridPurchasePrice?.[cellIndex], placedMeta: state.gridPlacedMeta?.[cellIndex] }), rarity, getRarityMultiplier, farmMultiplier });
   const sellNow = quote.saleValue;
   return {

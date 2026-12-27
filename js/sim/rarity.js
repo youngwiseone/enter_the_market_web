@@ -21,7 +21,7 @@ export const EXPECTED_RARITY_MULTIPLIER = RARITY_ROLLS.reduce((sum, entry) => {
 export function normalizeRarity(value) {
   if (typeof value !== 'string') return 'common';
   const trimmed = value.trim().toLowerCase();
-  return RARITY_TYPES.includes(trimmed) ? trimmed : 'common';
+  return RARITY_TYPES.includes(trimmed) || trimmed === 'epic' || trimmed === 'legendary' ? trimmed : 'common';
 }
 
 export function rollRarity(customRolls = null) {

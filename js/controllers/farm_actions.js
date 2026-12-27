@@ -1,12 +1,12 @@
 import { getMiningEnergyPerHit } from '../sim/farm_weather.js';
 import { getItemBehavior, isDecorationItem, isProduceItem } from '../content/item_types.js';
-import { getPlantGrowthProgressWithFertiliser, isPlantWateredForDay, persistRetainedWaterProgress } from './fertiliser_controller.js';
+import { getPlantGrowthProgressWithFertiliser, isPlantWateredForDay, persistRetainedWaterProgress } from './fertiliser_controller.js?v=121';
 import {
   getWateringCanLevel,
   getWateringCanTilesPerEnergy,
   refillRefillablePlacedItem,
   tryApplyGrowthAccelerationBonus
-} from './watering_infrastructure.js';
+} from './watering_infrastructure.js?v=121';
 
 export function mineGridTileAction(deps) {
   if (deps.state.runtimeFlags?.isSellBatchInFlight || deps.state.runtimeFlags?.isRestInProgress) return false;
