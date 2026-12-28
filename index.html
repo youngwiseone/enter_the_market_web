@@ -3501,7 +3501,7 @@
     <link rel="stylesheet" href="css/workspace.css?v=92">
     <link rel="preload" as="image" href="resources/profiles/garden_faces.png">
     <link rel="stylesheet" href="css/field98.css?v=110">
-    <link rel="stylesheet" href="css/garden.css?v=131">
+    <link rel="stylesheet" href="css/garden.css?v=155">
     <style>
         /* Keyboard focus is separate from crop selection and tool overlays. */
         #grid .grid-cell:focus-visible {
@@ -3515,6 +3515,7 @@
     </style>
 </head>
 <body class="garden-mode">
+    <canvas id="garden-bay" hidden aria-hidden="true"></canvas>
     <p id="garden-failure" role="alert" hidden>The farm couldn’t open. Reload to try again.</p>
     <header id="desktop-titlebar">
         <span class="desktop-brand"><img data-versioned-src="resources/items/produce/carrot.png" alt=""><span>Enter The Market</span></span>
@@ -3566,22 +3567,61 @@
                     <details id="garden-menu">
                         <summary>Menu</summary>
                         <div>
-                            <button id="garden-book" type="button">Story &amp; crops</button>
+                            <button id="garden-book" type="button">Story &amp; collection</button>
+                            <button id="garden-ledger" type="button" aria-haspopup="dialog">Ledger</button>
+                            <button id="garden-paint" type="button" hidden>Bea’s shop</button>
                             <span id="garden-milestone"></span>
                             <button id="garden-switch" type="button" hidden>Switch farms</button>
                             <button id="garden-copy" type="button">Copy record</button>
                             <button id="garden-card" type="button">Record picture</button>
                             <div id="garden-record"></div>
                             <p>Merge two ripe crops of the same kind and grade. Tap a crop to see its price.</p>
+                            <button id="garden-reset" type="button">Reset game…</button>
                         </div>
                     </details>
                 </div>
+                <dialog id="garden-accounts" aria-labelledby="garden-ledger-title">
+                    <div class="g-title">
+                        <img src="resources/effects/coin_particle_03.png" alt="">
+                        <strong id="garden-ledger-title">Mum’s ledger</strong>
+                        <form method="dialog"><button type="submit">Close</button></form>
+                    </div>
+                    <dl>
+                        <div><dt>Items sold</dt><dd id="garden-sold"></dd></div>
+                        <div><dt id="garden-earnings-label">Total earned</dt><dd id="garden-earned"></dd></div>
+                    </dl>
+                    <div class="g-pages">
+                        <table aria-label="Sales by item">
+                            <thead><tr><th scope="col">Item</th><th scope="col">Sold</th><th scope="col">Earned</th></tr></thead>
+                            <tbody id="garden-entries"></tbody>
+                        </table>
+                        <p id="garden-no-sales">Your first sale goes here.</p>
+                    </div>
+                    <small id="garden-accounts-note"></small>
+                </dialog>
+                <dialog id="garden-shop" aria-label="Bea’s shop">
+                    <div class="g-title"><strong>Bea’s shop</strong><span id="garden-purse"></span><form method="dialog"><button>Close</button></form></div>
+                    <canvas id="garden-sample" width="160" height="120"></canvas>
+                    <div id="garden-shelves" role="group" aria-label="Shop categories"></div>
+                    <div id="garden-finishes"></div>
+                    <button type="button" id="garden-apply"></button>
+                </dialog>
                 <dialog id="garden-preview" aria-label="Garden record">
                     <img id="garden-picture" alt="">
                     <form method="dialog"><a id="garden-download" download="enter-the-market.png">Save PNG</a><button type="submit">Close</button></form>
                 </dialog>
                 <div class="g-monitor">
                     <div id="garden-girl" role="img" aria-label="Your farm partner"></div>
+                    <div id="garden-care" hidden>
+                        <button id="garden-scratch" type="button"><canvas width="256" height="256" aria-hidden="true"></canvas></button>
+                        <div>
+                            <strong id="garden-pet-name"></strong>
+                            <span id="garden-pet-xp"></span>
+                            <span id="garden-pet-line" role="status"></span>
+                            <button id="garden-meal" type="button"></button>
+                            <button id="garden-gifts" type="button">Gifts</button>
+                        </div>
+                    </div>
                     <div class="g-readout">
                         <strong id="garden-cash"><span id="garden-gold"></span> <span class="g-currency">G</span></strong>
                         <span id="garden-label"></span>
@@ -3597,8 +3637,11 @@
                 </div>
                 <div id="garden-field">
                     <canvas id="garden-land" width="160" height="120" aria-hidden="true"></canvas>
+                    <canvas id="garden-toy" width="7" height="7" aria-hidden="true" hidden></canvas>
+                    <button id="garden-buddy" type="button" hidden><canvas width="20" height="26" aria-hidden="true"></canvas></button>
                     <div id="garden-notice" role="status" hidden></div>
                     <div id="garden-beds" role="group" aria-label="Farm plots"></div>
+                    <canvas id="garden-rain" width="160" height="120" hidden aria-hidden="true"></canvas>
                     <div id="garden-help" hidden aria-hidden="true"></div>
                     <div id="garden-event" hidden aria-hidden="true"></div>
                     <button type="button" id="garden-roll" hidden aria-label="Skip market roll"></button>
@@ -3621,6 +3664,22 @@
                     <span id="garden-visitor" aria-hidden="true"></span>
                     <span id="garden-request"></span><strong id="garden-reward"></strong>
                 </button>
+                <dialog id="garden-pets" aria-labelledby="garden-pets-title">
+                    <div class="g-title">
+                        <strong id="garden-pets-title">Farm pets</strong>
+                        <span id="garden-wallet"></span>
+                        <form method="dialog"><button type="submit">Close</button></form>
+                    </div>
+                    <div class="g-pet-pair">
+                        <button type="button" id="garden-cat"><canvas width="20" height="26"></canvas>Mochi · Cat</button>
+                        <button type="button" id="garden-dog"><canvas width="20" height="26"></canvas>Biscuit · Dog</button>
+                    </div>
+                    <div id="garden-pet-status" role="status"></div>
+                    <button type="button" id="garden-bring"></button>
+                    <button type="button" id="garden-snack"></button>
+                    <button type="button" id="garden-gift"></button>
+                    <div id="garden-reruns" aria-label="Replay bonus episodes"></div>
+                </dialog>
                 <dialog id="garden-picker" aria-labelledby="garden-picker-title">
                     <div class="g-title">
                         <strong id="garden-picker-title">Plant seeds</strong>
@@ -3641,9 +3700,14 @@
                             <b id="garden-speaker"></b><span id="garden-dialogue"></span><small id="garden-advance"></small>
                         </span>
                     </button>
+                    <div id="garden-choice" hidden></div>
                 </dialog>
-                <dialog id="garden-album" aria-label="Story and crops">
+                <dialog id="garden-album" aria-label="Story and collection">
                     <div class="g-title"><strong id="garden-count"></strong><form method="dialog"><button type="submit">Close</button></form></div>
+                    <div id="garden-sections">
+                        <button id="garden-crops-tab" type="button">Story &amp; crops</button>
+                        <button id="garden-fish-tab" type="button">Fish</button>
+                    </div>
                     <div id="garden-index"></div>
                     <div class="g-book-nav">
                         <button id="garden-book-prev" type="button" aria-label="Previous crop">◀</button>
@@ -3651,6 +3715,7 @@
                         <button id="garden-book-next" type="button" aria-label="Next crop">▶</button>
                     </div>
                     <button id="garden-replay" type="button"></button>
+                    <div id="garden-fish-hint" hidden></div>
                     <div id="garden-stamps"></div>
                 </dialog>
             </main>
@@ -3874,7 +3939,7 @@
             image.setAttribute('src', `${src}?v=${encodeURIComponent(window.ETM_IMAGE_VERSION)}`);
         });
     </script>
-    <script type="module" src="main.js?v=131"></script>
+    <script type="module" src="main.js?v=155"></script>
     <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "1565723ff66a4156b0b14b3ada223aa5"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

@@ -1,4 +1,5 @@
 import { isFreshStorage, beginOpening } from './opening_state.js';
+import { ensureSalesLedger } from './sales_ledger.js?v=155';
 import { normalizeWeatherId, rollWeatherId } from '../sim/weather.js';
 
 export function initialiseStateAction(deps) {
@@ -46,6 +47,10 @@ export function initialiseStateAction(deps) {
 
   const freshStorage = isFreshStorage(loadFromStorage);
   state.player = loadFromStorage('player', null) ?? clone(DEFAULT_DATA.player);
+  // Several settlements add directly to the wallet. Older numeric strings
+  // would concatenate with the next sale instead of adding its value.
+  const savedCash = Number(state.player.cash);
+  state.player.cash = Number.isFinite(savedCash) ? savedCash : 0;
   state.items = loadFromStorage('items', null) ?? clone(DEFAULT_DATA.items);
   state.shop = loadFromStorage('shop', null) ?? clone(DEFAULT_DATA.shop);
   state.inventory = loadFromStorage('inventory', null) ?? clone(DEFAULT_DATA.inventory);
@@ -257,6 +262,7 @@ export function initialiseStateAction(deps) {
     saveToStorage('marketHistory', state.marketHistory);
   }
   normalizeDaySalesState(state);
+  ensureSalesLedger(state);
   if (!isToolUnlocked(TOOL_WATERING) && state.activeTool === TOOL_WATERING) {
     state.activeTool = TOOL_GLOVE;
   }

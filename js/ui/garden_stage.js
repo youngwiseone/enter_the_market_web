@@ -180,10 +180,7 @@ export function paintStage(c,chapter,level,shot,tick) {
     }
     disc(gold,113,43,33);disc(ink,113,43,31);
   }
-  if (level===23 && shot===2) {
-    // The answer to the rent question.
-    drawProp(props.heart,2);
-  } else if (prop==='open' && shot===2) {
+  if (prop==='open' && shot===2) {
     r(ink,85,26,60,26);r(gold,86,27,58,24);r('#a3283e',87,28,56,22);
     const glyphs=['11111001100110011111','11101001111010001000','11111000111010001111','10011101111110111001'];
     glyphs.forEach((g,n)=>[...g].forEach((bit,i)=>{
@@ -203,5 +200,5 @@ export function paintStage(c,chapter,level,shot,tick) {
       r(light,x-m,y,1+m*2);r(light,x,y-m,1,1+m*2);
     }
   }
-  if(level===1 && !shot)r('#060815',0,0,160,86);
+  if(level===1 && shot<2)r('#060815',0,0,160,86);
 }

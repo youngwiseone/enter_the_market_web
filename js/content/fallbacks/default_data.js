@@ -1,12 +1,12 @@
 export const DEFAULT_DATA = {
   player: {
-    cash: 100.0,           // starting cash (reduced to $100)
+    cash: 0,               // The free carrot also makes partial saves playable.
     capacity: 10,          // starting storage capacity (10 units)
     capacityUsed: 0,       // current used storage
     day: 1,
     week: 1,
     year: 1,
-    netWorth: 100.0,       // cash + inventory value, initialised to starting cash
+    netWorth: 0,
     theme: 'default',      // selected theme
     uiSkin: 'classic',     // selected UI skin
     screensaver: 'default', // selected screensaver
@@ -431,10 +431,9 @@ export const DEFAULT_DATA = {
         ]
       },
       reward: {
-        cashBonus: 40,
         freePurchases: { itemId: 2, count: 2 }
       },
-      message: 'Goal complete: Diversification bonus awarded ($40 + 2 free Tomato purchases).'
+      message: 'Goal complete: Two free tomato seeds.'
     },
     {
       id: 'steady-expander',
@@ -447,8 +446,8 @@ export const DEFAULT_DATA = {
           { metric: 'gridUnlockedCount', operator: '>=', value: 6 }
         ]
       },
-      reward: { cashBonus: 110 },
-      message: 'Goal complete: Expansion bonus awarded ($110).'
+      reward: { cashBonus: 0.04 },
+      message: 'Goal complete: Expansion bonus of 40 G.'
     },
     {
       id: 'premium-first-harvest',
@@ -457,10 +456,10 @@ export const DEFAULT_DATA = {
       type: 'economy',
       goal: { metric: 'itemsHarvested.8', operator: '>=', value: 1 },
       reward: {
-        cashBonus: 500,
+        gardenPrize: 'pot',
         setFlag: 'premium_first_harvest'
       },
-      message: 'Goal complete: Premium harvest achieved ($500 bonus).'
+      message: 'Goal complete: Sunflowers for your garden.'
     },
     {
       id: 'unlock-tier2-first-expansion',
@@ -473,8 +472,8 @@ export const DEFAULT_DATA = {
           { metric: 'cash', operator: '>=', value: 220 }
         ]
       },
-      reward: { cashBonus: 180 },
-      message: 'Goal complete: Growth contract paid out ($180).'
+      reward: {freePurchases: {itemId: 5,count: 4}},
+      message: 'Goal complete: Four free potato seeds.'
     },
     {
       id: 'unlock-tier3-growth',
@@ -487,8 +486,8 @@ export const DEFAULT_DATA = {
           { metric: 'cash', operator: '>=', value: 400 }
         ]
       },
-      reward: { cashBonus: 300 },
-      message: 'Goal complete: Supply chain bonus awarded ($300).'
+      reward: {gardenPrize: 'straw'},
+      message: 'Goal complete: Straw hat for your pet.'
     },
     {
       id: 'unlock-tier4-elite',
@@ -501,8 +500,8 @@ export const DEFAULT_DATA = {
           { metric: 'gridUnlockedCount', operator: '>=', value: 8 }
         ]
       },
-      reward: { cashBonus: 750 },
-      message: 'Goal complete: Elite futures bonus awarded ($750).'
+      reward: {gardenPrize: 'lamp'},
+      message: 'Goal complete: Fox lantern for your garden.'
     },
     {
       id: 'cash-150-theme',

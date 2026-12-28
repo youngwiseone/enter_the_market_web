@@ -1,3 +1,4 @@
+import { hearts, habit, buds, motif } from './garden_botany.js';
 // 42 × 36 virtual pixels. The roots meet the soil at (21, 28), exactly as
 // they do for harvested sprites. Each cultivar has six stages and its own colours.
 const greens = {
@@ -80,26 +81,7 @@ const leaves = {
   low:['....00000...','..003444300.','.03343333220','032332222110','03222211100.','021110000...','01000.......'],
   bud:['..00..','.0430.','043320','032210','012210','.0110.','..00..']
 };
-const shapes={
-  1:'round',2:'pointed',3:'upright',4:'tuft',5:'lobed',6:'curled',
-  7:'round',8:'lobed',9:'curled',10:'round',11:'pointed',12:'upright',
-  13:'lobed',14:'round',15:'round',16:'pointed',17:'lobed',18:'curled',
-  19:'upright',20:'curled',21:'round',22:'pointed',23:'curled',24:'tuft',
-  25:'curled',26:'round',27:'lobed',28:'upright',29:'round',30:'spear',31:'tuft'
-};
 const soil=['#542028','#813323','#b74f22','#ed8333','#ffbd51'];
-const fruitArt={
-  berry:['..00000..','.0333330.','034433220','043322220','032222210','022222110','.0111110.','..00000..'],
-  bulb:['......0......','.....030.....','...0033300...','..033343330..','.03443323220.','0344322322210','0433222322210','0322222222110','.01111111110.'],
-  tuber:['...000000.','..03333220','.034322220','0322212210','0221222110','.01111100.','..00000...'],
-  pod:['..000.','.03220','.04320','.03210','.04320','.03210','.03210','032210','02210.','0110..','000...'],
-  ear:['...00...','..0330..','.032330.','03233220','04322320','03233220','04322320','03233220','02222210','.011110.'],
-  squash:['....000000....','..0033233300..','.033323322230.','03442322223220','04322322223220','03222322223210','02222222212110','.011211111110.','..0000000000..'],
-  root:['...0000000...','.00333333200.','0344433322220','0433322222210','0322222111210','.02222222210.','.01222222110.','..011111110..'],
-  small:['..0000..','.033330.','04332220','03222210','.011110.','..0000..'],
-  blossom:['..00..','.0440.','044440','041140','.0440.','..00..']
-};
-
 const growthTiles=new Map();
 export function growthSprite(id,stage) {
   const key=id+'-'+stage;
@@ -120,8 +102,9 @@ export function growthSprite(id,stage) {
 
 export function drawGrowingCrop(ctx,id,stage) {
   const [kind,palette,shade,body,shine]=cultivars[id] || cultivars[2];
-  const green=greens[palette], leaf=shapes[id] || 'round';
-  const flesh=['#3b1b2b',shade,body,shine,'#fffbba'];
+  const green=greens[palette];
+  const [seed,leaf,tilt,offset,bloom]=habit[id] || habit[2];
+  const flesh=['#251829',shade,body,shine,'#fff6c9',green[1],green[3],'#ee8821','#ffe878'];
   const s=Math.max(0,Math.min(5,stage));
   const px=(x,y,c,w=1,h=1)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h);};
   function stamp(rows,x,y,colors,mirror=false) {
@@ -134,119 +117,70 @@ export function drawGrowingCrop(ctx,id,stage) {
   // Endpoint is the bottom inside corner, except for downward-facing fronds.
   function frond(shape,x,y,right=false) {
     const rows=leaves[shape];
-    stamp(rows,right ? x : x-rows[0].length+1,y-rows.length+1,green,right);
+    // The left leaf catches direct sun. Its twin sits in the stem's shade.
+    const tones=right?[green[0],green[1],green[2],green[2],green[3]]:green;
+    stamp(rows,right ? x : x-rows[0].length+1,y-rows.length+1,tones,right);
   }
-  function fruit(shape,x,y,colors=flesh){
-    const rows=fruitArt[shape];
-    stamp(rows,x-Math.floor(rows[0].length/2),y-rows.length+1,colors);
+  const bulb=['root','bulb','potato','fern'].includes(kind) || id===29;
+  const tall=['corn','reed','spear','bulb'].includes(kind);
+  const trailing=kind==='runner' || kind==='climb';
+  const stemX=20+tilt;
+  const tip=20-2*s;
+  stamp(['...0000000000...','.00333221223200.','0232111001122210','011000....000110'],13,25,soil);
+  for(let y=26;y>=tip;y--){
+    const x=20+Math.round(tilt*(26-y)/(26-tip));
+    px(x-1,y,green[0],3);px(x,y,bloom==='red'?shade:green[2]);
   }
-  function flower(x,y){
-    fruit('blossom',x,y,['#5a292d','#ed831c',body,shine,id===5?'#edc0ff':kind==='climb'?'#fffbe9':'#ffeb61']);
-  }
-  const stem=(x,y,end)=>{
-    px(x-2,y,green[0],4,end-y+1);
-    px(x-1,y,green[2],2,end-y);
-    px(x-1,y,green[3],1,end-y-1);
-  };
-  stamp(['......00000000......','...00023332221000...','.002334333212232100.','02332211100112222210','00110000....00011100'],11,24,soil);
-  const tall=kind==='bulb'||kind==='reed'||kind==='spear'||kind==='corn';
-  const vine=['bush','climb','chilli'].includes(kind);
-  const spread=kind==='runner'||kind==='potato';
-  const lean=id%3-1;
-  const rightHigh=id%2===0;
-  if(s<2) {
-    const y=s ? 20 : 22;
-    stem(21,y-2,26);
-    if(s || tall || leaf==='tuft') frond(tall?'blade':'bud',23+lean,y-1);
-    const small=tall?'blade':leaf==='lobed'||leaf==='tuft'?'heart':leaf==='curled'?'curl':'baby';
-    frond(!s && rightHigh ? small : leaf,20,y+(rightHigh?1:-1));
-    frond(!s && !rightHigh ? small : leaf,21,y+(rightHigh?-1:1),true);
-    if(s) {
-      frond(small,20,24);
-      if (spread || vine) frond('baby',22,24,true);
+  if(s<2){
+    frond(seed,20,22);
+    frond(s?leaf:seed,21,tilt>0?21:23,true);
+    if(s)frond(leaf,stemX,tip+1,tilt>0);
+    if(s===0 || trailing || tall)motif(buds[bloom],stemX,tip-2,flesh,px);
+    if(s && trailing){
+      px(26,22,green[1],5);px(29,21,green[2],2);
+      motif(buds[bloom],30,21,flesh,px);
     }
-    // A seed husk resting at the base, in the cultivar's own hue.
-    px(17,25,shade,3,2);px(17,25,body,2);px(18,24,shine,2);
+    stamp(['.00.','0320','0110'],16,24,flesh);
     return;
   }
-
-  const y=21-2*s;
-  stem(21,y-1,26);
-  if(tall) {
-    frond(kind==='spear'?'spear':'upright',24,y+4);
-    frond(leaf,20,y+8);
-    frond(leaf,21,y+7,true);
-    if(s>=3){
-      frond('upright',18,25);
-      frond('upright',23,24,true);
-    }
-    if(kind==='corn') {
-      if(s>=3) fruit('ear',23,23);
-      frond('pointed',20,26);
-      frond('pointed',21,26,true);
-    } else if(kind==='bulb') {
-      fruit(s>=4?'bulb':'small',21,28);
-    } else {
-      for(const x of [17,20,23]) {
-        px(x,21,green[0],3,6);px(x+1,21,shine,1,6);
-      }
-      if(id===24) for(const x of [16,21,26]) fruit('small',x,y+5,green);
-    }
-  } else if(vine) {
-    frond(leaf,20,y+1);
-    frond(leaf,21,y,true);
-    frond('low',19,24);
-    frond('low',22,23,true);
-    if(s>=3) {
-      frond('lobed',16,21);
-      frond('lobed',24,20,true);
-    }
-    if(s===2) flower(24,20);
-    else {
-      const shape=kind==='chilli'||kind==='climb'?'pod':id===11?'ear':'berry';
-      fruit(shape,15,25);
-      if(s===3) flower(26,19);
-      else fruit(shape,27,22);
-      if(s===5) fruit('small',22,27);
-    }
-  } else if(spread) {
-    frond('round',20,y+3);
-    frond('round',21,y+4,true);
-    frond(leaf,17,23);
-    frond(leaf,24,22,true);
-    frond('low',18,26);
-    frond('low',23,26,true);
-    if(s>=3) flower(12,19);
-    if(s>=4) flower(29,17);
-    if(kind==='potato') {
-      fruit('tuber',18,28);
-      if(s>=4) fruit('small',25,27);
-    } else if(s>=3) fruit(id===1?'squash':id===10?'pod':'tuber',21,27);
-    else flower(24,22);
-  } else {
-    frond(leaf,20,y+3);
-    frond(leaf,21,y+1,true);
-    if(s>=3) frond(leaf==='tuft'?'tuft':'upright',24,y);
-    frond('low',20,24);
-    frond('low',21,23,true);
-    if(kind==='fern'||kind==='root'||id===29) {
-      fruit(s===2?'small':'root',21,28);
-      if(s>=4) {
-        px(20,20,green[1],4,2);px(20,20,green[3],2);
-      }
-    } else if(kind==='floret') {
-      fruit('berry',16,y+6);
-      fruit('berry',26,y+6);
-      fruit('berry',21,y+3);
-      frond('baby',20,26);frond('baby',21,26,true);
-    } else {
-      if(kind==='head') fruit('bulb',21,y+8);
-      frond('round',21,27);
-      frond('round',22,26,true);
-      frond('baby',22,27);
+  const lift=tall?1:3;
+  frond(leaf,stemX,tip+lift);
+  frond(leaf,stemX+1,tip+lift+2,true);
+  if(s>=3){
+    frond(tall?'upright':seed,18,21);
+    frond(tall?'blade':leaf,23,20,true);
+  }
+  if(trailing){
+    frond('low',16,26);
+    frond('low',25,25,true);
+    motif(buds.curl,6,22,flesh,px);
+  }else{
+    frond(tall?'blade':seed,19,26);
+    frond(tall?'blade':seed,22,25,true);
+  }
+  const side=offset>0?-1:1;
+  const reach=s>=3?9:5;
+  for(let i=1;i<=reach;i++){
+    const y=21-s+Math.floor((reach-i)/2);
+    px(21+side*i,y,green[0],1,2);
+    px(21+side*i,y,green[2]);
+  }
+  motif(buds[bloom],21+side*reach,20-s,flesh,px);
+  if(s>=4)motif(buds[bloom],stemX,tip+1,flesh,px);
+  const fruit=hearts[id] || hearts[2];
+  const base=bulb?28:kind==='floret'?20:trailing?27:25;
+  if(s===2){
+    motif(buds[bloom],20,22,flesh,px);
+    stamp(['.00.','0320','.11.'],19,24,flesh);
+  }else{
+    // Roots break the soil gradually. Hanging fruit fills out from the calyx.
+    const count=s===5?fruit.length:Math.ceil(fruit.length*(s===3?.55:.8));
+    if(!bulb && s===5 && Math.abs(offset)>=3)motif(fruit,20-offset*2,23,flesh,px);
+    motif(fruit.slice(0,count),21+offset,base-(bulb?0:fruit.length-count),flesh,px);
+    if(s===5 && !offset) {
+      frond('baby',17,27);
+      frond('baby',24,27,true);
     }
   }
-  // Two chips of soil lap over the stem instead of a floating black ellipse.
-  px(13,27,soil[1],4);px(14,26,soil[3],2);
-  px(23,28,soil[1],5);px(25,27,soil[3],2);
+  px(14,27,soil[3],2);px(25,27,soil[2],3);
 }

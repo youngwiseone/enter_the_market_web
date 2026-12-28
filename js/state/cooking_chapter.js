@@ -1,4 +1,5 @@
 import { getFarmEventCalendar } from '../sim/farm_events.js';
+import { recordLedgerSale } from './sales_ledger.js?v=155';
 import { STORY_REQUESTS, MEAL_REQUESTS, POT_GIFT_DIALOGUE, CHAPTER_PEOPLE, CUSTOMER_MILESTONES } from '../content/cooking_chapter.js';
 import { getSaleOriginFarm, isSaleCropPresent } from './crop_identity.js';
 import { getPlantGrowthProgressWithFertiliser } from '../controllers/fertiliser_controller.js?v=121';
@@ -140,6 +141,7 @@ export function settleDelivery(state, cells) {
   let reward = 0;
   if (preview.completes) {
     reward = Math.max(0, Number(request.reward) || 0);
+    if(reward)recordLedgerSale(state,'kitchen',reward,request.requirements.reduce((sum,r)=>sum+r.quantity,0));
     state.player.cash = Number(state.player.cash || 0) + reward;
     c.completedRequests++;
     if (request.kind === 'meal') c.visits[request.person] = Number(c.visits[request.person] || 0) + 1;

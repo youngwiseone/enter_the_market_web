@@ -12,13 +12,9 @@ export function openPlots(farm, indices) {
 export function gardenProgress(state) {
   const garden = state.player.garden;
   if (!garden || !state.farms?.[1]) return;
-  if (state.player.cash >= 10 && !garden.expanded) {
+  if (state.player.cash >= .15 && !garden.expanded) {
     openPlots(state.farms[1], patch);
     garden.expanded = true;
-  }
-  if (state.player.cash >= 1000 && !state.secondFarmPurchased && state.farms[2]) {
-    state.secondFarmPurchased = true;
-    openPlots(state.farms[2], patch);
   }
 }
 

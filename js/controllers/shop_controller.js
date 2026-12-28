@@ -22,6 +22,7 @@ export function buyItemAction(deps) {
     spawnFloatingText
   } = deps;
 
+  if (!Number.isSafeInteger(quantity) || quantity < 1) return;
   if (!isShopItemUnlocked(itemId)) {
     addMessage({ id: 'progress.item_not_available' });
     return;
@@ -32,6 +33,7 @@ export function buyItemAction(deps) {
   const freeQty = Math.min(getFreePurchaseCount(itemId), quantity);
   const paidQty = quantity - freeQty;
   const totalCost = shopEntry.price * paidQty;
+  if (!Number.isFinite(totalCost) || totalCost < 0) return;
   if (state.player.cash < totalCost) {
     addMessage({ id: 'progress.insufficient_funds', meta: { speaker: 'merchant', priority: 'normal' } });
     return;
@@ -109,6 +111,7 @@ export function sellItemAction(deps) {
     spawnFloatingText
   } = deps;
 
+  if (!Number.isSafeInteger(quantity) || quantity < 1) return;
   const invEntry = state.inventory.find((entry) => entry.itemId === itemId);
   const shopEntry = state.shop.find((entry) => entry.itemId === itemId);
   if (!invEntry || !shopEntry) return;
@@ -117,6 +120,7 @@ export function sellItemAction(deps) {
     return;
   }
   const saleValue = shopEntry.price * quantity;
+  if (!Number.isFinite(saleValue) || saleValue < 0) return;
   registerDayAction();
   const item = state.items.find((it) => it.id === itemId);
   registerSaleEvent(item ? item.name : 'Item', saleValue, quantity);

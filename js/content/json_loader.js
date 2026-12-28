@@ -1,5 +1,8 @@
 import { normalizeItemTypeAndTableKey } from './item_types.js';
 
+// Version 1 paid legacy dollars. A stale 110-dollar reward displays as 110,000 G.
+const rewardVersion = 2;
+
 /**
  * Load JSON content files into fallback default data.
  * Mutates the provided defaults object in place to preserve current behavior.
@@ -74,10 +77,15 @@ export async function loadJSONDataIntoDefaults(defaultData) {
     console.error('Failed to load news.json', err);
   }
   try {
-    const goalsResp = await fetch('data/goals.json');
+    const goalsResp = await fetch('data/goals.json?v=' + rewardVersion, {cache:'no-cache'});
     if (goalsResp.ok) {
       const goalsData = await goalsResp.json();
-      if (goalsData && Array.isArray(goalsData.goals)) {
+      // A mixed build can have the new wrapper and an old reward table.
+      // Cash-bearing entries must agree with the bundled economy as well.
+      const bonuses = goals => goals.filter(g => g?.reward?.cashBonus != null)
+        .map(g => [g.id, g.reward.cashBonus]);
+      if (goalsData?.rewardVersion === rewardVersion && Array.isArray(goalsData.goals) &&
+          JSON.stringify(bonuses(goalsData.goals)) === JSON.stringify(bonuses(defaultData.goals))) {
         defaultData.goals = goalsData.goals;
       }
     }

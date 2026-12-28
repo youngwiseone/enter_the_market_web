@@ -1,13 +1,15 @@
-import { drawVariant } from './garden_variants.js';
+import { drawVariant } from './garden_variants.js?v=135';
+import { decorateField } from './garden_decor.js';
+import { paintDeck } from './garden_ferry.js?v=138';
 
 // One 160 x 120 field. Every bed is 42 x 32 pixels with its root at (21, 24).
 // Neighbours share dirt. Only the exterior gets a grassy lip.
-const width = 160, height = 120;
+const width = 160;
 const sprites=new Map();
 
 // Keep the original image as the drag source. Draw the on-field sprite at the
 // terrain resolution and put its lowest visible row on the same planting line.
-export function plantSprite(img,grade) {
+export function plantSprite(img,grade,id) {
   const tile=document.createElement('canvas');
   tile.width=42;
   // Four spare rows for headwear. The root stays on the same baseline.
@@ -23,19 +25,36 @@ export function plantSprite(img,grade) {
       const ctx=sprite.getContext('2d');
       ctx.imageSmoothingEnabled=false;
       ctx.drawImage(img,0,0,size,size);
-      const pixels=ctx.getImageData(0,0,size,size).data;
-      let bottom=size-1;
-      for (;bottom>0;bottom--) {
+      const image=ctx.getImageData(0,0,size,size),pixels=image.data;
+      let bottom=0,min=size,max=-1;
+      for(let y=0;y<size;y++){
         let visible=0;
-        for (let x=0;x<size;x++) if (pixels[(bottom*size+x)*4+3]>120) visible++;
-        if (visible>=2) break;
+        for(let x=0;x<size;x++)if(pixels[(y*size+x)*4+3]>120){
+          min=Math.min(min,x);max=Math.max(max,x);visible++;
+        }
+        if(visible>=2)bottom=y;
       }
+      // Centre the painted bounds, keeping whole pixels and the original baseline.
+      const shift=Math.round((size-1-min-max)/2);
+      // Light from upper left, cool shadows below. Preserve the dark contour.
+      const outside=(x,y)=>x<0 || y<0 || x>=size || y>=size || pixels[(y*size+x)*4+3]<121;
+      for(let y=0;y<size;y++)for(let x=min;x<=max;x++){
+        const i=(y*size+x)*4;
+        if(outside(x,y) || Math.max(pixels[i],pixels[i+1],pixels[i+2])<90)continue;
+        if(outside(x-2,y) || outside(x,y-2)){
+          pixels[i]+=18; pixels[i+1]+=13; pixels[i+2]+=5;
+        }else if(outside(x+2,y) || outside(x,y+2)){
+          pixels[i]*=.88; pixels[i+1]*=.84; pixels[i+2]*=.95;
+        }
+      }
+      ctx.clearRect(0,0,size,size);
+      ctx.putImageData(image,shift,0);
       sprites.set(img.src,{ sprite, bottom, variants:new Map() });
     }
     const {sprite,bottom,variants}=sprites.get(img.src);
     if (!variants.has(grade)) {
       const result=tile.cloneNode();
-      drawVariant(result.getContext('2d'),sprite,bottom,grade);
+      drawVariant(result.getContext('2d'),sprite,bottom,grade,id);
       variants.set(grade,result);
     }
     tile.getContext('2d').drawImage(variants.get(grade),0,0);
@@ -55,15 +74,28 @@ const hash = (x,y) => {
   return (n ^ n>>>16) >>> 0;
 };
 
-export function drawLandscape(canvas,cells,level=1) {
+export function drawLandscape(canvas,cells,level=1,aboard=false,withPet=false,finish,decor={}) {
+  const height=withPet?132:120;
   const pattern = cells.map(p=>!p ? '.' : p.growth && !p.quote && !p.dry ? 'w' : 'd').join('');
-  const key=pattern+'-'+level;
+  const key=[pattern,level,aboard,height,finish?.id,decor.left,decor.right].join('-');
   if (canvas.dataset.field===key) return;
   canvas.dataset.field=key;
   canvas.width=width;
   canvas.height=height;
   const ctx = canvas.getContext('2d');
-  const box = (color,x,y,w=1,h=1) => { ctx.fillStyle=color;ctx.fillRect(x,y,w,h); };
+  const dye={};
+  if(finish && finish.id!=='classic'){
+    for(const c of ['#b9613d','#bf6930','#b15577'])dye[c]=finish.wood;
+    for(const c of ['#ffce79','#e49c4d','#e79a50','#e9483e','#e99a51'])dye[c]=finish.light;
+    for(const c of ['#fffbe7','#ff9fa9','#ff8629','#ff5855'])dye[c]=finish.bloom;
+    dye[green[3]]=finish.grass;
+    dye[green[2]]=finish.wood;
+    dye[green[4]]=finish.light;
+    dye['#733941']=finish.trim;
+    dye['#d67c41']=finish.bloom;
+    dye['#914536']=finish.trim;
+  }
+  const box = (color,x,y,w=1,h=1) => { ctx.fillStyle=dye[color] || color;ctx.fillRect(x,y,w,h); };
   const stamp = (x,y,palette,rows) => rows.forEach((row,j)=>[...row].forEach((c,i)=>{
     if (c!=='.') box(palette[c],x+i,y+j);
   }));
@@ -78,7 +110,7 @@ export function drawLandscape(canvas,cells,level=1) {
   box(green[3],0,0,width,height);
   // Small patches of clover, grasses and sunlit flecks.
   for (let k=0;k<370;k++) {
-    const x=hash(k,1)%width, y=hash(k,2)%height;
+    const x=hash(k,1)%width, y=hash(k,2)%120;
     if (k%3===0) grass(x,y);
     else box(green[k%2?4:2],x,y,k%3+1);
   }
@@ -94,7 +126,8 @@ export function drawLandscape(canvas,cells,level=1) {
     stamp(x,-2,green,['..222222..','.24543432.','2343323431','1332223321','0121222110','.00111000.']);
   }
   box(wood[0],0,4,width,5);
-  box(wood[3],0,5,width,2);
+  box(wood[4],0,5,width);
+  box(wood[3],0,6,width);
   box(wood[1],0,7,width);
   for (let x=3;x<width;x+=15) {
     stamp(x,0,wood,['.0000.','044430','043320','043320','033120','031120','033120','032120','032120','012110','.0000.']);
@@ -113,15 +146,17 @@ export function drawLandscape(canvas,cells,level=1) {
     else grass(x,y);
   }
   for(let x=1;x<160;x+=5){
-    stamp(x,113+hash(x,0)%3,green,['..33...','.34432.','2323312','1211221','1101101','0000000','0000000']);
-    if(hash(x,2)%2===0) flowers(x+1,112+hash(x,3)%5,hash(x,5)%3);
+    stamp(x,height-7+hash(x,0)%3,green,['..33...','.34432.','2323312','1211221','1101101','0000000','0000000']);
+    if(hash(x,2)%2===0) flowers(x+1,height-8+hash(x,3)%5,hash(x,5)%3);
+    if(withPet) grass(x,110+hash(x,9)%12);
   }
-  for (let y=11;y<=109;y++) for (let x=16;x<=144;x++) {
+  if (aboard) paintDeck(box,stamp,height);
+  for (let y=11;!aboard && y<=109;y++) for (let x=16;x<=144;x++) {
     const r=hash(x,y);
     const kind=plot(x,y);
     const u=(x-17+42)%42, v=(y-12+32)%32;
     if (kind==='.') {
-      if (plot(x,y-1)!=='.' && r%4) box(green[1],x,y);
+      if (!aboard && plot(x,y-1)!=='.' && r%4) box(green[1],x,y);
       continue;
     }
     const palette=kind==='w'?wet:dry;
@@ -138,15 +173,15 @@ export function drawLandscape(canvas,cells,level=1) {
     if(r%37===0) shade=4;
     if(u===0 || v===0) shade=1;
     if(border<3) shade=border===0 ? 0 : top<3 ? 1 : 3;
-    if(border===0 && r%4===1) box(green[1],x,y);
+    if(!aboard && border===0 && r%4===1) box(green[1],x,y);
     else box(palette[shade],x,y);
-    if (top===1 && r%4===0) box(green[2],x,y,1,2);
-    if (bottom===0 && r%4===1) grass(x-1,y-1);
+    if (!aboard && top===1 && r%4===0) box(green[2],x,y,1,2);
+    if (!aboard && bottom===0 && r%4===1) grass(x-1,y-1);
   }
 
   // The stall key, a scrap of apron and the restored night-market lights.
   // Keep these on the fence line, clear of every planting target.
-  if (level>=3) stamp(5,6,['#562534','#de8224','#ffda57','#ffffbf'],[
+  if (!aboard && level>=3) stamp(5,6,['#562534','#de8224','#ffda57','#ffffbf'],[
     '..000..','.03220.','.02010.','.02120.','..020..','..020..','..0220.','..020..','..0220.','...00..'
   ]);
   if (level>=4) {
@@ -167,8 +202,9 @@ export function drawLandscape(canvas,cells,level=1) {
       ]);
     });
   }
-  if(level>=8) for(let x=10;x<154;x+=12){
+  if(!aboard && level>=8) for(let x=10;x<154;x+=12){
     const ink=['#ffc852','#fff8ae','#ff8288'][(x+Math.floor(x/12))%3];
-    stamp(x,112,['#58312c',ink,'#fffedf'],['00100','.121.','.010.']);
+    stamp(x,height-8,['#58312c',ink,'#fffedf'],['00100','.121.','.010.']);
   }
+  decorateField(canvas,decor);
 }

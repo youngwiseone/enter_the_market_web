@@ -1,4 +1,4 @@
-import { seedPrice, gardenDays } from '../sim/garden_board.js?v=121';
+import { seedPrice, gardenDays, cropLadder } from '../sim/garden_board.js?v=154';
 import { takeIntroCropMeta } from '../state/opening_state.js';
 import { withNewCropIdentity } from '../state/crop_identity.js';
 import { withTradingChallengeCropMeta } from '../state/trading_challenge.js';
@@ -148,7 +148,7 @@ export function purchaseAndPlaceSelectedAction(deps) {
     ? state.shop.find((entry) => entry.itemId === selectedShopItemId)
     : null;
   if (isProduce && !shopEntry) return;
-  const baseBuyPrice = deps.gardenPlant && isProduce ? seedPrice(item) : isProduce
+  const baseBuyPrice = deps.gardenPlant && isProduce ? seedPrice(item,state.player.playerLevel,cropLadder(state.items)) : isProduce
     ? Math.max(0, Number(shopEntry?.price) || 0)
     : Math.max(0, Number(item.price) || 0);
   const freeQty = isProduce ? Math.min(getFreePurchaseCount(selectedShopItemId), 1) : 0;

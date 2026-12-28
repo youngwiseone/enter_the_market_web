@@ -1,5 +1,5 @@
 import { RECIPES, CHAPTER_PEOPLE, CUSTOMER_MILESTONES } from '../content/cooking_chapter.js';
-import { normalizeChapter, getChapterEvent, getChapterOffers, acceptRequest, declineRequest, claimPot, getDeliveryPreview, settleDelivery } from '../state/cooking_chapter.js';
+import { normalizeChapter, getChapterEvent, getChapterOffers, acceptRequest, declineRequest, claimPot, getDeliveryPreview, settleDelivery } from '../state/cooking_chapter.js?v=155';
 import { placeChapterFarmHint } from './layout_controller.js?v=92';
 import { resolveResourcePath } from '../content/resource_paths.js';
 import { compareCookingSale } from '../controllers/cooking_controller.js?v=90';

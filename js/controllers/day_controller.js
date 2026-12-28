@@ -1,3 +1,4 @@
+import { haulNets } from '../sim/garden_fishing.js?v=151';
 import { recordDaySummary } from '../state/day_sales_state.js?v=104';
 import { buildMarketBulletin, getPriorMarketRange } from '../sim/market_bulletin.js?v=87';
 import { WEATHER_IDS, rollWeatherId, normalizeWeatherId } from '../sim/weather.js';
@@ -27,7 +28,7 @@ export function applyRainWateringToFarm(farm, dayNumber, itemsById) {
   }
 }
 
-function applyDailyWeatherEffects(state, addMessage) {
+function applyDailyWeatherEffects(state, addMessage, farms) {
   const dayNumber = Math.max(1, Number(state.player?.day) || 1);
   const weatherId = normalizeWeatherId(state.weather?.id);
   const itemsById = buildItemsByIdMap(state.items);
@@ -38,7 +39,7 @@ function applyDailyWeatherEffects(state, addMessage) {
 
   let refillSummary = { sprinklersRefilled: 0, waterUnitsAdded: 0 };
   if (state.farms && typeof state.farms === 'object') {
-    Object.values(state.farms).forEach((farm) => {
+    farms.forEach((farm) => {
       const summary = refillSprinklersForRainToFull({ farm, itemsById });
       refillSummary.sprinklersRefilled += summary.sprinklersRefilled;
       refillSummary.waterUnitsAdded += summary.waterUnitsAdded;
@@ -48,7 +49,7 @@ function applyDailyWeatherEffects(state, addMessage) {
   }
 
   if (state.farms && typeof state.farms === 'object') {
-    Object.values(state.farms).forEach((farm) => {
+    farms.forEach((farm) => {
       applyRainWateringToFarm(farm, dayNumber, itemsById);
     });
   } else {
@@ -148,6 +149,7 @@ export function nextDayAction(deps) {
 
     const nextDayWeatherId = normalizeWeatherId(state.nextDayWeather?.id || rollWeatherId());
     state.player.day += 1;
+    if(state.activeFarmId===2)haulNets(state.player.garden);
     resetLowEnergyNoticeDay();
     ensurePlayerProgressState();
     state.player.energy = state.player.energyMax;
@@ -165,9 +167,21 @@ export function nextDayAction(deps) {
       day: Math.max(1, Number(state.player.day) || 1) + 1
     };
     const itemsById = buildItemsByIdMap(state.items);
-    // Capture earned retained moisture for both farms before any dawn water can
-    // replace the last-water date. Also runs on quiet, dry days.
-    Object.values(state.farms || { active: state }).forEach((farm) => {
+    const activeFarmRef = state.farms?.[state.activeFarmId] || state;
+    const pauseAway=state.player.garden && state.player.garden.enabled!==false && activeFarmRef!==state;
+    const farmsToday=Object.values(state.farms || {active:state}).filter(farm=>{
+      if (!pauseAway || farm===activeFarmRef) return true;
+      // Keep yesterday's relative water dates on the parked board. This
+      // preserves pending growth and retention without consuming tank water.
+      farm.gridItems?.forEach((id,i)=>{
+        if (!isProduceItem(itemsById.get(String(id)))) return;
+        if (Number.isFinite(farm.gridWateredDay[i])) farm.gridWateredDay[i]++;
+        const water=farm.gridPlacedMeta?.[i]?.growthWater;
+        if (Number.isFinite(water?.throughDay)) water.throughDay++;
+      });
+      return false;
+    });
+    farmsToday.forEach((farm) => {
       farm.gridItems?.forEach((itemId, index) => {
         if (isProduceItem(itemsById.get(String(itemId)))) persistRetainedWaterProgress(farm, index, state.player.day);
       });
@@ -182,13 +196,10 @@ export function nextDayAction(deps) {
       events: [],
       emptyAtDawnCount: 0
     };
-    const activeFarmRef = state.farms && typeof state.farms === 'object'
-      ? state.farms[state.activeFarmId]
-      : state;
     let activeFarmSprinklerEvents = [];
-    const weatherEffectsSummary = applyDailyWeatherEffects(state, addMessage);
+    const weatherEffectsSummary = applyDailyWeatherEffects(state, addMessage, farmsToday);
     if (state.farms && typeof state.farms === 'object') {
-      Object.values(state.farms).forEach((farm) => {
+      farmsToday.forEach((farm) => {
         const summary = applyDawnSprinklersToFarm({
           farm,
           itemsById,

@@ -1,3 +1,5 @@
+import { habit, hearts, buds, motif } from './garden_botany.js';
+import { cultivars } from './garden_growth_art.js?v=135';
 // Pixel motifs for the garden's 42px beds. Each row is one pixel high.
 // The original crop mask and light/shadow pattern drive every palette.
 const leaf = [
@@ -95,7 +97,7 @@ const palettes = {
 const spectrum=['#ff567a','#ffb24c','#fff177','#6af8ab','#59edff','#7697ff','#ea84fa'];
 const petals=['..00..','.0550.','055550','054450','.0550.','..00..'];
 
-export function drawVariant(ctx,source,bottom,grade) {
+export function drawVariant(ctx,source,bottom,grade,id) {
   const colors=palettes[grade];
   const w=source.width, left=(42-w)/2, base=28, y0=base-bottom;
   if (!colors) { ctx.drawImage(source,left,y0); return; }
@@ -116,6 +118,8 @@ export function drawVariant(ctx,source,bottom,grade) {
     top=Math.min(top,y);minX=Math.min(minX,x);maxX=Math.max(maxX,x);
   }
   const head=y0+top, mid=Math.round((head+base)/2);
+  const profile=habit[id], accent=cultivars[id];
+  const bloom=profile && buds[profile[4]];
   const edge=Math.min(14,Math.max(6,left+minX,40-left-maxX));
   // Rear layers emerge from below the contour, even for the narrow roots.
   if (grade==='uncommon') {
@@ -134,9 +138,10 @@ export function drawVariant(ctx,source,bottom,grade) {
     if(!solid(x,y)) continue;
     const i=(y*w+x)*4, r=data[i],g=data[i+1],b=data[i+2];
     const light=(r*3+g*5+b*2)/10;
+    const value=light*.6+Math.max(r,g,b)*.4;
     const rim=!solid(x-1,y)||!solid(x+1,y)||!solid(x,y-1)||!solid(x,y+1);
     const X=x+left,Y=y+y0;
-    let ink=colors[Math.min(5,Math.floor(light/43))];
+    let ink=colors[Math.min(5,Math.floor(value/43))];
     if (grade==='uncommon') {
       // Keep the fruit's natural colour and grow spring leaves and flowers.
       if (g<=r) ink='rgb('+r+','+g+','+b+')';
@@ -153,15 +158,27 @@ export function drawVariant(ctx,source,bottom,grade) {
       ink=colors[rim?0:shine<2?5:shine===2?4:Math.min(5,1+Math.floor(light/54))];
     } else if (grade==='mythic') {
       const band=spectrum[Math.floor((X+Y)/3)%spectrum.length];
-      ink=rim || light>151 ? band : light>105 ? '#913ee5' : '#292356';
+      ink=rim ? colors[0] : value>126 ? band : value>85 ? '#913ee5' : '#452568';
       if (!rim && ((X*13+Y*7)%31===0 || light>215)) ink='#fff';
+    }
+    // Tint the original colour clusters without drawing stripes across the fruit.
+    if(profile && !rim && grade!=='uncommon' && ink.length===7){
+      const mix=grade==='rare'?.33:grade==='epic'?.28:.18;
+      const tint=(channel,at)=>Math.round(channel*mix+parseInt(ink.slice(at,at+2),16)*(1-mix));
+      ink='rgb('+tint(r,1)+','+tint(g,3)+','+tint(b,5)+')';
     }
     pixel(X,Y,ink);
   }
   if (grade==='uncommon') {
     const flower=['#46301d','#943a29','#f57351','#ffa827','#ffbd12','#fffad3'];
-    stamp(petals,edge-3,mid-5,false,flower);
-    stamp(petals,38-edge,mid-2,true,flower);
+    if(bloom){
+      const tones=[colors[0],accent[2],accent[3],accent[4],colors[5],colors[2],colors[4],flower[2],flower[4]];
+      motif(bloom,edge,mid,tones,pixel);
+      motif(bloom,41-edge,mid+3,tones,pixel);
+    }else{
+      stamp(petals,edge-3,mid-5,false,flower);
+      stamp(petals,38-edge,mid-2,true,flower);
+    }
     sparkle(30,Math.max(5,head+1),'#eaff96');
   } else if (grade==='rare') {
     sparkle(15,mid-3,'#75ffff');sparkle(32,9,'#75ffff');
@@ -174,5 +191,11 @@ export function drawVariant(ctx,source,bottom,grade) {
   } else if (grade==='mythic') {
     stamp(['...444444444...','.4522222222254.','45...........54','.4555555555554.','...444444444...'],13,Math.max(0,head-5));
     sparkle(11,6,'#5fffff');sparkle(31,22,'#ff66b3');sparkle(22,mid,'#f8acff');
+  }
+  if(profile && ['epic','legendary','mythic'].includes(grade)){
+    const side=profile[2]<0?6:35;
+    const tones=[colors[0],colors[1],colors[3],accent[4],colors[5],colors[2],colors[4],colors[3],colors[5]];
+    motif(hearts[id],side,28,tones,pixel);
+    if(grade==='mythic')motif(hearts[id],41-side,28,tones,pixel);
   }
 }

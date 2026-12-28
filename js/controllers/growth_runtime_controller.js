@@ -52,14 +52,17 @@ export function createGrowthRuntimeController(deps) {
     const itemId = Array.isArray(state.gridItems) ? state.gridItems[index] : null;
     const item = itemId ? state.items.find((it) => it.id === itemId) : null;
     const qualityStacks = item ? getPlantFertiliserStacks(state, index).quality : 0;
-    const rarityRolls = qualityStacks > 0
-      ? transformRarityWeightsForQualityFertiliser(RARITY_ROLLS, qualityStacks)
-      : RARITY_ROLLS;
-    const rolled = state.gridPlacedMeta?.[index]?.gardenSeed && !qualityStacks
-      ? rollRarity([{ rarity:'common', weight:85 }, { rarity:'uncommon', weight:13 }, { rarity:'rare', weight:2 }])
-      : rollRarity(rarityRolls);
+    const gardenCrop = state.gridPlacedMeta?.[index]?.gardenSeed ||
+      (state.player?.garden && state.player.garden.enabled !== false);
+    // The legacy fertiliser table includes natural Mythics. Keep its five
+    // points per stack but move them into Rare, the top natural garden grade.
+    const boost = Math.min(85, qualityStacks * 5);
+    const rolls = gardenCrop
+      ? [{ rarity:'common', weight:85-boost }, { rarity:'uncommon', weight:13 }, { rarity:'rare', weight:2+boost }]
+      : qualityStacks > 0 ? transformRarityWeightsForQualityFertiliser(RARITY_ROLLS, qualityStacks) : RARITY_ROLLS;
+    const rolled = rollRarity(rolls);
     state.gridRarity[index] = rolled;
-    if (state.gridPlacedMeta?.[index]?.gardenSeed && state.player?.garden) {
+    if (gardenCrop && state.player?.garden) {
       const collection = state.player.garden.collection ??= {};
       const grades = collection[itemId] ??= [];
       if (!grades.includes(rolled)) grades.push(rolled);

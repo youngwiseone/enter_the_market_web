@@ -1,22 +1,21 @@
 import assert from 'node:assert/strict';
 import { playOpening } from '../../ui/market_opening.js';
 
-const root = new EventTarget();
-const classes = new Set();
-root.classList = { add:c=>classes.add(c),remove:(...cs)=>cs.forEach(c=>classes.delete(c)) };
-let lines=[],finished=0,clicked=0;
-root.addEventListener('pointerdown',()=>clicked++);
-const options={root,speak:(...line)=>lines.push(line),finish:()=>finished++,boom:()=>{}};
-playOpening({...options,first:false});
-assert.equal(lines.length,0);
-playOpening({...options,first:true});
-assert.ok(classes.has('g-void'));
-assert.equal(lines[0][0],'wrong');
-root.dispatchEvent(new Event('pointerdown'));
-assert.equal(classes.size,0);
-assert.equal(finished,1);
-assert.equal(clicked,1);
-playOpening({...options,first:true,reduced:true});
-assert.equal(classes.size,0);
-root.dispatchEvent(new Event('keydown'));
-assert.equal(finished,2);
+for(const reduced of [false,true]){
+  let started=0,finished=0,close;
+  const deps={reduced:()=>reduced};
+  const play=(level,options,onFinish)=>{
+    started++;
+    assert.equal(level,1);
+    assert.equal(options,deps);
+    close=onFinish;
+  };
+  const finish=()=>finished++;
+  playOpening(false,play,deps,finish);
+  assert.equal(started,0);
+  playOpening(true,play,deps,finish);
+  assert.equal(started,1);
+  assert.equal(finished,0);
+  close();
+  assert.equal(finished,1);
+}

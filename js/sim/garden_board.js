@@ -31,8 +31,35 @@ export function gardenDays(item) {
   return daysByCrop[item.id] ?? item.growDays;
 }
 
-export function seedPrice(item) {
-  return item.id === 4 ? 0 : Math.max(.01, Math.round(item.price * 40) / 100);
+// Common sale in displayed G at a neutral market, keyed by stable crop ID.
+// Keep raw market history intact so yesterday's percentage moves still apply.
+const commonGold = {
+  4:20, 2:120, 6:480, 5:1000, 15:1800, 12:3000, 14:4600, 3:6500,
+  7:8800, 9:11500, 10:15000, 17:19000, 1:24000, 11:29500, 13:36000,
+  16:42500, 8:50000, 18:59000, 19:69000, 20:80000, 21:93000, 22:108000,
+  23:125000, 24:145000, 25:168000, 26:195000, 27:226000, 28:262000,
+  29:304000, 30:353000, 31:410000
+};
+
+export function gardenScale(item){
+  const gold=commonGold[item?.id];
+  return gold && item.price>0 ? gold/(1000*mergeRates[0]*item.price) : 1;
+}
+
+// Requests offer 20% over the normal price for the delivered grade.
+// They stay fixed while the market moves, so a good day can beat the offer.
+export function orderPrice(item,grade){
+  const normal=item.price*gardenScale(item)*mergeRates[tiers.indexOf(grade)];
+  return Math.round(normal*1200)/1000;
+}
+
+export function seedPrice(item,level,ladder) {
+  if(item.id===4)return 0;
+  if(item.id===2)return .08;
+  const rank=ladder ? ladder.findIndex(c=>c.id===item.id)+1 : 0;
+  const rate=rank>=6 && rank===level ? .82 : .72;
+  const gold=commonGold[item.id] ?? item.price*1200;
+  return Math.round(gold*rate/10)/100;
 }
 
 // Show recorded market days at this crop's current grade and farm multiplier.

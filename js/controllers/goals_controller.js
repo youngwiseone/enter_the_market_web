@@ -103,6 +103,13 @@ export function applyGoalRewardAction(deps) {
       changed = true;
     }
   }
+  if (reward.gardenPrize && state.player.garden) {
+    const owned=state.player.garden.finishes??=[];
+    if (!owned.includes(reward.gardenPrize)) {
+      owned.push(reward.gardenPrize);
+      changed=true;
+    }
+  }
   if (typeof reward.grantCosmetic === 'string' && state.store && Array.isArray(state.store.cosmetics)) {
     const cosmetic = state.store.cosmetics.find((c) => c.id === reward.grantCosmetic);
     if (cosmetic && !cosmetic.unlocked) {

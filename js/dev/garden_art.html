@@ -1,0 +1,48 @@
+<!doctype html>
+<meta charset="utf-8">
+<base href="../../">
+<title>Garden • Pixel art proof</title>
+<style>
+body{background:#111922;color:#caffbe;font:13px monospace;margin:10px}
+section{display:grid;grid-template-columns:112px repeat(12,84px);align-items:center;width:max-content}
+section:nth-child(even){background:#24323e}
+header{position:sticky;top:0;background:#111922}
+canvas{width:84px;height:72px;image-rendering:pixelated}
+canvas:nth-child(8){border-left:1px solid #76a288}
+button{color:inherit;background:#22372d;border:1px solid;padding:6px;cursor:pointer}
+</style>
+<header><button>Toggle soil</button><section></section></header>
+<script type="module">
+import { growthSprite } from './js/ui/garden_growth_art.js?v=135';
+import { plantSprite } from './js/ui/garden_landscape.js?v=137';
+import { getHarvestImagePath } from './js/content/resource_paths.js';
+import { paintPetFrame } from './js/ui/garden_pet_art.js?v=137';
+const grades=['common','uncommon','rare','epic','legendary','mythic'];
+for(const label of ['Crop','Sprout','Day 2','Day 3','Day 4','Day 5','Day 6',...grades]){
+  const title=document.createElement('b');title.textContent=label;
+  document.querySelector('section').append(title);
+}
+document.querySelector('button').onclick=()=>document.body.classList.toggle('soil');
+const {items}=await (await fetch('data/items.json')).json();
+for(const kind of ['cat','dog']){
+  const row=document.createElement('section');
+  row.append(kind==='cat'?'Mochi':'Biscuit');
+  for(const [i,pose] of ['idle','pat','nap','eat','run','shake','idle','idle','idle','idle','idle','idle'].entries()){
+    const tile=document.createElement('canvas');
+    tile.width=20;tile.height=26;tile.style.cssText='width:60px;height:78px;justify-self:center';
+    paintPetFrame(tile,kind,Math.max(0,i-5),3,{pose});
+    row.append(tile);
+  }
+  document.body.append(row);
+}
+for(const item of items.filter(i=>i.type==='produce')){
+  const row=document.createElement('section');
+  row.append(item.name);
+  for(let s=0;s<6;s++)row.append(growthSprite(item.id,s));
+  const img=new Image();img.src=getHarvestImagePath(item);
+  await img.decode();
+  for(const grade of grades)row.append(plantSprite(img,grade,item.id));
+  document.body.append(row);
+}
+</script>
+<style>.soil section{background:#aa572e}</style>

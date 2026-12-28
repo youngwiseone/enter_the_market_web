@@ -32,7 +32,7 @@ export async function runSellSequenceAction(deps) {
 
   for (let i = 0; i < cells.length; i += 1) {
     const cell = cells[i];
-    if (!isSaleCropPresent(state, cell)) continue;
+    if (!isSaleCropPresent(state, cell) || !Number.isFinite(cell.sellNow) || cell.sellNow < 0) continue;
     const center = Number(state.activeFarmId || 1) === Number(cell.farmId) && typeof getTileCenter === 'function' ? getTileCenter(cell.cellIndex) : null;
     // Capture the visible crop before rendering its paid removal. Travel starts
     // now, but no await can interrupt the synchronous economic settlement below.
@@ -52,7 +52,7 @@ export async function runSellSequenceAction(deps) {
       continue;
     }
     const itemId = liveItemId;
-    const saleValue = Math.max(0, Number(cell.sellNow) || 0);
+    const saleValue = cell.sellNow;
     const buyPrice = Math.max(0, Number(cell.buyPrice) || 0);
     const profit = saleValue - buyPrice;
     const itemType = String(item.type || '').trim().toLowerCase();

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <base href="../../">
   <title>Night Market · Episode preview</title>
-  <link rel="stylesheet" href="css/garden.css?v=130">
+  <link rel="stylesheet" href="css/garden.css?v=139">
   <style>
     body { margin:0; background:#061610; color:#c5ffe0; font:14px Tahoma, sans-serif; }
     main { max-width:460px; margin:5vh auto; padding:8px; }
@@ -23,12 +23,15 @@
   <div id="garden">
     <div class="g-title"><strong>Enter the Market</strong></div>
     <nav aria-label="Episodes"></nav>
+    <div class="g-title"><strong>Farm pets</strong></div>
+    <nav aria-label="Pet episodes" id="extras"></nav>
   </div>
   <p>Pick any episode. This silent preview leaves your farm untouched.</p>
 </main>
 <script type="module">
-  import { playChapter } from './js/ui/garden_cinema.js?v=130';
-  import { marketStory } from './js/content/garden_story.js?v=130';
+  import { playChapter, playPetChapter } from './js/ui/garden_cinema.js?v=139';
+  import { gifts, pets } from './js/content/garden_pets.js';
+  import { marketStory } from './js/content/garden_story.js?v=139';
   import { skillAt } from './js/sim/garden_unlocks.js';
 
   // Use the game's own dialog without starting a session or attaching save handlers.
@@ -44,6 +47,13 @@
     button.classList.toggle('star',!!ability);
     button.onclick=()=>playChapter(level,deps);
     document.querySelector('nav').append(button);
+  });
+  for(const [kind,pet] of Object.entries(pets)) gifts.forEach((gift,i)=>{
+    const b=document.createElement('button');
+    b.textContent=pet.species+' '+(i+1);
+    b.title=gift[kind][0];
+    b.onclick=()=>playPetChapter(kind,i,deps);
+    document.querySelector('#extras').append(b);
   });
 </script>
 </body>

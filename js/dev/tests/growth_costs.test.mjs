@@ -80,7 +80,7 @@ const resting = fixture(); resting.player.day = 2; resting.player.week = 1; rest
 resting.farms = { 1: normalizeFarmStateForGrid(resting, 9), 2: normalizeFarmStateForGrid(JSON.parse(JSON.stringify(resting)), 9) };
 applyFarmStateToActiveGridRuntime(resting, 1, config);
 resting.nextDayWeather = { id: 'sunny' };
-nextDayAction({ state: resting, updateNetWorth: noop, playDayTransition: noop, syncGuidedUnlocks: noop,
+const restOnce=()=>nextDayAction({ state: resting, updateNetWorth: noop, playDayTransition: noop, syncGuidedUnlocks: noop,
   getCurrentDaySnapshot: () => ({ day: resting.player.day, cash: resting.player.cash }), isShopItemUnlocked: () => true,
   getFatigueFromEnergy: () => ({ fatiguePercent: 0, impactMultiplier: 0, impactPercent: 0, energySpent: 0, energyMax: 10 }),
   formatEnergyValue: String, addMessage: noop, updateMarketPressureForNextDay: noop, generateDailyMarketRoll: () => ({ picks: [] }),
@@ -88,9 +88,24 @@ nextDayAction({ state: resting, updateNetWorth: noop, playDayTransition: noop, s
   ensureShopEntryMarketFields: noop, isShopEntryPriceRecoveryActive: () => false, applyShopEntryPriceRecoveryStep: noop,
   applyDailyMarketRollToShop: noop, emitEconomyAlert: noop, upsertCurrentMarketHistorySnapshot: noop,
   getBestRollOpportunityText: () => '', generateDailyTip: noop, evaluateGoals: noop, saveState: noop, renderAll: noop });
+restOnce();
 assert.equal(resting.player.day, 3);
 assert.equal(resting.farms[1].gridPlacedMeta[1].growthWater.retainedDays, 1);
 assert.equal(resting.farms[2].gridPlacedMeta[1].growthWater.retainedDays, 1);
+// In garden mode an away crop can wait through several rainy nights,
+// including a pending watering and its retained moisture.
+resting.player.garden={enabled:true};
+const waiting=resting.farms[2];
+waiting.gridWateredDay[1]=resting.player.day;
+const wetCount=waiting.gridWateredCount[1];
+const beforeTrip=progress({...waiting,player:resting.player},crop,1);
+for(let i=0;i<3;i++){
+  resting.nextDayWeather={id:'rain'};
+  restOnce();
+  assert.equal(waiting.gridWateredCount[1],wetCount);
+  assert.equal(waiting.gridWateredDay[1],resting.player.day);
+  assert.deepEqual(progress({...waiting,player:resting.player},crop,1),beforeTrip);
+}
 // Cost is actual acquisition spending. New costs are recorded; historical costs stay unknown.
 const treated = apply(null, 'waterRetention', 10);
 const costBasis = getCropCostBasis({ buyPrice: 1.35, placedMeta: treated });

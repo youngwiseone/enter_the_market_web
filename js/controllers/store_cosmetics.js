@@ -8,7 +8,7 @@ export function purchaseCosmeticAction(deps) {
   } = deps;
 
   const item = state.store.cosmetics.find((c) => c.id === itemId);
-  if (!item || item.unlocked) return;
+  if (!item || item.unlocked || !Number.isFinite(item.price) || item.price < 0) return;
   if (state.player.cash < item.price) {
     addMessage({ id: 'warning.insufficient_cosmetic_funds' });
     return;

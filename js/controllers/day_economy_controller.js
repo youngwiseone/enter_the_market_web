@@ -1,4 +1,5 @@
 import { isProduceItem } from '../content/item_types.js';
+import { recordLedgerSale } from '../state/sales_ledger.js?v=155';
 
 const ECONOMY_ALERT_THRESHOLD = 0.15;
 
@@ -19,6 +20,8 @@ export function createDayEconomyController(deps) {
   function registerSaleEvent(itemName, saleValue, quantity = 1) {
     const safeValue = Math.max(0, Number(saleValue) || 0);
     const safeQty = Math.max(1, Number(quantity) || 1);
+    const item = state.items?.find(it=>it.name === itemName);
+    recordLedgerSale(state,item ? 'item:'+item.id : 'other',safeValue,safeQty);
     state.daySalesCount = Math.max(0, Number(state.daySalesCount) || 0) + safeQty;
     state.daySalesTotal = Math.max(0, Number(state.daySalesTotal) || 0) + safeValue;
     state.totalItemsSold = Math.max(0, Number(state.totalItemsSold) || 0) + safeQty;

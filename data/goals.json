@@ -1,4 +1,5 @@
 {
+  "rewardVersion": 2,
   "goals": [
     {
       "id": "market-timing-challenge",
@@ -42,10 +43,9 @@
         ]
       },
       "reward": {
-        "cashBonus": 40,
         "freePurchases": { "itemId": 2, "count": 2 }
       },
-      "message": "Goal complete: Diversification bonus awarded ($40 + 2 free Tomato purchases)."
+      "message": "Goal complete: Two free tomato seeds."
     },
     {
       "id": "steady-expander",
@@ -58,8 +58,8 @@
           { "metric": "gridUnlockedCount", "operator": ">=", "value": 6 }
         ]
       },
-      "reward": { "cashBonus": 110 },
-      "message": "Goal complete: Expansion bonus awarded ($110)."
+      "reward": { "cashBonus": 0.04 },
+      "message": "Goal complete: Expansion bonus of 40 G."
     },
     {
       "id": "premium-first-harvest",
@@ -68,10 +68,10 @@
       "type": "economy",
       "goal": { "metric": "itemsHarvested.8", "operator": ">=", "value": 1 },
       "reward": {
-        "cashBonus": 500,
+        "gardenPrize":"pot",
         "setFlag": "premium_first_harvest"
       },
-      "message": "Goal complete: Premium harvest achieved ($500 bonus)."
+      "message": "Goal complete: Sunflowers for your garden."
     },
     {
       "id": "unlock-tier2-first-expansion",
@@ -84,8 +84,8 @@
           { "metric": "cash", "operator": ">=", "value": 220 }
         ]
       },
-      "reward": { "cashBonus": 180 },
-      "message": "Goal complete: Growth contract paid out ($180)."
+      "reward": {"freePurchases":{"itemId":5,"count":4}},
+      "message": "Goal complete: Four free potato seeds."
     },
     {
       "id": "unlock-tier3-growth",
@@ -98,8 +98,8 @@
           { "metric": "cash", "operator": ">=", "value": 400 }
         ]
       },
-      "reward": { "cashBonus": 300 },
-      "message": "Goal complete: Supply chain bonus awarded ($300)."
+      "reward": {"gardenPrize":"straw"},
+      "message": "Goal complete: Straw hat for your pet."
     },
     {
       "id": "unlock-tier4-elite",
@@ -112,8 +112,8 @@
           { "metric": "gridUnlockedCount", "operator": ">=", "value": 8 }
         ]
       },
-      "reward": { "cashBonus": 750 },
-      "message": "Goal complete: Elite futures bonus awarded ($750)."
+      "reward": {"gardenPrize":"lamp"},
+      "message": "Goal complete: Fox lantern for your garden."
     },
     {
       "id": "cash-150-theme",

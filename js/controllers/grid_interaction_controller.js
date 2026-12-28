@@ -1,5 +1,5 @@
 import { lanternRate } from '../sim/garden_unlocks.js';
-import { getSaleQuote, getCropCostBasis } from '../sim/sale_quote.js';
+import { getSaleQuote, getCropCostBasis } from '../sim/sale_quote.js?v=150';
 import { ensureCropInstanceId } from '../state/crop_identity.js';
 import { getDishSaleQuote } from '../sim/dish_quote.js';
 import {
@@ -272,8 +272,16 @@ export function getGridCellSellSnapshotAction(deps) {
   const growth = getPlantGrowthState(item, cellIndex);
   if (!growth.isGrown) return null;
   const rarity = getGridRarity(cellIndex) || 'common';
-  const farmMultiplier = getActiveFarmSellMultiplier() * lanternRate(state.player,cellIndex);
-  const quote = getSaleQuote({ item, marketPrice: shopEntry.price, ...getCropCostBasis({ buyPrice: state.gridPurchasePrice?.[cellIndex], placedMeta: state.gridPlacedMeta?.[cellIndex] }), rarity, getRarityMultiplier, farmMultiplier });
+  const placedMeta = state.gridPlacedMeta?.[cellIndex];
+  const basis = getCropCostBasis({ buyPrice: state.gridPurchasePrice?.[cellIndex], placedMeta });
+  // Pre-garden crops lack placement tags. Their chart and settlement still
+  // use the same currency as a newly planted crop on this board.
+  const gardenGrade = basis.gardenGrade || (!!state.player?.garden && state.player.garden.enabled !== false);
+  const farmMultiplier = getActiveFarmSellMultiplier() * lanternRate(state.player,cellIndex)
+    * (placedMeta?.merged && placedMeta.lunar ? 4 : 1);
+  const quote = getSaleQuote({ item, marketPrice: shopEntry.price, ...basis, gardenGrade,
+    rarity, getRarityMultiplier, farmMultiplier });
+  if (!Number.isFinite(quote.saleValue)) return null;
   const sellNow = quote.saleValue;
   return {
     ...identity,

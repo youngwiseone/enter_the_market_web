@@ -10,13 +10,17 @@ Drag a free carrot onto soil and water it on two days. Tap the ripe crop for its
 
 Your level, XP and energy sit under the portrait. The title bar shows the next seed. Water a single plant by tapping it, drag the can over several, or tap Water for the whole field. The last energy point starts the next day automatically. If nothing needs water, Rest lets you finish early. Tap the market roll to skip it. The first sale earns level 2 and tomato seeds. Merge Bea’s two carrots by dragging one onto the other, then deliver the Uncommon carrot to Bea or sell it on the market. You can also tap the source and then its destination.
 
-Planting, watering, selling, merging and filling orders earn XP. Each of the first 31 levels pairs a crop with a playable chapter of the night market story. **Menu → Story & crops** shows locked silhouettes and lets you replay any chapter you have reached. Tap a visitor to find their seed, or deliver a qualifying crop when their request turns green. Higher grades earn more.
+Planting, watering, selling, merging and filling orders earn XP. Each of the first 31 levels pairs a crop with a playable chapter of the night market story. **Menu → Story & collection** shows locked silhouettes and lets you replay any chapter you have reached. Tap a visitor to find their seed, or deliver a qualifying crop when their request turns green. Higher grades earn more.
 
 Look for ★ in **Story & crops**. Seven episodes teach a permanent farm ability. For example, Bea’s compost speeds up sprouts next to a merge, and the market lantern doubles sales from the centre plot. Your level activates each ability, even if you skip the scene or load a previous garden save.
 
 Tap **+** on empty soil to see the price and growing time of every unlocked seed. Tap one to buy and plant it there. The free carrot and the last non-carrot seed you chose or unlocked stay handy for dragging. Visitor deliveries earn two boosts. Select a growing crop with two or more days left and choose **Grow 1 day faster** to spend a boost.
 
 The garden is the only play view. The previous save format and economy are retained, with 1,000 G displayed per internal dollar.
+
+At level 7, choose Mochi or Biscuit for free after the lantern scene. The other pet becomes available in the shop at level 16 for 5,000,000 G. Tap or stroke your companion, then feed them for free once per game day. Play after dinner. A straw hat costs 500 G. Mochi and Biscuit each have six gift episodes and four level episodes. Adoption and gifts ready one rescue if you miss the crow. A guard treat restores it. You can own both and switch freely.
+
+Board the **Lucky Minnow** through the level 16 story. Tap a net to bait it, then Rest for a chance to catch fish. Drag matching species of the same grade together to upgrade or drag one to Sell. Tap any fish to see its daily price chart. Catch 15 fish to unlock shrimp and 75 for squid. At 150 catches you can buy a permanent Prism license for 600,000 G. Prism costs 18,000 G per net and guarantees a bite with a 60% chance of Rare or better. Check **Menu → Story & collection → Fish** for missing species and the best bait for each. Sharks occasionally swim up. Tap one to blast it away. Return at level 27 or use **Menu** to switch anytime. The other location waits for you.
 
 See [Garden design and playtests](guide/garden.md) for board rules, balance, promotion ideas and asset provenance.
 

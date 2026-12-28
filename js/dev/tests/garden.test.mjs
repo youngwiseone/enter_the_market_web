@@ -1,3 +1,12 @@
+import { loadJSONDataIntoDefaults } from '../../content/json_loader.js';
+import { DEFAULT_DATA } from '../../content/fallbacks/default_data.js';
+import { createGrowthRuntimeController } from '../../controllers/growth_runtime_controller.js';
+import { buyItemAction, sellItemAction } from '../../controllers/shop_controller.js';
+import { shelves } from '../../content/garden_style.js';
+import { mergeGoalsWithDefaults } from '../../content/normalizers.js';
+import { applyGoalRewardAction, evaluateGoalsAction, doesGoalMeetConditionAction,
+  getGoalConditionsAction, doesConditionMeetAction, getGoalMetricValueAction } from '../../controllers/goals_controller.js';
+import { haulNets,newFishery,fishValue,fishHistory,species,baits,fishingLog,rollSpecies } from '../../sim/garden_fishing.js';
 import { createGoalCelebrationController } from '../../ui/goal_celebration_controller.js';
 import { skills, skillAt, lanternRate, beside } from '../../sim/garden_unlocks.js';
 import { paintStage } from '../../ui/garden_stage.js';
@@ -5,10 +14,14 @@ import { cultivars, drawGrowingCrop } from '../../ui/garden_growth_art.js';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { gardenRequest, marketStory } from '../../content/garden_story.js';
+import { gardenRequest, marketStory, midnightScenes } from '../../content/garden_story.js';
+import { adventures,adventure } from '../../content/garden_extras.js';
+import { pets,gifts,petChapter } from '../../content/garden_pets.js';
+import { drawPet } from '../../ui/garden_pet_art.js';
+import { petWalk,verge } from '../../sim/garden_pet_motion.js';
 import { awardPlayerXpAction, getXpToNextLevelAction } from '../../controllers/player_progress_controller.js';
 import { syncGoalLockedShopUnlocksAction } from '../../controllers/shop_market_controller.js';
-import { chartPoints, upgrade, tiers, mergeRates, seedPrice, holdRisk, cropLadder, gardenDays } from '../../sim/garden_board.js';
+import { chartPoints, upgrade, tiers, mergeRates, gardenScale, orderPrice, seedPrice, holdRisk, cropLadder, gardenDays } from '../../sim/garden_board.js';
 import { recordGardenSale, gardenProgress } from '../../state/garden_bonus.js';
 import { createGardenController } from '../../controllers/garden_controller.js';
 import { createEmptyFarmStateForGrid } from '../../state/farm_state.js';
@@ -17,6 +30,11 @@ import { getPlantGrowthProgressWithFertiliser } from '../../controllers/fertilis
 import { getGridCellSellSnapshotAction } from '../../controllers/grid_interaction_controller.js';
 import { upsertCurrentMarketHistorySnapshotAction } from '../../state/market_history_state.js';
 import { gardenMoney } from '../../ui/garden_money.js';
+import { createGardenRain } from '../../ui/garden_rain.js';
+import { ensureSalesLedger, salesSummary } from '../../state/sales_ledger.js';
+import { createDayEconomyController } from '../../controllers/day_economy_controller.js';
+import { recordDaySummary } from '../../state/day_sales_state.js';
+import { purchaseAndPlaceSelectedAction } from '../../controllers/grid_controller.js';
 import { renderFarmCue } from '../../fx/farm_sound.js';
 import { tryApplyGrowthAccelerationBonus } from '../../controllers/watering_infrastructure.js';
 
@@ -31,7 +49,7 @@ test('a lucky watering roll cannot skip the introductory carrot stage',()=>{
   assert.equal(tryApplyGrowthAccelerationBonus(args),true);
 });
 
-function setup({waterXp=0,onExhausted}={}) {
+function setup({waterXp=0,onExhausted,evaluateGoals=()=>{}}={}) {
   const farm = createEmptyFarmStateForGrid(49);
   const state = { ...farm, farms:{1:farm,2:createEmptyFarmStateForGrid(49)}, activeFarmId:1,
     items:[{id:4,name:'Carrot',type:'produce',price:1,growDays:6},
@@ -53,9 +71,10 @@ function setup({waterXp=0,onExhausted}={}) {
       getRarityMultiplier:()=>1.2,getActiveFarmSellMultiplier:()=>1
     }),
     isUnlocked:id=>!!state.unlockedShopItems[id],freeSeeds:()=>0,saveState:()=>{},commit:fn=>fn(),
-    registerDayAction:()=>{},evaluateGoals:()=>{},updateNetWorth:()=>{},soundWater:()=>{},
+    registerDayAction:()=>{},evaluateGoals,updateNetWorth:()=>{},soundWater:()=>{},
     plant:(id,i)=>{state.player.energy--;state.gridItems[i]=id;state.gridPlacedMeta[i]={gardenSeed:true};},
     water:i=>{watered.push(i);state.player.energy--;state.gridWateredDay[i]=state.player.day;state.gridWateredCount[i]++;if (waterXp) awardPlayerXp(waterXp);},
+    consumeEnergy:n=>{state.player.energy-=n;return true;},
     onExhausted,canRest:()=>true,nextDay:()=>{state.player.day++;state.player.energy=state.player.energyMax;},random:()=>0
   });
   const quote = i=>controller.view().plots.find(p=>p.index===i)?.quote;
@@ -82,8 +101,8 @@ test('legacy saves get no teaching pair, first sale grants it exactly once on fr
   recordGardenSale(state,{itemId:4,sellNow:3});
   assert.equal(quote(23).instanceId,id);
   assert.equal(state.gridItems.filter(Boolean).length,2);
-  assert.deepEqual(controller.view().seeds.map(s=>s.cost),[0,.8]);
-  assert.equal(seedPrice(state.items[2]),1.2);
+  assert.deepEqual(controller.view().seeds.map(s=>s.cost),[0,.08]);
+  assert.equal(seedPrice(state.items[2]),.72);
   assert.equal(controller.plant(2,24),false);
   assert.equal(state.player.garden.best,3000);
 });
@@ -103,7 +122,7 @@ test('merge requires the same crop, farm, grade and two current identities',()=>
   state.gridPlacedMeta[25].fertiliser={paidCost:2};
   assert.equal(controller.merge(quote(23),quote(25)),'uncommon');
   assert.equal(quote(25).quote.cost,2.8);
-  assert.equal(quote(25).sellNow,3);
+  assert.equal(quote(25).sellNow,.05);
   assert.notEqual(quote(25).instanceId,b.instanceId);
   assert.equal(controller.merge(a,b),false);
   assert.equal(state.gridItems[23],null);
@@ -111,10 +130,11 @@ test('merge requires the same crop, farm, grade and two current identities',()=>
   const reward=quote(25);
   assert.equal(controller.deliver(reward).name,'Bea');
   assert.equal(controller.deliver(reward),false);
-  assert.equal(state.player.cash,4.5);
+  assert.equal(state.player.cash,.065);
+  assert.deepEqual(salesSummary(state.player).rows,[{key:'item:4',sold:1,earned:.065}]);
   assert.equal(state.unlockedShopItems[5],undefined);
   assert.equal(state.player.playerXp,21);
-  assert.equal(controller.view().xpLeft,14);
+  assert.equal(controller.view().xpLeft,21);
   assert.equal(controller.view().order.name,'Mina');
   state.gridItems[24]=2;
   state.gridPlacedMeta[24]={instanceId:'growing'};
@@ -136,7 +156,7 @@ test('grade ladder always beats selling two, mythic caps and land expands',()=>{
     assert.equal(quote(23).sellNow,quote(25).sellNow);
     assert.ok(mergeRates[i]>mergeRates[i-1]*2);
     assert.equal(controller.merge(quote(23),quote(25)),tiers[i]);
-    assert.equal(quote(25).sellNow,mergeRates[i]);
+    assert.equal(quote(25).sellNow,mergeRates[i]/60);
   }
   assert.equal(state.gridUnlocked.filter(Boolean).length,5);
   assert.equal(state.player.garden.trophy,true);
@@ -146,8 +166,8 @@ test('grade ladder always beats selling two, mythic caps and land expands',()=>{
   assert.equal(state.gridUnlocked.filter(Boolean).length,9);
   state.player.cash=1000;
   gardenProgress(state);
-  assert.equal(state.secondFarmPurchased,true);
-  assert.equal(state.farms[2].gridUnlocked.filter(Boolean).length,9);
+  assert.ok(!state.secondFarmPurchased);
+  assert.equal(state.farms[2].gridUnlocked.filter(Boolean).length,0);
 });
 
 test('two safe days, stale input blocked, third dawn can cost only the marked crop',()=>{
@@ -169,7 +189,7 @@ test('two safe days, stale input blocked, third dawn can cost only the marked cr
   assert.equal(controller.resolveRaid(target,true),false);
   assert.equal(state.gridItems[23],null);
   assert.equal(state.gridItems[25],4);
-  assert.equal(state.player.garden.biggestLoss,1200);
+  assert.equal(state.player.garden.biggestLoss,20);
   assert.equal(state.player.cash,5);
   assert.equal(state.player.day,4);
 });
@@ -354,7 +374,7 @@ test('the handcart preserves grade, age, identity and basis with one move per da
   assert.equal(after.buyPrice,0.8);
   assert.equal(after.sellNow,2*before.sellNow);
   assert.equal(state.gridPlacedMeta[24].holds,3);
-  assert.equal(controller.view().matches[0].payout,4.5);
+  assert.equal(controller.view().matches[0].payout,.065);
   state.player.garden=JSON.parse(JSON.stringify(state.player.garden));
   assert.equal(controller.move(after,23),false);
   state.player.day++;
@@ -406,17 +426,375 @@ test('soup restores at most two energy on a real delivery, never on replayed inp
   }
 });
 
-test('every market chapter has three playable shots and a distinct title',()=>{
+test('both pets have six illustrated scenes and purchases check level, price and stale steps',()=>{
+  const {state,controller}=setup();
+  state.player.cash=6000;
+  const buy=controller.careForPet;
+  assert.equal(buy('dog','gift',0),false);
+  state.player.playerLevel=17;
+  assert.equal(buy('ghost','gift',0),false);
+  assert.equal(buy('cat','gift',1),false);
+  assert.equal(buy('cat','snack',0),false);
+  for(const kind of Object.keys(pets)){
+    state.player.cash=kind==="cat"?2000:7000;
+    for(let step=0;step<gifts.length;step++){
+      const chapter=petChapter(kind,step);
+      assert.equal(chapter.shots.length,3);
+      for (const [,text] of chapter.shots)assert.ok(text.length<=76,text);
+      drawPet({fillRect(x,y,w,h){
+        assert.ok(this.fillStyle && x>=0 && y>=0 && x+w<=20 && y+h<=26);
+      }},kind,step+1,3,{happy:true});
+      if(step===4){
+        assert.equal(state.player.cash,1437);
+        assert.equal(buy(kind,'gift',step),false);
+        state.player.cash=12500;
+      }
+      assert.equal(buy(kind,kind==='dog' && step===0?'adopt':'gift',step),true);
+      assert.equal(buy(kind,'gift',step),false);
+      assert.equal(buy(kind,'snack',step+1),false);
+      state.player.garden=JSON.parse(JSON.stringify(state.player.garden));
+    }
+    assert.equal(state.player.cash,0);
+    assert.equal(buy(kind,'gift',6),false);
+  }
+  assert.equal(buy('cat','switch',6),true);
+  assert.equal(state.player.garden.companion,'cat');
+});
+
+test('a companion remembers care by game day without spending money or restoring guard duty',()=>{
+  const {state,controller}=setup();
+  const care=controller.careForPet;
+  Object.assign(state.player,{cash:1000,playerLevel:7});
+  assert.equal(care('cat','pat',0),false);
+  care('cat','gift',0);
+  state.player.garden.pets.cat.ready=false;
+  const {energy,cash}=state.player;
+  assert.equal(care('cat','pat',1),true);
+  assert.equal(care('cat','pat',1),true);
+  assert.equal(care('cat','meal',1),true);
+  assert.equal(care('cat','meal',1),false);
+  assert.equal(state.player.cash,cash);
+  assert.equal(state.player.energy,energy);
+  assert.equal(state.player.garden.pets.cat.ready,false);
+  assert.equal(state.player.garden.pets.cat.daysTogether,1);
+  care('cat','gift',1);
+  Object.assign(state.player,{cash:5000,playerLevel:16});
+  care('dog','adopt',0);
+  assert.equal(care('cat','meal',2),false);
+  assert.equal(care('dog','meal',1),true);
+  state.player.garden=JSON.parse(JSON.stringify(state.player.garden));
+  care('cat','switch',2);
+  assert.equal(care('cat','meal',2),false);
+  state.player.day+=8;
+  assert.equal(care('cat','meal',2),true);
+  assert.equal(state.player.garden.pets.cat.daysTogether,2);
+  assert.equal(state.player.garden.pets.dog.daysTogether,1);
+});
+
+test('all pet hit boxes clear the beds, with distinct water reactions and bounded pixel art',()=>{
+  for(let d=0;d<=335;d++){
+    const {x,y}=verge(d);
+    assert.ok(x>=0 && x+17<=160 && y>=0 && y+24<=132);
+    assert.ok(x+17<=17 || x>=143 || y>=108);
+  }
+  for(const kind of Object.keys(pets)){
+    const walk=petWalk(kind,()=>.25);
+    walk.react('water',0);
+    for(let i=0;i<10;i++)walk.step();
+    assert.equal(walk.frame().pose,'run');
+    assert.equal(walk.frame().x<14,kind==='dog');
+    const seen=new Set();
+    for(let i=0;i<1200;i++){walk.step();seen.add(walk.frame().pose);}
+    assert.ok(seen.has('nap') && seen.has('sniff'));
+    walk.react('play');
+    assert.ok(walk.frame().toy);
+    for(let i=0;i<60 && walk.frame().pose!=='catch';i++)walk.step();
+    assert.equal(walk.frame().pose,'catch');
+    assert.equal(walk.frame().toy,null);
+    for(const pose of ['run','nap','sniff','pat','eat','water','shake','morning','sale','merge','crow','catch']){
+      for(const dash of (pose==='run'?[true,false]:[false]))for(let t=0;t<12;t++)drawPet({fillRect(x,y,w,h){
+        assert.ok(this.fillStyle && x>=0 && y>=0 && x+w<=20 && y+h<=26,kind+' '+pose);
+      }},kind,6,t,{pose,dash,facingLeft:t%2===1,bonded:true});
+    }
+  }
+});
+
+test('front facing pets keep a symmetric silhouette around their asymmetric markings',()=>{
+  for(const kind of ['cat','dog']){
+    const pixels=new Set();
+    drawPet({fillRect(x,y,w,h){
+      for(let i=x;i<x+w;i++)for(let j=y;j<y+h;j++)pixels.add(j*20+i);
+    }},kind,0,3);
+    for(let y=6;y<17;y++)for(let x=0;x<10;x++){
+      assert.equal(pixels.has(y*20+x),pixels.has(y*20+19-x),kind+' row '+y);
+    }
+  }
+});
+
+test('paint is charged once and remains available after reloading',()=>{
+  const {controller,state}=setup();
+  state.player.cash=1;
+  assert.equal(controller.decorate('sakura'),false);
+  state.player.playerLevel=5;
+  assert.equal(controller.decorate('gold'),false);
+  assert.ok(controller.decorate('sakura'));
+  assert.equal(state.player.cash,0);
+  state.player.garden=JSON.parse(JSON.stringify(state.player.garden));
+  assert.ok(controller.decorate('classic'));
+  assert.ok(controller.decorate('sakura'));
+  assert.equal(controller.decorate('sakura'),false);
+  assert.equal(state.player.cash,0);
+});
+
+test('outfits are shared purchases but independent looks and decorations keep both slots',()=>{
+  const {controller,state}=setup();
+  Object.assign(state.player,{cash:2000,playerLevel:7});
+  const {decorate,careForPet}=controller;
+  assert.equal(decorate('bow','hat'),false);
+  careForPet('cat','gift',0);
+  assert.ok(decorate('bow','hat'));
+  assert.ok(decorate('jeans','suit'));
+  assert.equal(decorate('jeans','hat'),false);
+  assert.ok(decorate('toads','left'));
+  assert.ok(decorate('toads','right'));
+  state.player.playerLevel=16;
+  state.player.cash+=5000;
+  careForPet('dog','adopt',0);
+  assert.ok(decorate('bow','hat'));
+  assert.ok(decorate('bare','hat'));
+  assert.equal(gardenMoney(state.player.cash),'1,994,550 G');
+  const g=state.player.garden;
+  assert.equal(g.pets.cat.hat,'bow');
+  assert.equal(g.pets.cat.suit,'jeans');
+  assert.equal(g.pets.dog.hat,'bare');
+  assert.equal(g.left,g.right);
+});
+
+test('play and food unlock a free watering assist once a day',()=>{
+  const {controller,state,watered}=setup();
+  state.player.playerLevel=7;
+  state.unlockedTools.watering=true;
+  const care=a=>controller.careForPet('cat',a,1);
+  controller.careForPet('cat','gift',0);
+  assert.equal(care('play'),false);
+  care('meal');
+  for(let i=0;i<6;i++)assert.ok(care('play'));
+  assert.equal(state.player.garden.pets.cat.xp,24);
+  for(const i of [16,17,18,23]){
+    state.gridUnlocked[i]=true;
+    controller.plant(4,i);
+  }
+  controller.water([16,17,18]);
+  assert.deepEqual(watered,[16,18]);
+  controller.water([23]);
+  assert.deepEqual(watered,[16,18,23]);
+});
+
+test('late seed premium ends on level up and carrots stay free',()=>{
+  const ladder=cropLadder(JSON.parse(readFileSync(new URL('../../../data/items.json',import.meta.url))).items);
+  assert.equal(seedPrice(ladder[0],1,ladder),0);
+  assert.equal(seedPrice(ladder[16],17,ladder),41);
+  assert.equal(seedPrice(ladder[16],18,ladder),36);
+});
+
+test('the pet covers a missed raid once, a timely tap saves the snack',()=>{
+  const {state,controller,pair,quote}=setup();
+  pair();
+  state.player.playerLevel=7;
+  state.player.cash=.3;
+  controller.careForPet('dog','gift',0);
+  controller.rest();controller.rest();
+  const pet=state.player.garden.pets.dog;
+  for(const saved of [true,false,false]){
+    assert.equal(controller.rest(),'raid');
+    const raid=controller.raid();
+    assert.equal(controller.careForPet('dog','snack',1),false);
+    const crop=controller.resolveRaid(raid,saved);
+    assert.equal(controller.resolveRaid(raid,false),false);
+    if(saved)assert.equal(pet.ready,true);
+    else if(crop.rescuer){
+      assert.equal(crop.rescuer,'dog');
+      assert.equal(pet.ready,false);
+      assert.ok(quote(raid.cellIndex));
+      controller.rest();
+    }else assert.equal(quote(raid.cellIndex),null);
+  }
+  assert.equal(controller.careForPet('dog','snack',1),true);
+  assert.equal(state.player.cash,0);
+  assert.equal(pet.ready,true);
+});
+
+test('voyage unlocks once, preserves manual choices and returns home on landing',()=>{
+  const {state,controller}=setup();
+  state.player.playerLevel=15;
+  assert.equal(controller.voyage(),null);
+  state.player.playerLevel=17;
+  assert.equal(controller.voyage(),2);
+  assert.equal(state.farms[2].gridUnlocked.filter(Boolean).length,9);
+  assert.equal(controller.voyage(),null);
+  state.player.playerLevel=27;
+  assert.equal(controller.voyage(),1);
+  assert.equal(controller.voyage(),null);
+});
+
+test('gardening stays on land, bait charges just the affordable open nets',()=>{
+  const {state,controller,watered}=setup();
+  state.player.garden={enabled:true};
+  state.gridItems[16]=4;
+  state.gridUnlocked[16]=true;
+  state.gridPlacedMeta[16]={gardenSeed:true};
+  state.unlockedTools.watering=true;
+  const sea=controller.fishing;
+  assert.equal(sea.cast(0),false);
+  state.activeFarmId=2;
+  assert.equal(controller.water([16]),false);
+  assert.equal(controller.plant(4,17),false);
+  assert.deepEqual(controller.view().plots,[]);
+  assert.equal(sea.cast(2,3),false);
+  assert.equal(sea.cast(1,3),false);
+  state.player.garden.fishing=newFishery();
+  state.player.garden.fishing.log.total=75;
+  state.player.cash=28;
+  assert.deepEqual(sea.cast(2,3),[3]);
+  assert.equal(sea.cast(2,3),false);
+  assert.equal(sea.cast(-1),false);
+  assert.deepEqual(sea.cast(2),[0,1]);
+  assert.equal(state.player.cash,4);
+  assert.equal(state.player.energy,5);
+  assert.equal(sea.cast(2),false);
+  state.activeFarmId=1;
+  assert.equal(sea.rest(),false);
+  controller.water([16]);
+  assert.deepEqual(watered,[16]);
+  assert.deepEqual(sea.view().nets[3],{bait:2});
+});
+
+test('baiting the last two nets you have energy for advances exactly one day',()=>{
+  const {state,controller}=setup();
+  state.activeFarmId=2;
+  Object.assign(state.player,{garden:{enabled:true},energy:2,energyMax:10,cash:0});
+  const sea=controller.fishing;
+  assert.equal(sea.rest(),false);
+  assert.equal(sea.cast(1),false);
+  assert.deepEqual(sea.cast(0),[0,1]);
+  assert.equal(state.player.day,2);
+  assert.equal(state.player.energy,10);
+  assert.equal(state.player.cash,0);
+  haulNets(state.player.garden,()=>.99);
+  assert.deepEqual(sea.view().nets,Array(9).fill(null));
+  assert.deepEqual(sea.cast(0,5),[5]);
+});
+
+test('bait lasts one haul, expensive bait improves bite and rarity independently',()=>{
+  const g={fishing:newFishery()};
+  const {nets}=g.fishing;
+  for(let i=0;i<6;i++)nets[i]={bait:i%3};
+  const rolls=[.6,.82,.95,.03,.1,0,.1,0,0,.1,0,0,.1,0];
+  haulNets(g,()=>rolls.shift());
+  assert.deepEqual(nets.slice(0,6).map(n=>n?.grade),[undefined,undefined,3,1,2,2]);
+  assert.equal(g.fishing.haul.catches.length,4);
+  haulNets(g,()=>0);
+  assert.equal(g.fishing.haul.casts,0);
+  assert.equal(g.fishing.log.total,4);
+  assert.equal(g.fishing.shark,undefined);
+});
+
+test('merged grades stay in the collection after sale and the final chart price is paid once',()=>{
+  const {state,controller}=setup();
+  state.activeFarmId=2;
+  state.player.garden={enabled:true};
+  state.player.playerLevel=17;
+  const g=state.player.garden,sea=controller.fishing;
+  for(let i=0;i<4;i++)sea.cast(0,i);
+  haulNets(g,()=>.4);
+  const [a,b,c]=sea.view().nets;
+  assert.equal(sea.merge(a,a),false);
+  const merged=sea.merge(a,b);
+  assert.equal(merged.grade,1);
+  assert.equal(sea.merge(merged,c),false);
+  assert.equal(sea.merge(a,b),false);
+  assert.equal(sea.sell(b),false);
+  assert.deepEqual(sea.view().log.grades[a.fish],[0,1]);
+  assert.equal(sea.view().log.total,4);
+  state.player.day=17;
+  const chart=fishHistory(merged,17);
+  assert.equal(chart.length,10);
+  assert.deepEqual(chart[0],{day:8,price:fishValue(merged,8)});
+  assert.notEqual(chart[8].price,chart[9].price);
+  const paid=chart.at(-1).price;
+  assert.equal(sea.sell(merged),paid);
+  assert.equal(sea.sell(merged),false);
+  assert.equal(state.player.cash,100+paid);
+  assert.deepEqual(salesSummary(state.player).rows,[{key:'fish:'+merged.fish,sold:1,earned:paid}]);
+  assert.ok(state.player.playerXp>0);
+  state.player.garden=structuredClone(g);
+  assert.deepEqual(sea.view().log.grades[a.fish],[0,1]);
+  assert.equal(sea.sell(c),false);
+  for(let i=0;i<30;i++)haulNets(state.player.garden,()=>0);
+  assert.equal(controller.raid(),null);
+  assert.equal(sea.view().nets[2].id,c.id);
+});
+
+test('only successful catches unlock bait and both rewards survive reload',()=>{
+  const {state,controller}=setup();
+  state.activeFarmId=2;
+  const sea=controller.fishing;
+  state.player.garden={enabled:true,fishing:newFishery()};
+  const g=state.player.garden;
+  for(const [kind,total] of [[1,15],[2,75]]){
+    g.fishing.log.total=total-1;
+    assert.equal(sea.capacity(kind),0);
+    assert.equal(sea.cast(kind,1),false);
+    assert.deepEqual(sea.cast(0,1),[1]);
+    haulNets(g,()=>.99);
+    assert.equal(g.fishing.log.total,total-1);
+    assert.equal(sea.cast(kind,1),false);
+    sea.cast(0,1);
+    haulNets(g,()=>.1);
+    assert.equal(g.fishing.haul.unlock,baits[kind].name);
+    assert.equal(g.fishing.log.total,total);
+    g.fishing=structuredClone(g.fishing);
+    assert.ok(sea.capacity(kind)>0);
+    assert.ok(sea.cast(kind,kind+2));
+    haulNets(g,()=>.99);
+    assert.equal(g.fishing.haul.unlock,undefined);
+    sea.sell(g.fishing.nets[1]);
+  }
+});
+
+test('all eight species have the advertised bait odds and all grades have stable quotes',()=>{
+  for(const kind of baits.keys()){
+    const counts=species.map(()=>0);
+    for(let i=0;i<10000;i++)counts[rollSpecies(kind,(i+.5)/10000)]++;
+    assert.deepEqual(counts,species.map(f=>f.chance[kind]*100));
+  }
+  for(const fish of species.keys())for(const grade of tiers.keys()){
+    const net={fish,grade},prices=fishHistory(net,54);
+    assert.equal(prices.at(-1).price,fishValue(net,54));
+    assert.deepEqual(prices.slice(1),fishHistory(net,55).slice(0,-1));
+    assert.ok(prices.every(p=>p.price>0));
+  }
+  assert.equal(rollSpecies(2,.995),7);
+  assert.notEqual(rollSpecies(1,.9999),7);
+});
+
+test('old boats keep the known grades from nets and the latest haul without double counting',()=>{
+  const sea={nets:[{id:1,fish:1,grade:1},{bait:0}],haul:{catches:[{fish:1,grade:1},{fish:2,grade:0}]}};
+  assert.deepEqual(fishingLog(sea),{total:2,grades:{1:[1],2:[0]}});
+});
+
+test('every market chapter has playable shots and a distinct title',()=>{
   assert.equal(new Set(Object.values(skills).map(s=>s.level)).size,7);
   assert.equal(new Set(marketStory.map(c=>c.title)).size,31);
-  const actors=new Set('hello watering excited wrong welcome seedling greedy analyst nervous angry awe champion Bea Mina Rowan Mum Crow'.split(' '));
+  const actors=new Set('hello watering excited wrong ghost squint maniac horror welcome seedling greedy analyst nervous angry awe champion Bea Mina Rowan Mum Crow'.split(' '));
   marketStory.forEach((chapter,i)=>{
-    assert.equal(chapter.shots.length,3);
+    assert.equal(chapter.shots.length,i===0?5:3);
     const frames=[...chapter.shots];
     const skill=skillAt(i+1);
     if(skill) frames.push(['champion',skill.tip]);
     frames.forEach(([actor,text,expression],shot)=>{
-      if(expression) assert.ok(actor==='Mum' && actors.has(expression),expression);
+      if(expression) assert.ok(actor==='Mum' && (actors.has(expression) || expression==='crab') ||
+        actor==='Rowan' && expression==='smug',expression);
       assert.ok(actors.has(actor),actor);
       assert.ok(text.length && text.length<=76,text);
       let pixels=0;
@@ -454,14 +832,15 @@ test('a higher grade satisfies an order at the quoted premium, with the cheapest
   state.gridRarity[25]='uncommon';
   const matches=controller.view().matches;
   assert.deepEqual(matches.map(p=>p.index),[25,23]);
-  assert.equal(matches[0].payout,4.5);
-  assert.equal(matches[1].payout,12);
+  assert.equal(matches[0].payout,.065);
+  assert.equal(matches[1].payout,.16);
   const q=quote(23);
-  assert.equal(controller.deliver(q).price,12);
+  assert.equal(controller.deliver(q).price,.16);
   assert.equal(controller.deliver(q),false);
-  assert.equal(state.player.cash,12);
+  assert.equal(state.player.cash,.16);
   assert.equal(state.gridItems[25],4);
   assert.equal(controller.view().order.crop,2);
+  assert.equal(controller.view().order.price,.144);
 });
 
 test('a pending request survives new levels and old farm unlocks stay available',()=>{
@@ -471,7 +850,7 @@ test('a pending request survives new levels and old farm unlocks stay available'
   assert.equal(state.unlockedShopItems[2],true);
   assert.equal(state.unlockedShopItems[5],true);
   const crops=cropLadder(state.items);
-  assert.equal(gardenRequest(state.player.garden,crops).price,13);
+  assert.equal(gardenRequest(state.player.garden,crops).price,3);
   const g={deliveries:2,requestCrop:4};
   assert.deepEqual(gardenRequest(g,crops.slice(0,2)),gardenRequest(g,crops));
 });
@@ -487,6 +866,367 @@ test('chart preserves precise prior quotes and settles at the displayed value',(
   upsertCurrentMarketHistorySnapshotAction(state,()=>true);
   const now=quote(23);
   assert.deepEqual(chartPoints(state.marketHistory,2,now),[{day:1,price:last.sellNow},{day:2,price:now.sellNow}]);
-  assert.equal(gardenMoney(now.sellNow),'1,361 G');
-  for (const name of ['merge','crow']) assert.ok(renderFarmCue(name,24000).every(v=>Math.abs(v)<1));
+  assert.equal(gardenMoney(now.sellNow),'23 G');
+  for (const name of ['merge','crow','crunch','purr','yip']) assert.ok(renderFarmCue(name,24000).every(v=>Math.abs(v)<1));
+});
+
+test('Prism needs both the catch milestone and a one-time license',()=>{
+  const {state,controller}=setup();
+  state.activeFarmId=2;
+  const sea=controller.fishing;
+  const fishing=newFishery();
+  state.player.garden={enabled:true,fishing};
+  fishing.log.total=149;
+  state.player.cash=618;
+  assert.equal(sea.buyLicense(3),false);
+  fishing.log.total++;
+  assert.equal(sea.capacity(3),0);
+  state.player.cash=599;
+  assert.equal(sea.buyLicense(3),false);
+  state.player.cash=618;
+  assert.equal(sea.buyLicense(3),true);
+  state.player.garden.fishing=structuredClone(fishing);
+  assert.equal(sea.capacity(3),1);
+  assert.deepEqual(sea.cast(3,0),[0]);
+  assert.equal(state.player.cash,0);
+  state.player.cash=3000;
+  assert.equal(sea.buyLicense(3),false);
+  assert.equal(state.player.cash,3000);
+});
+
+test('the story grants exactly one free companion and the shop charges for the other',()=>{
+  const {state,controller}=setup();
+  const care=controller.careForPet;
+  Object.assign(state.player,{cash:0,playerLevel:6});
+  assert.equal(care('dog','gift',0),false);
+  state.player.playerLevel=7;
+  assert.equal(care('dog','gift',0),true);
+  // A save from before the unlock moved can still use its companion.
+  state.player.playerLevel=2;
+  assert.equal(care('dog','meal',1),true);
+  state.player.playerLevel=7;
+  assert.equal(care('cat','gift',0),false);
+  state.player.cash=5000;
+  assert.equal(care('cat','adopt',0),false);
+  Object.assign(state.player,{playerLevel:16,cash:4999});
+  assert.equal(care('cat','adopt',0),false);
+  state.player.cash++;
+  assert.equal(care('cat','adopt',0),true);
+  assert.equal(state.player.cash,0);
+  assert.equal(care('dog','switch',1),true);
+});
+
+test('pet episodes fit the dialogue box and can play before the rescue',()=>{
+  for(const kind of Object.keys(pets)){
+    const episodes=[
+      ...gifts.map((_,step)=>petChapter(kind,step)),
+      ...adventures.map(({level})=>adventure(kind,level))
+    ];
+    for(const {title,shots} of episodes){
+      for(const [speaker,line] of shots){
+        assert.notEqual(speaker,'Mum',title+' requires a rescue first');
+        assert.ok(line.trim() && line.length<=76,title+' / '+line);
+      }
+    }
+  }
+});
+
+test('midnight waits for twins, marks either drag direction and keeps the lunar quote after dawn',()=>{
+  for(const [a,b] of [[23,25],[25,23]]){
+    const {controller,state,pair,quote}=setup();
+    pair();
+    Object.assign(state.player,{day:19,playerLevel:9});
+    assert.equal(controller.midnight(),false);
+    state.player.day++;
+    assert.equal(controller.midnight(),true);
+    assert.equal(controller.midnight(),false);
+    assert.equal(state.player.garden.moonPlot,23);
+    assert.equal(controller.merge(quote(a),quote(b)),'uncommon');
+    assert.equal(quote(b).sellNow,.2);
+    assert.equal(state.player.garden.moonFinds,1);
+    state.gridPlacedMeta=structuredClone(state.gridPlacedMeta);
+    state.player.day++;
+    assert.equal(quote(b).sellNow,.2);
+    assert.equal(chartPoints([{day:20,prices:{4:2}}],21,quote(b))[0].price,.4);
+    state.player.day+=7;
+    assert.equal(controller.midnight(),false);
+  }
+});
+
+test('each extreme portrait gets one story beat, with no two in the same scene',()=>{
+  const special=['horror','squint','maniac','ghost','smug','crab','spit','deadpan'];
+  const used=[];
+  const stories=[...marketStory,...midnightScenes('Biscuit').map(([title,...shots])=>({title,shots}))];
+  for(const kind of Object.keys(pets)){
+    stories.push(...gifts.map((_,i)=>petChapter(kind,i)),...adventures.map(a=>adventure(kind,a.level)));
+  }
+  for(const {title,shots} of stories){
+    const faces=shots.flatMap(([actor,line,expression])=>{
+      assert.ok(line.length<=76,line);
+      return [actor,expression].filter(key=>special.includes(key));
+    });
+    assert.ok(faces.length<=1,title);
+    used.push(...faces);
+  }
+  assert.deepEqual(used.sort(),special.sort());
+});
+
+test('all 31 crops increase in cost and value, and grade-based orders sit between normal and hot markets',()=>{
+  const {items}=JSON.parse(readFileSync(new URL('../../../data/items.json',import.meta.url)));
+  const ladder=cropLadder(items);
+  let previous=-1,previousCost=-1;
+  for(const [i,item] of ladder.entries()){
+    const common=item.price*gardenScale(item)*mergeRates[0];
+    const cost=seedPrice(item,i+1,ladder);
+    assert.ok(common>previous && cost>previousCost && cost<common,item.name);
+    assert.ok(seedPrice(item,i+2,ladder)<=cost);
+    if(i<3)assert.equal(Math.round(common*1000),[20,120,480][i]);
+    for(const [rank,grade] of tiers.entries()){
+      const normal=common*mergeRates[rank]/mergeRates[0];
+      const offer=orderPrice(item,grade);
+      assert.ok(Math.abs(offer-normal*1.2)<.00051,item.name+' '+grade);
+      assert.ok(offer>normal && offer<normal*1.25);
+    }
+    previous=common;
+    previousCost=cost;
+  }
+});
+
+test('new and returning gardens show and charge the regular price on the first and next planting',()=>{
+  const ladder=cropLadder(JSON.parse(readFileSync(new URL('../../../data/items.json',import.meta.url))).items);
+  const noop=()=>{};
+  for(const [i,item] of ladder.entries()){
+    const {state,controller}=setup();
+    state.items=ladder;
+    state.shop=ladder.map(({id,price})=>({itemId:id,price}));
+    state.unlockedShopItems[item.id]=true;
+    state.weather={id:'rain'};
+    Object.assign(state.player,{garden:{enabled:true},playerLevel:i+1,cash:1000});
+    const regular=seedPrice(item,i+1,ladder);
+    if(i<4)assert.equal(Math.round(regular*1000),[0,80,350,720][i]);
+    for(const cellIndex of [23,25]){
+      if(cellIndex===25)state.player.garden.triedSeeds={[item.id]:true};
+      const quoted=controller.view().seeds.find(s=>s.item.id===item.id).cost;
+      assert.equal(quoted,regular,item.name);
+      const before=state.player.cash;
+      state.gridUnlocked[cellIndex]=true;
+      purchaseAndPlaceSelectedAction({state,cellIndex,selectedShopItemId:item.id,gardenPlant:true,
+        isShopItemUnlocked:()=>true,getFreePurchaseCount:()=>0,consumeEnergy:()=>true,registerDayAction:noop,
+        setSelectedGridCellIndex:noop,awardPlayerXp:noop,xpRewards:{plant:2},updateNetWorth:noop,
+        evaluateGoals:noop,saveState:noop,addMessage:noop,renderAll:noop,getTileCenter:()=>null,pulseHud:noop,getHudCenters:()=>[]});
+      assert.equal(state.player.cash,before-quoted);
+      assert.equal(state.gridPurchasePrice[cellIndex],regular);
+      assert.equal(state.gridWateredDay[cellIndex],state.player.day);
+      assert.equal(state.gridWateredCount[cellIndex],1);
+    }
+  }
+});
+
+test('garden rain shares the field resolution, stops on clear days and stays still in reduced motion',t=>{
+  const frames=[];
+  const ctx={clearRect(){frames.push([]);},fillRect(...args){frames.at(-1).push(args);}};
+  const canvas={hidden:true,height:120,getContext:()=>ctx};
+  const rain=createGardenRain(canvas);
+  const timers=t.mock.method(globalThis,'setInterval',()=>42);
+  const stops=t.mock.method(globalThis,'clearInterval',()=>{});
+  rain(true,120,true);
+  assert.equal(canvas.hidden,false);
+  assert.ok(frames[0].length>20);
+  assert.equal(timers.mock.callCount(),0);
+  rain(true,132,false);
+  rain(true,132,false);
+  assert.equal(canvas.height,132);
+  assert.deepEqual(frames[1][0],[0,0,160,132]);
+  assert.equal(timers.mock.callCount(),1);
+  rain(false);
+  assert.equal(canvas.hidden,true);
+  assert.equal(stops.mock.callCount(),1);
+});
+
+test('all garden quotes use the same economy even without placement metadata',()=>{
+  const {state,pair}=setup();
+  pair();
+  const crops=cropLadder(JSON.parse(readFileSync(new URL('../../../data/items.json',import.meta.url))).items);
+  assert.equal(crops.length,31);
+  for(const item of crops)for(const [rank,grade] of tiers.entries())for(const market of [.65,1,1.45]){
+    state.items=[item];
+    state.gridItems[23]=item.id;
+    state.shop=[{itemId:item.id,price:item.price*market}];
+    for(const meta of [null,{gardenSeed:true},{merged:true}]){
+      state.gridPlacedMeta[23]=meta;
+      const q=getGridCellSellSnapshotAction({state,cellIndex:23,getPlantGrowthState:()=>({isGrown:true}),
+        getGridRarity:()=>grade,getActiveFarmSellMultiplier:()=>1});
+      const expected=item.price*gardenScale(item)*mergeRates[rank]*market;
+      assert.ok(Math.abs(q.sellNow-expected)<1e-8,item.name+' '+grade);
+      assert.equal(chartPoints([],1,q)[0].price,q.sellNow);
+    }
+  }
+});
+
+test('old fertilised plots cannot roll a merge-only grade or reroll after saving',()=>{
+  const {state,pair}=setup();
+  pair();
+  let saves=0;
+  const growth=createGrowthRuntimeController({state,normalizeRarity:r=>r,saveState:()=>saves++,
+    rollRarity:rolls=>{
+      assert.deepEqual(rolls.map(r=>r.rarity),tiers.slice(0,3));
+      assert.equal(rolls.reduce((sum,r)=>sum+r.weight,0),100);
+      assert.equal(rolls[2].weight,7);
+      return 'rare';
+    }});
+  state.gridRarity[23]=null;
+  state.gridPlacedMeta[23]={fertiliser:{stacks:{quality:1}}};
+  assert.equal(growth.assignGridRarity(23),'rare');
+  assert.equal(growth.assignGridRarity(23),'rare');
+  assert.equal(saves,1);
+});
+
+test('only expansion grants cash, and shop items and bait never credit the buyer',()=>{
+  assert.equal(DEFAULT_DATA.player.cash,0);
+  assert.deepEqual(DEFAULT_DATA.goals.filter(g=>g.reward?.cashBonus).map(g=>[g.id,g.reward.cashBonus]),[['steady-expander',.04]]);
+  for(const item of Object.values(shelves).flat())assert.ok(Number.isFinite(item.price) && item.price>=0,item.id);
+  for(const bait of baits)assert.ok(bait.cost>=0 && (bait.license??0)>=0);
+  for(const quantity of [-1,0,1.1,NaN,Infinity]){
+    buyItemAction({quantity});
+    sellItemAction({quantity});
+  }
+});
+
+test('all fish species and grades pay the chart once, within the tide range',()=>{
+  const {state,controller,pair}=setup();
+  pair();
+  state.activeFarmId=2;
+  const sea=state.player.garden.fishing=newFishery();
+  for(const [fish,entry] of species.entries())for(const grade of tiers.keys()){
+    const net=sea.nets[0]={id:++sea.serial,fish,grade};
+    const normal=entry.base*mergeRates[grade];
+    for(const {price} of fishHistory(net,365))assert.ok(price>=normal*.64-.00051 && price<=normal*1.36+.00051);
+    const expected=fishHistory(net,state.player.day).at(-1).price;
+    const before=state.player.cash;
+    assert.equal(controller.fishing.sell(net),expected);
+    assert.equal(controller.fishing.sell(net),false);
+    assert.equal(state.player.cash,before+expected);
+  }
+});
+
+test('Day 9 onion delivery pays 1440 G and a single 40 G expansion bonus even with stale goals',async t=>{
+  const current=JSON.parse(readFileSync(new URL('../../../data/goals.json',import.meta.url)));
+  assert.deepEqual(current.goals,DEFAULT_DATA.goals);
+  const old=structuredClone(current.goals);
+  const obsolete={'diversified-grower':40,'steady-expander':110,'premium-first-harvest':500,
+    'unlock-tier2-first-expansion':180,'unlock-tier3-growth':300,'unlock-tier4-elite':750};
+  for(const [id,amount] of Object.entries(obsolete))old.find(g=>g.id===id).reward.cashBonus=amount;
+  let payload={goals:old};
+  t.mock.method(globalThis,'fetch',async path=>({
+    ok:path.startsWith('data/goals.json'),json:async()=>payload
+  }));
+  const fallback=structuredClone(DEFAULT_DATA);
+  await loadJSONDataIntoDefaults(fallback);
+  assert.deepEqual(fallback.goals,current.goals);
+  payload={...current,goals:old};
+  await loadJSONDataIntoDefaults(fallback);
+  assert.deepEqual(fallback.goals,current.goals);
+  payload=current;
+  const fresh=structuredClone(DEFAULT_DATA);
+  fresh.goals[0].title='test';
+  await loadJSONDataIntoDefaults(fresh);
+  assert.deepEqual(fresh.goals,current.goals);
+  const noop=()=>{};
+  const evaluateGoals=()=>evaluateGoalsAction({
+    state,getGoalProgress:()=>({percent:100}),addMessage:noop,awardPlayerXp:noop,
+    XP_REWARDS:{goal:20},enqueueGoalCelebration:noop,saveState:noop,updateToolButtons:noop,updateCursorForTool:noop,
+    applyGoalReward:goal=>applyGoalRewardAction({state,goal,updateNetWorth:noop}),
+    doesGoalMeetCondition:goal=>doesGoalMeetConditionAction({goal,getGoalConditions:getGoalConditionsAction,
+      doesConditionMeet:condition=>doesConditionMeetAction({condition,getGoalMetricValue:metric=>
+        getGoalMetricValueAction({state,metric,getUnlockedTileCountForFarm:()=>state.gridUnlocked.filter(Boolean).length})})})
+  });
+  const {state,controller,pair,quote}=setup({evaluateGoals});
+  pair();
+  state.goals=mergeGoalsWithDefaults(old,fallback.goals).goals;
+  assert.deepEqual(state.goals,current.goals);
+  state.goalsClaimed=Object.fromEntries(old.filter(g=>g.id!=='steady-expander').map(g=>[g.id,true]));
+  state.goalFlags={};
+  state.items.push({id:6,name:'Onion',type:'produce',price:2,growDays:6});
+  state.shop.push({itemId:6,price:2});
+  state.unlockedShopItems[6]=true;
+  Object.assign(state.player,{cash:.093,day:9,playerLevel:3});
+  Object.assign(state.player.garden,{deliveries:2,requestCrop:6});
+  state.gridItems[23]=6;
+  state.gridRarity[23]='uncommon';
+  assert.equal(controller.deliver(quote(23)).price,1.44);
+  assert.equal(state.goalsClaimed['steady-expander'],true);
+  assert.equal(evaluateGoals(),0);
+  assert.equal(gardenMoney(state.player.cash),'1,573 G');
+  assert.equal(gardenMoney(salesSummary(state.player).earned),'1,440 G');
+});
+
+test('ledger keeps gross sales across days and reloads, ignoring spending and unsold catches',()=>{
+  const {state,controller,pair,quote}=setup();
+  pair();
+  ensureSalesLedger(state);
+  const market=createDayEconomyController({state});
+  market.registerSaleEvent('Carrot',.01985,1);
+  market.registerSaleEvent('Tomato',.25025,2);
+  controller.merge(quote(23),quote(25));
+  controller.deliver(quote(25));
+  state.activeFarmId=2;
+  const sea=state.player.garden.fishing=newFishery();
+  sea.nets[0]={id:1,fish:0,grade:1};
+  sea.nets[1]={id:2,fish:3,grade:0};
+  const paid=controller.fishing.sell(sea.nets[0]);
+  state.player.cash=0;
+  for(let day=1;day<=30;day++)recordDaySummary(state,{day,itemsSold:0,salesTotal:0});
+  const loaded=JSON.parse(JSON.stringify(state));
+  ensureSalesLedger(loaded);
+  const summary=salesSummary(loaded.player);
+  assert.equal(summary.incomplete,false);
+  assert.equal(summary.sold,5);
+  assert.equal(summary.rows.length,3);
+  assert.ok(Math.abs(summary.earned-(.01985+.25025+.065+paid))<1e-10);
+  assert.equal(summary.rows.find(r=>r.key==='item:4').sold,2);
+  assert.equal(loaded.player.cash,0);
+  assert.equal(loaded.totalItemsSold,3,'the legacy market counter is unchanged by orders and fish');
+});
+
+test('old receipts import once and missing earnings stay unknown',()=>{
+  const {state}=setup();
+  Object.assign(state,{totalItemsSold:8,daySalesCount:1,daySalesTotal:.13,
+    dayTopSale:{itemName:'Tomato',quantity:1,value:.13},daySummaryHistory:[{day:7,itemsSold:3,salesTotal:.06}]});
+  // Six catches and two merges leave four fish, one still in a net.
+  state.player.garden={deliveries:2,fishing:{serial:8,log:{total:6},nets:[{id:8},{bait:0}]}};
+  ensureSalesLedger(state);
+  const before=salesSummary(state.player);
+  assert.equal(before.sold,8+2+3);
+  assert.equal(before.incomplete,true);
+  assert.equal(before.earned,.19);
+  assert.equal(before.rows.find(r=>r.key==='oldMarket').sold,4);
+  assert.equal(before.rows.find(r=>r.key==='oldFish').sold,3);
+  assert.equal(before.rows.find(r=>r.key==='oldOrders').sold,2);
+  const loaded=JSON.parse(JSON.stringify(state));
+  ensureSalesLedger(loaded);
+  assert.deepEqual(salesSummary(loaded.player),before);
+  createDayEconomyController({state:loaded}).registerSaleEvent('Carrot',.02);
+  assert.equal(salesSummary(loaded.player).sold,14);
+  assert.equal(gardenMoney(salesSummary(loaded.player).earned),'210 G');
+});
+
+test('completing the whole milestone catalogue pays 40 G in total, including after reload',()=>{
+  const noop=()=>{};
+  const {state,pair}=setup();
+  pair();
+  Object.assign(state,{goals:structuredClone(DEFAULT_DATA.goals),goalsClaimed:{},goalFlags:{},
+    store:structuredClone(DEFAULT_DATA.store),freePurchasesByItem:{}});
+  function completeAll(save){
+    return evaluateGoalsAction({state:save,getGoalProgress:()=>({percent:100}),doesGoalMeetCondition:()=>true,
+      applyGoalReward:goal=>applyGoalRewardAction({state:save,goal,updateNetWorth:noop,TOOL_LIST:['watering'],
+        getFreePurchaseCount:id=>save.freePurchasesByItem[id]??0}),
+      addMessage:noop,awardPlayerXp:noop,XP_REWARDS:{goal:20},enqueueGoalCelebration:noop,
+      saveState:noop,updateToolButtons:noop,updateCursorForTool:noop});
+  }
+  assert.equal(completeAll(state),state.goals.length);
+  assert.equal(state.player.cash,.04);
+  assert.deepEqual(state.freePurchasesByItem,{2:4,5:4});
+  const loaded=JSON.parse(JSON.stringify(state));
+  assert.equal(completeAll(loaded),0);
+  assert.equal(loaded.player.cash,.04);
 });

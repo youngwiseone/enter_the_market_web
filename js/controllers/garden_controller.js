@@ -1,17 +1,23 @@
+import { createFishingController } from './garden_fishing.js?v=155';
+import { recordLedgerSale } from '../state/sales_ledger.js?v=155';
 import { clearConsumedCell } from './cooking_controller.js';
 import { isPlantWateredForDay, withAppliedPlantFertiliserMeta, persistRetainedWaterProgress } from './fertiliser_controller.js?v=121';
 import { isSaleCropPresent, withNewCropIdentity } from '../state/crop_identity.js';
-import { gardenProgress, openPlots } from '../state/garden_bonus.js?v=121';
-import { holdRisk, upgrade, seedPrice, cropLadder, tiers, mergeRates } from '../sim/garden_board.js?v=121';
+import { gardenProgress, openPlots } from '../state/garden_bonus.js?v=150';
+import { patch, holdRisk, upgrade, seedPrice, cropLadder, tiers, orderPrice } from '../sim/garden_board.js?v=154';
+import { shopLevel,petStats } from '../content/garden_extras.js?v=151';
+import { clothing,equipped,shelves } from '../content/garden_style.js?v=151';
 import { getWateringCanTilesPerEnergy } from './watering_infrastructure.js?v=121';
 
 import { skills, beside, lanternRate } from '../sim/garden_unlocks.js';
-import { gardenRequest } from '../content/garden_story.js?v=130';
+import { gardenRequest } from '../content/garden_story.js?v=150';
+import { pets, gifts, petLevel, secondPetLevel, secondPetPrice, snackPrice } from '../content/garden_pets.js?v=151';
 
 export function createGardenController(deps) {
   const { state, getGrowth, snapshot, isUnlocked, freeSeeds, commit, saveState } = deps;
   const busy = () => !!(state.runtimeFlags?.isSellBatchInFlight || state.runtimeFlags?.isRestInProgress || raid());
   function raid() {
+    if(state.activeFarmId===2)return null;
     const target = state.player?.garden?.raid;
     return target && target.farmId===state.activeFarmId && target.day===state.player.day &&
       isSaleCropPresent(state,target) ? target : null;
@@ -19,6 +25,7 @@ export function createGardenController(deps) {
   const enabled = () => state.player?.garden?.enabled ?? !state.player?.desktopPreferences?.enabled;
   const garden = () => state.player.garden ??= {};
   const blocked = () => busy() || !enabled();
+  const fishing=createFishingController(deps,blocked,settle);
   function setEnabled(value) {
     if (busy()) return;
     garden().enabled = value;
@@ -29,13 +36,18 @@ export function createGardenController(deps) {
     const g = player.garden || {};
     const ladder = cropLadder(state.items);
     const crops = ladder.filter(item=>isUnlocked(item.id));
-    const seeds = crops.map(item=>({item,cost:freeSeeds(item.id) ? 0 : seedPrice(item)}));
+    const seeds = crops.map(item=>({
+      item,cost:freeSeeds(item.id) ? 0 : seedPrice(item,player.playerLevel,ladder)
+    }));
     const level = player.playerLevel || 1;
     const next = ladder.find(item=>!isUnlocked(item.id));
     const xpGoal=deps.getXpToNextLevel(level);
     let xpLeft = -(player.playerXp || 0);
     // A legacy farm may already own one or more upcoming seeds.
     if (next) for(let l=level;l<=ladder.indexOf(next);l++) xpLeft+=deps.getXpToNextLevel(l);
+    const aboard=state.activeFarmId===2;
+    if(aboard)return {seeds,level,ladder,next,xpLeft,xpGoal,player,garden:g,aboard,busy:busy(),
+      plots:[],growing:[],ripe:[],matches:[],target:null,sea:fishing.view()};
     const plots = [];
     state.gridUnlocked.forEach((open, index) => {
       if (!open) return;
@@ -49,14 +61,13 @@ export function createGardenController(deps) {
       const canBoost = growth?.daysLeft > 1 && !meta?.introductoryGrowDays;
       const canFeed = g.food > 0 && canBoost;
       plots.push({ index, item, growth, dry, quote, holds, risk:0, canFeed, canBoost,
-        light:lanternRate(player,index), gift:meta?.fromBea });
+        lunar:!!meta?.lunar, light:lanternRate(player,index), gift:meta?.fromBea });
     });
     const order = gardenRequest(g,crops);
     const minimum=tiers.indexOf(order?.grade);
-    const matches=plots.filter(p=>p.quote?.isProduce && p.item.id===order?.crop && tiers.indexOf(p.quote.rarity)>=minimum);
+    const matches=g.firstSale?[]:plots.filter(p=>p.quote?.isProduce && p.item.id===order?.crop && tiers.indexOf(p.quote.rarity)>=minimum);
     for (const p of matches) {
-      const rank=tiers.indexOf(p.quote.rarity);
-      p.payout=Math.round(1000*order.price*mergeRates[rank]/mergeRates[minimum])/1000;
+      p.payout=p.quote.rarity===order.grade ? order.price : orderPrice(p.item,p.quote.rarity);
     }
     matches.sort((a,b)=>a.payout-b.payout);
     const growing = plots.filter(p => p.growth && !p.growth.isGrown);
@@ -71,10 +82,10 @@ export function createGardenController(deps) {
     const target = g.crowScaredDay===player.day || g.protectedThrough>=player.day ? null :
       ripe.reduce((oldest,p)=>p.holds > (oldest?.holds ?? 1) ? p : oldest,null);
     if (target) target.risk=holdRisk(target.holds);
-    return { seeds, level, ladder, canMove, next, xpLeft, xpGoal, plots, growing, ripe, target, needsRest, waterCount, matches, order, garden:g, player, busy:busy() };
+    return { seeds, level, ladder, canMove, next, xpLeft, xpGoal, plots, growing, ripe, target, needsRest, waterCount, matches, order, garden:g, player, aboard, busy:busy() };
   }
   function plant(id, index, visiblePlots) {
-    if (blocked()) return false;
+    if (blocked() || state.activeFarmId===2) return false;
     const seed = view().seeds.find(s => s.item.id === id);
     if (!seed || seed.cost > state.player.cash || state.player.energy < 1
       || !state.gridUnlocked[index] || state.gridItems[index]) return false;
@@ -98,7 +109,7 @@ export function createGardenController(deps) {
   }
   // Every drag carries a crop identity. A move, sale or dawn invalidates the old quote.
   function valid(cell) {
-    return cell?.isProduce && cell.day === state.player.day && cell.farmId === state.activeFarmId && isSaleCropPresent(state,cell)
+    return state.activeFarmId!==2 && cell?.isProduce && cell.day === state.player.day && cell.farmId === state.activeFarmId && isSaleCropPresent(state,cell)
       && snapshot(cell.cellIndex)?.sellNow === cell.sellNow;
   }
   function move(cell,to) {
@@ -136,6 +147,25 @@ export function createGardenController(deps) {
     deps.evaluateGoals();
     saveState();
   }
+  // Wait for a playable pair so even a slow farm can use its first night.
+  function midnight(){
+    const {day,playerLevel}=state.player;
+    const g=garden();
+    if(state.activeFarmId!==1 || !enabled() || raid() || day<20 || playerLevel<7 ||
+       day<(g.moonDay ?? 0)+7)return false;
+    const ripe=view().ripe.filter(p=>patch.includes(p.index));
+    const twins=ripe.filter(p=>ripe.some(t=>upgrade(t.quote,p.quote)));
+    if(!twins.length)return false;
+    const lucky=twins[Math.floor((deps.random || Math.random)()*twins.length)];
+    const episode=g.moonFinds || 0;
+    g.moonEpisode=episode<3 && episode!==(g.moonSeen ?? -1) ? episode : null;
+    if(g.moonEpisode!==null)g.moonSeen=episode;
+    g.moonDay=day;
+    g.moonPlot=lucky.index;
+    saveState();
+    return true;
+  }
+
   function merge(a,b) {
     const grade = upgrade(a,b);
     if (blocked() || !grade || !valid(a) || !valid(b)) return false;
@@ -146,7 +176,11 @@ export function createGardenController(deps) {
     const cost = inputs.reduce((n,c) => n + c.quote.seedCost,0);
     const paidCost = inputs.reduce((n,c) => n + c.quote.treatmentCost,0);
     const historicalCostUnknown = inputs.some(c => c.quote.historicalCostUnknown || state.gridPurchasePrice[c.cellIndex] == null);
-    const meta = withNewCropIdentity({ merged:true, fertiliser:{ paidCost, historicalCostUnknown } });
+    const night=garden().moonDay===state.player.day;
+    const inherited=inputs.some(c=>state.gridPlacedMeta[c.cellIndex]?.lunar);
+    const lunar=inherited || (night && (inputs.some(c=>c.cellIndex===garden().moonPlot) ||
+      (deps.random || Math.random)()<.3));
+    const meta = withNewCropIdentity({ merged:true, lunar, fertiliser:{ paidCost, historicalCostUnknown } });
     settle(() => {
       for (const p of neighbours) boost(p.index);
       inputs.forEach(c => clearConsumedCell(state,c.cellIndex));
@@ -157,6 +191,10 @@ export function createGardenController(deps) {
       state.gridPlantedDay[index] = state.player.day;
       state.gridWateredCount[index] = b.item.growDays + 1;
       const g = garden();
+      if(lunar && !inherited && g.lastDiscovery!==state.player.day){
+        g.lastDiscovery=state.player.day;
+        g.moonFinds=Math.min(3,(g.moonFinds || 0)+1);
+      }
       g.merges = (g.merges || 0) + 1;
       delete g.lesson;
       g.collection ??= {};
@@ -174,9 +212,25 @@ export function createGardenController(deps) {
     let changed = false;
     for (const index of new Set(indices)) {
       if (state.player.energy+.0001 < 1 / getWateringCanTilesPerEnergy(state)) break;
-      if (!growing.some(p => p.index === index && p.dry) || !state.unlockedTools?.watering) continue;
+      if (!growing.some(p => p.index === index && p.dry) || !state.unlockedTools?.watering ||
+          isPlantWateredForDay(state,index)) continue;
       deps.water(index);
-      changed ||= isPlantWateredForDay(state,index);
+      if (!isPlantWateredForDay(state,index)) continue;
+      changed=true;
+      const g=garden(),level=petStats(g.pets?.[g.companion]).level;
+      if(level>=3 && g.helpDay!==state.player.day){
+        const extra=growing.filter(p=>p.dry && !isPlantWateredForDay(state,p.index))
+          .slice(0,level>=8?3:level>=5?2:1);
+        if(extra.length)commit(()=>{
+          for(const {index:i} of extra){
+            persistRetainedWaterProgress(state,i);
+            state.gridWateredDay[i]=state.player.day;
+            state.gridWateredCount[i]=(state.gridWateredCount[i] || 0)+1;
+          }
+          g.helpDay=state.player.day;
+          g.helped=extra.length;
+        });
+      }
     }
     if (!changed) return false;
     deps.soundWater();
@@ -230,7 +284,12 @@ export function createGardenController(deps) {
       const g = garden();
       ageCrops(view().ripe);
       delete g.raid;
-      if (saved) {
+      const pet=g.pets?.[g.companion];
+      if (!saved && pet?.ready) {
+        pet.ready=false;
+        cell.rescuer=g.companion;
+      }
+      if (saved || cell.rescuer) {
         state.gridPlacedMeta[cell.cellIndex].holds = 0;
         protectFields(g);
       } else {
@@ -263,6 +322,7 @@ export function createGardenController(deps) {
     settle(() => {
       const g = garden();
       clearConsumedCell(state,cell.cellIndex);
+      recordLedgerSale(state,'item:'+order.crop,order.price);
       g.deliveries = (g.deliveries || 0) + 1;
       g.food = (g.food || 0) + 2;
       g.gifts = [...new Set([...(g.gifts || []),order.gift])];
@@ -276,5 +336,83 @@ export function createGardenController(deps) {
     },12,order);
     return order;
   }
-  return { enabled, setEnabled, view, plant, merge, water, rest, raid, resolveRaid, scare, deliver, feed, move };
+  // The UI submits the displayed step, never a price. Repeating a purchase
+  // cannot buy the following gift or stack a second crow rescue.
+  function careForPet(kind,action,step) {
+    const {player}=state;
+    if (blocked() || (!(player.playerLevel>=petLevel) && !player.garden?.pets?.[kind]) || !Object.hasOwn(pets,kind)) return false;
+    const g=garden(), pet=g.pets?.[kind];
+    if (!Number.isInteger(step) || step!==(pet?.stage ?? 0)) return false;
+    if(action==='play'){
+      if(!pet || kind!==g.companion || pet.mealDay!==player.day)return false;
+      commit(()=>{pet.xp=(pet.xp || 0)+3;});
+      return true;
+    }
+    if (action==='pat' || action==='meal') {
+      if (!pet || kind!==g.companion) return false;
+      const day=player.day;
+      if (action==='meal' && pet.mealDay===day) return false;
+      // Stroking can trigger many pats. Only the first touch and meal need saving.
+      if (action==='pat' && pet.careDay===day) return true;
+      commit(()=>{
+        if (pet.careDay!==day) pet.daysTogether=(pet.daysTogether || 0)+1;
+        pet.careDay=day;
+        if (action==='meal'){
+          pet.mealDay=day;
+          pet.xp=(pet.xp || 0)+6;
+        }
+      });
+      return true;
+    }
+    let price;
+    const hasPet=Object.keys(pets).some(key=>g.pets?.[key]);
+    if (action==='adopt' && !pet && hasPet && player.playerLevel>=secondPetLevel) price=secondPetPrice;
+    else if (action==='gift' && gifts[step] && (step || !hasPet)) price=gifts[step].price;
+    else if (action==='snack' && pet && !pet.ready) price=snackPrice;
+    else if (action==='switch' && pet && g.companion!==kind) price=0;
+    else return false;
+    if (!(player.cash>=price)) return false;
+    commit(()=>{
+      player.cash-=price;
+      g.pets ??= {};
+      if (action==='gift' || action==='adopt') g.pets[kind]={...pet,stage:step+1,ready:true};
+      if (action==='snack') pet.ready=true;
+      g.companion=kind;
+      deps.updateNetWorth();
+    });
+    return true;
+  }
+  // Crossings happen once. A manual return to either location survives reloads.
+  function voyage() {
+    const level=state.player.playerLevel;
+    if (blocked() || level<16 || !state.farms?.[2]) return null;
+    const g=garden();
+    const leg=level<27?'outbound':'home';
+    if (g.voyage===leg) return null;
+    const returning=g.voyage==='outbound';
+    commit(()=>{
+      if (!state.secondFarmPurchased) {
+        state.secondFarmPurchased=true;
+        openPlots(state.farms[2],patch);
+      }
+      g.voyage=leg;
+    });
+    return leg==='outbound'?2:returning?1:null;
+  }
+  function decorate(id,slot='finish'){
+    if(!Object.hasOwn(shelves,slot))return false;
+    const g=garden(),item=shelves[slot].find(f=>f.id===id);
+    const owner=clothing(slot)?g.pets?.[g.companion]:g;
+    if(blocked() || !(state.player.playerLevel>=shopLevel) || !owner || !item || id===equipped(g,slot))return false;
+    const price=g.finishes?.includes(id)?0:item.price;
+    if(!(state.player.cash>=price))return false;
+    commit(()=>{
+      state.player.cash-=price;
+      if(price)(g.finishes??=[]).push(id);
+      owner[slot]=id;
+      deps.updateNetWorth();
+    });
+    return true;
+  }
+  return { fishing, midnight, enabled, setEnabled, view, plant, merge, water, rest, raid, resolveRaid, scare, deliver, feed, move, careForPet, voyage, decorate };
 }

@@ -1,20 +1,31 @@
+import { installFishing } from './garden_fishing.js?v=153';
+import { installBoutique } from './garden_shop.js?v=151';
 import { getHarvestImagePath } from '../content/resource_paths.js';
 import { playGardenRoll } from './garden_roll.js?v=130';
 import { goldAmount, gardenMoney as money } from './garden_money.js?v=131';
-import { drawLandscape,plantSprite } from './garden_landscape.js?v=130';
-import { playOpening } from './market_opening.js';
-import { startRaid, explodeCrow } from './garden_crow.js?v=130';
-import { growthSprite } from './garden_growth_art.js?v=130';
+import { drawLandscape,plantSprite } from './garden_landscape.js?v=138';
+import { finishes,shopLevel,petStats } from '../content/garden_extras.js?v=151';
+import { launch } from './garden_pet_defense.js';
+import { playOpening } from './market_opening.js?v=146';
+import { startRaid } from './garden_crow.js?v=139';
+import { pixelBlast } from './garden_blast.js';
+import { growthSprite } from './garden_growth_art.js?v=135';
 import { gardenBurst } from './garden_particles.js?v=130';
-import { crowIcon,moonIcon } from './garden_pixels.js?v=130';
+import { pose,pour,flight } from './garden_motion.js?v=153';
+import { createGardenRain } from './garden_rain.js?v=154';
+import { showLedger } from './garden_ledger.js?v=155';
+import { crowIcon,moonIcon } from './garden_pixels.js?v=134';
 import { makeGardenRecord } from './garden_record.js?v=130';
 import { skills, skillAt } from '../sim/garden_unlocks.js';
-import { marketStory } from '../content/garden_story.js?v=130';
-import { patch, tiers, upgrade, gardenDays } from '../sim/garden_board.js?v=130';
-import { el,say,icon,portrait,drawChart,scene,demonstrate,guestPosition } from './garden_display.js?v=130';
-import { playChapter } from './garden_cinema.js?v=130';
-import { installCollection } from './garden_collection.js?v=130';
-import { bindGardenDrag } from './garden_drag.js?v=131';
+import { marketStory } from '../content/garden_story.js?v=150';
+import { patch, tiers, upgrade, gardenDays } from '../sim/garden_board.js?v=154';
+import { el,say,icon,portrait,drawChart,scene,demonstrate,guestPosition } from './garden_display.js?v=153';
+import { playChapter,chooseCompanion,playMidnight } from './garden_cinema.js?v=151';
+import { pets,petLevel } from '../content/garden_pets.js?v=153';
+import { installPets } from './garden_pets.js?v=153';
+import { paintBay } from './garden_ferry.js';
+import { installCollection } from './garden_collection.js?v=151';
+import { bindGardenDrag,markDrop } from './garden_drag.js?v=153';
 
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const bed = i => el('beds').querySelector('[data-plot="' + i + '"]');
@@ -31,15 +42,18 @@ const guestLines = {
 export function createGardenUi(deps) {
   const { state,controller } = deps;
   const root = document.getElementById('garden');
-  let installed = false, model, owner, selected, seed, reaction, selling = false, page = 0;
+  const rain = createGardenRain(el('rain'));
+  let installed = false, model, owner, selected, seed, reaction, petUi, sea, selling = false, page = 0;
   const active = () => installed && controller.enabled();
   const plot = i => model.plots.find(p=>p.index === i);
   const selectedPlot = () => plot(selected);
   const visiblePlots = () => model.plots.filter(p=>bed(p.index)).map(p=>p.index);
+  const slotOf = i => [...el('beds').children].indexOf(bed(i));
   // Selection also drives charts and selling. Only an explicit tap arms a merge.
   let tapSource=null, finishRoll=null, pendingLevel=null, raidDelay=0, morningScene=null, displayedEnergy;
   function marketRoll(roll,done) {
     finishRoll?.();
+    sea.dismissShark();
     // Save the new day synchronously, but leave the last wet field on screen
     // until the roll ends. A skipped animation never replays the day's work.
     const before=model.growing;
@@ -55,29 +69,49 @@ export function createGardenUi(deps) {
       finishRoll=null;
       done();
       render();
+      if(model.aboard && active())sea.visit();
+      const night=active() && controller.midnight();
+      if(night)render();
       const sceneAtDawn=morningScene;
       morningScene=null;
       if (pendingLevel) {
         const level=pendingLevel;
         pendingLevel=null;
         reveal(level);
-      } else if (sceneAtDawn) showScene(sceneAtDawn);
+      } else if(night) wakeUp();
+      else if (sceneAtDawn) showScene(sceneAtDawn);
+      if(night && el('film').open && !el('film').classList.contains('g-midnight')){
+        el('film').addEventListener('close',()=>setTimeout(wakeUp,0),{once:true});
+      }
       if (!active() || reduced) return;
       const changed=before.filter(p=>plot(p.index)?.growth?.daysLeft<p.growth.daysLeft);
       for (const p of changed) {
         const tile=bed(p.index);
-        const crop=tile?.querySelector('.g-plant');
-        crop?.animate([{transform:'scale(.65)'},{transform:'scale(1.1)',offset:.62},{transform:'none'}],
-          {duration:310,easing:'steps(7)'});
+        pose(tile,'grow');
         if (plot(p.index)?.quote) burst(tile,'star',8);
       }
     };
     const timer=setTimeout(()=>{
-      finishRoll=playGardenRoll(el('roll'),roll,{
+      finishRoll=model.aboard?sea.playRoll(finish):playGardenRoll(el('roll'),roll,{
         day:state.player.day, seeds:model.seeds, reduced, sound:deps.sound, finish
       });
     },delay);
     finishRoll=()=>{clearTimeout(timer);finish();};
+  }
+  function wakeUp(){
+    if(model.aboard || model.garden.moonDay!==model.player.day)return;
+    if(el('film').open){
+      el('film').addEventListener('close',()=>setTimeout(wakeUp,0),{once:true});
+      return;
+    }
+    const point=()=>{
+      const i=model.garden.moonPlot;
+      petUi.respond('plant',slotOf(i));
+      burst(bed(i),'star',14);
+      react('awe','Midnight Harvest','Merge the ☾ with its twin!');
+    };
+    if(model.garden.moonEpisode!=null)playMidnight(deps,point);
+    else point();
   }
   const blocked = () => selling || model.busy || !active();
   const burst = (node,kind,count) => {
@@ -88,9 +122,20 @@ export function createGardenUi(deps) {
   const delivery=()=>model.matches.find(p=>p.index===selected) || model.matches[0];
   function celebrate(queue) {
     if (!controller.enabled()) return false;
+    const goals=queue.map(entry=>state.goals?.find(goal=>goal.id===entry.id));
+    const prize=goals.find(g=>g?.reward?.cashBonus) || goals.find(g=>g?.reward?.gardenPrize || g?.reward?.freePurchases);
+    showNotice('★ '+(prize?.message?.replace('Goal complete: ','') || queue[0].title));
+    return true;
+  }
+  function showBonus(wasClaimed,source,price){
+    // A chapter reveal can immediately replace the delivery or sale scene.
+    if(wasClaimed || !state.goalsClaimed?.['steady-expander'])return;
+    const extra=state.goals.find(g=>g.id==='steady-expander')?.reward?.cashBonus;
+    if(extra)showNotice(source+' +'+money(price)+' · Expansion +'+money(extra));
+  }
+  function showNotice(text){
     const notice=el('notice');
-    const bonus=queue.reduce((sum,entry)=>sum+(state.goals?.find(goal=>goal.id===entry.id)?.reward?.cashBonus || 0),0);
-    notice.textContent='★ ' + queue[0].title + (bonus ? '  +' + money(bonus) : '');
+    notice.textContent=text;
     notice.hidden=false;
     burst(notice,'star',10);
     clearTimeout(noticeTimer);
@@ -100,7 +145,6 @@ export function createGardenUi(deps) {
       } else notice.hidden=true;
     }
     noticeTimer=setTimeout(dismiss,2600);
-    return true;
   }
   const clear = () => { tapSource = selected = seed = reaction = null; el('event').hidden = true; };
   const listen = fn => async (...args) => {
@@ -119,6 +163,15 @@ export function createGardenUi(deps) {
     catch (error) { console.error(error); react('wrong','Action stopped','Check your save.'); }
   };
 
+  function crossBay(){
+    const destination=controller.voyage();
+    if(!destination) return;
+    clear();
+    page=0;
+    sea.reset();
+    if(state.activeFarmId!==destination)deps.setActiveFarm(destination);
+    return destination;
+  }
   function reveal(level) {
     if (finishRoll) { pendingLevel=level; return; }
     const item=model.ladder[level-1];
@@ -127,14 +180,19 @@ export function createGardenUi(deps) {
     clear();
     render();
     focusSeed(item.id);
-    playChapter(level,deps,()=>{
+    const reward=()=>{
+      if(level===16 || level===27)crossBay();
       if (level<model.level && marketStory[level]) return reveal(level+1);
       const skill=skillAt(level);
       if (skill) react('champion',skill.name,skill.cue);
       focusSeed(item.id);
-      burst(el('seeds').querySelector('[data-seed="'+item.id+'"]'),'star',14);
+      if(!model.aboard)burst(el('seeds').querySelector('[data-seed="'+item.id+'"]'),'star',14);
       deps.pop(el('girl'),'fx-pop');
       showScene({title:item.name.toUpperCase()+' SEEDS!',mood:'champion',item,packet:true});
+    };
+    playChapter(level,deps,()=>{
+      if(level===petLevel && !model.garden.companion)return chooseCompanion(deps,()=>{render();reward();});
+      reward();
     });
   }
 
@@ -149,6 +207,7 @@ export function createGardenUi(deps) {
     selected = p.index;
     tapSource=arm ? p.quote : null;
     render();
+    if(!deps.reduced())pose(bed(p.index),'pick');
   }
   function plant(id,i) {
     const result=controller.plant(id,i,visiblePlots());
@@ -162,7 +221,8 @@ export function createGardenUi(deps) {
     selected = i;
     deps.sound.play('plant');
     render();
-    deps.pop(bed(i),'fx-pop');
+    petUi.respond('plant',slotOf(i));
+    if(!deps.reduced())pose(bed(i),'plant');
     burst(bed(i),'soil',9);
   }
   function water(indices) {
@@ -171,6 +231,7 @@ export function createGardenUi(deps) {
     const visible = visiblePlots();
     const resting = model.needsRest;
     const morning=model.player.day;
+    const helped=model.garden.helpDay===morning;
     clear();
     const result = resting ? controller.rest(visible) : controller.water(indices,visible);
     if (result==='raid') return defend();
@@ -190,11 +251,24 @@ export function createGardenUi(deps) {
     if (result==='dawn' && !resting && skipped.length && !watched && !ready.length) {
       react('nervous','Ran out of energy',skipped.length+' missed water. They go first today.');
     }
+    if (!resting && result===true) {
+      if(!helped && model.garden.helpDay===morning){
+        react('excited',pets[model.garden.companion].name+' helped!',model.garden.helped+' extra watered!');
+      }
+      const wet=before.find(p=>p.dry && state.gridWateredDay[p.index]===morning);
+      if(wet)petUi.respond('water',slotOf(wet.index));
+    }
     if (!result || deps.reduced()) return;
+    let poured=false;
     if (!resting) for (const p of before) {
-      if (p.dry && indices.includes(p.index) && !skipped.includes(p)) {
-        bed(p.index)?.classList.add('g-splash');
-        burst(bed(p.index),'water',before.length>3 ? 4 : 8);
+      if (p.dry && state.gridWateredDay[p.index]===morning && !skipped.includes(p)) {
+        const tile=bed(p.index);
+        if(!tile)continue;
+        if(!poured)pour(tile);
+        poured=true;
+        pose(tile,'water',125);
+        tile.classList.add('g-splash');
+        burst(tile,'water',before.length>3 ? 4 : 8);
       }
     }
 
@@ -210,11 +284,21 @@ export function createGardenUi(deps) {
     clear();
     deps.refresh();
     selected = b.cellIndex;
+    if(plot(selected).lunar){
+      const name='Lunar '+b.item.name;
+      react('greedy',name,'Moonlight! ×4 sale',money(plot(selected).quote.sellNow));
+      deps.sound.play('merge');
+      petUi.respond('merge');
+      showScene({title:name+' ×4!',mood:'champion',item:b.item,grade,lunar:true});
+      burst(bed(selected),'prism',34);
+      return;
+    }
     const faster=growing.filter(p=>plot(p.index)?.growth?.daysLeft<p.growth.daysLeft);
     const title = cap(grade) + ' ' + b.item.name;
     react('awe',title,faster.length ? 'Compost! −1 day on '+faster.length+(faster.length===1?' plant.':' plants.') : model.plots.length > size ? 'More soil unlocked!' : model.matches.some(p=>p.index===selected)
       ? 'Drag it to ' + model.order.name + '.' : 'Tap to check the market.',money(plot(selected).quote.sellNow));
     deps.sound.play('merge');
+    petUi.respond('merge');
     showScene({title:mergeLines[grade] || title,mood:grade === 'mythic' ? 'champion' : 'excited',item:b.item,grade});
     for (const p of faster) burst(bed(p.index),'heart',6);
     deps.pop(bed(selected),'fx-pop');
@@ -223,23 +307,29 @@ export function createGardenUi(deps) {
   async function sell(q) {
     if (!q || blocked() || plot(q.cellIndex)?.quote?.instanceId !== q.instanceId) return;
     const first = model.garden.firstSale, previousBest = model.garden.best || 0;
+    const expanded=state.goalsClaimed?.['steady-expander'];
     const oldSize = model.plots.length, hadFarm = state.secondFarmPurchased;
     const other = model.plots.find(p=>p.quote?.isProduce && p.index!==q.cellIndex);
     selling = true;
     try {
       await deps.sell(q.cellIndex,el('cash'));
       if (state.gridItems[q.cellIndex]) return;
+      showBonus(expanded,'Sale',q.sellNow);
       clear();
       const unlock = first && !state.player.garden.firstSale;
       const loss = q.profitNow < 0;
       const record = Math.round(q.sellNow * 1000) > previousBest;
-      const milestone = !hadFarm && state.secondFarmPurchased ? 'Farm 2 unlocked!' :
+      const milestone = !hadFarm && state.secondFarmPurchased ? 'Lucky Minnow unlocked!' :
         model.plots.length > oldSize ? 'New plots unlocked!' : '';
       react(loss ? 'wrong' : unlock ? 'welcome' : record ? 'greedy' : 'excited', unlock ? 'Tomato unlocked!' : loss ? 'I PAID THEM?!' : record ? 'New record!' : 'Sold!',
         unlock ? 'Drag a carrot onto its twin.' : milestone || (q.quote.historicalCostUnknown ? 'Sale complete.' :
           (loss ? 'Loss ' : 'Profit ') + money(Math.abs(q.profitNow))), '+' + money(q.sellNow));
-      if (record && !unlock) showScene({title:'I’M LOADED!!!',mood:'champion',rarity:q.rarity,item:q.item});
+      if (record && !unlock) {
+        const title=q.sellNow>=1000?'A MILLION?!':'I’M LOADED!!!';
+        showScene({title,mood:'champion',rarity:q.rarity,item:q.item});
+      }
       burst(bed(q.cellIndex) || el('sell'),'coin',record ? 22 : 14);
+      petUi.respond('sale');
       if (other && !unlock && !model.growing.length) deps.pop(bed(other.index),'fx-pop');
     } finally { selling=false; render(); }
   }
@@ -252,20 +342,65 @@ export function createGardenUi(deps) {
     const guarded=model.garden.protectedThrough>=state.player.day;
     react('champion',guarded ? 'Aye, Captain!' : lines[(model.garden.crows-1)%lines.length],
       guarded ? 'Safe through Day '+model.garden.protectedThrough : q.item.name + ' saved!');
-    explodeCrow(deps.reduced());
+    pixelBlast(deps.reduced());
+  }
+  function inReach(index){
+    const g=model.garden;
+    if(petStats(g.pets?.[g.companion]).level<2)return false;
+    const tile=bed(index)?.getBoundingClientRect(),a=el('buddy').getBoundingClientRect();
+    return tile && Math.hypot(a.x+a.width/2-tile.x-tile.width/2,a.y+a.height/2-tile.y-tile.height/2)<tile.width*1.14;
+  }
+  function patrol(){
+    if(blocked() || finishRoll || controller.raid() || !model.target || !inReach(model.target.index))return;
+    const {index,quote}=model.target,kind=model.garden.companion;
+    const bird=bed(index)?.querySelector('.g-bird');
+    if(!bird || !controller.scare(quote))return;
+    petUi.respond('happy');
+    if(!deps.reduced())launch(kind,bird.getBoundingClientRect());
+    const farm=state.activeFarmId,day=model.player.day;
+    setTimeout(()=>{
+      if(!active() || day!==state.player.day || farm!==state.activeFarmId || finishRoll)return;
+      deps.sound.play('boom');
+      burst(bed(index),'star',16);
+      if(!blocked())react('champion',kind==='dog'?'FETCH THIS!!':'FIRE IN THE HOLE!!',pets[kind].name+' scared the crow away!');
+    },deps.reduced()?0:700);
   }
   function defend() {
     const target=controller.raid();
     if (!target) return;
     el('menu').open=false;
     deps.sound.play('crow');
+    petUi.respond('crow');
     react('angry','HEY. THAT’S MINE!','Tap the crow!');
-    startRaid({reduced:deps.reduced(),resolve(saved){
+    const kind=model.garden.companion;
+    const intercept=()=>inReach(target.cellIndex);
+    startRaid({reduced:deps.reduced(),intercept,resolve(saved){
+      if(!saved && intercept())saved='pet';
+      const armed=saved==='pet' || (!saved && model.garden.pets?.[kind]?.ready && petStats(model.garden.pets[kind]).level>=2);
       raidDelay=saved ? (deps.reduced()?250:1200) : 1500;
+      if(armed && !deps.reduced())raidDelay=2000;
       let crop;
-      try { crop=controller.resolveRaid(target,saved); }
+      try { crop=controller.resolveRaid(target,!!saved); }
       finally { raidDelay=0; }
       if (!crop) return render();
+      if(armed){
+        clear();
+        petUi.respond('happy');
+        react('champion','OMG!!','You saved my '+crop.item.name+'! Thank you, '+pets[kind].name+'!');
+        if(!deps.reduced()){
+          launch(kind);
+          setTimeout(()=>{deps.sound.play('boom');pixelBlast(false);},700);
+        }
+        return;
+      }
+      if (crop.rescuer) {
+        const pet=pets[crop.rescuer];
+        clear();
+        petUi.rescue(bed(crop.cellIndex));
+        burst(bed(crop.cellIndex) || el('buddy'),'heart',12);
+        deps.sound.play('merge');
+        return react('excited',pet.sound+' '+pet.name+' saved it!',crop.item.name+' is safe!');
+      }
       if (saved) return kaboom(crop);
       clear();
       react('angry','HE TOOK MY '+crop.item.name.toUpperCase()+'!', 'Your cash is safe.', '−' + money(crop.sellNow));
@@ -273,6 +408,8 @@ export function createGardenUi(deps) {
     }});
   }
   function deliver(q) {
+    const origin=q && bed(q.cellIndex)?.getBoundingClientRect();
+    const expanded=state.goalsClaimed?.['steady-expander'];
     const guest = controller.deliver(q);
     if (!guest) {
       const {order,seeds}=model;
@@ -291,10 +428,13 @@ export function createGardenUi(deps) {
     deps.sound.play('sale');
     react('excited',guest.name + ' ♥',guest.energyGained ? 'Soup! +'+deps.formatEnergyValue(guest.energyGained)+' energy' : 'Two growth boosts!', '+' + money(guest.price));
     burst(el('order'),'coin',14);
+    petUi.respond('sale');
     const round=Math.floor((model.garden.deliveries-1)/3);
-    showScene({title:guestLines[guest.name][round%3],guest:guest.name,item:q.item,rarity:q.rarity});
+    showScene({title:guestLines[guest.name][round%3],guest:guest.name,item:q.item,rarity:q.rarity,payout:guest.price,origin});
+    showBonus(expanded,guest.name,guest.price);
   }
   function moveCrop(q,dest) {
+    const send=deps.reduced()?null:flight(bed(q.cellIndex));
     if (!controller.move(q,dest.index)) {
       const cue=model.level<skills.cart.level ? 'Handcart at Lv '+skills.cart.level : 'One ride per day.';
       return react('nervous','Need a lift?',cue);
@@ -305,7 +445,8 @@ export function createGardenUi(deps) {
     const moved=plot(dest.index);
     react('excited','Special delivery!',moved.light>1 ? 'Lantern price ×'+moved.light : 'Cart back tomorrow.',money(moved.quote.sellNow));
     deps.sound.play('plant');
-    deps.pop(bed(dest.index),'fx-pop');
+    send?.(bed(dest.index));
+    if(!deps.reduced())pose(bed(dest.index),'merge',335);
     burst(bed(dest.index),moved.light>1?'star':'soil',10);
   }
   function tapPlot(p) {
@@ -320,6 +461,13 @@ export function createGardenUi(deps) {
     if (!p.growth && !p.quote) return react('hello',p.item.name,'Already placed here.');
     if (selected === p.index && !reaction) { clear(); render(); return; }
     inspect(p,true);
+  }
+  function landscape(cells){
+    const finish=finishes.find(f=>f.id===model.garden.finish);
+    drawLandscape(el('land'),cells,model.level,model.aboard,!!model.garden.companion,finish,model.garden);
+    const bar=el('progress').parentElement;
+    bar.style.background=finish && finish.price?'linear-gradient(90deg,'+finish.trim+','+finish.wood+')':'';
+    el('paint').hidden=model.level<shopLevel;
   }
   function drawField() {
     const beds = el('beds');
@@ -338,6 +486,9 @@ export function createGardenUi(deps) {
       const { item, growth, quote } = p;
       const b = btn('');
       b.dataset.plot = index;
+      const lucky=model.garden.moonDay===model.player.day && model.garden.moonPlot===index && !!quote && !p.lunar;
+      b.classList.toggle('g-moon-spot',lucky);
+      b.classList.toggle('g-lunar',p.lunar);
       b.disabled = model.busy;
       b.setAttribute('aria-pressed',String(selected===index));
       if (item) {
@@ -348,13 +499,14 @@ export function createGardenUi(deps) {
           b.append(growthSprite(item.id,stage));
         } else {
           const img = icon(getHarvestImagePath(item));
-          b.append(img,plantSprite(img,quote?.isProduce ? quote.rarity : null));
+          b.dataset.crop=item.id;
+          b.append(img,plantSprite(img,quote?.isProduce ? quote.rarity : null,item.id));
         }
         b.dataset.kind = quote ? 'ripe' : p.dry ? 'dry' : 'wet';
         const mark = document.createElement('span');
         if (quote) {
           b.dataset.grade = quote.rarity;
-          mark.textContent = quote.isProduce ? cap(quote.rarity) : 'Meal';
+          mark.textContent = (lucky?'☾ ':p.lunar?'☾ ×4 ':'')+(quote.isProduce ? cap(quote.rarity) : 'Meal');
           if (p.risk && !controller.raid()) {
             const bird = icon(crowIcon);
             bird.className = 'g-bird';
@@ -386,7 +538,7 @@ export function createGardenUi(deps) {
       });
       return b;
     });
-    drawLandscape(el('land'),pages[page].map(plot),model.level);
+    landscape(pages[page].map(plot));
     if (!model.plots.length) {
       const b = btn('Open plot · ' + money(deps.slotCost()));
       b.onclick = listen(()=>deps.buyPlot(24));
@@ -399,6 +551,7 @@ export function createGardenUi(deps) {
   // Shortcuts stay put when the farm redraws. The plot picker always has the full list.
   let shortcut;
   function focusSeed(id) {
+    if(model.aboard)return;
     if (id!==model.seeds[0]?.item.id) shortcut=id;
     drawTray();
   }
@@ -416,7 +569,7 @@ export function createGardenUi(deps) {
       const b=btn('');
       const price=document.createElement('b'), time=document.createElement('small');
       const days=daysFor(item);
-      price.textContent=cost ? money(cost) : 'Free';
+      price.textContent=seedLabel(item,cost);
       time.textContent=days+(days===1?' day':' days');
       b.disabled=cost>model.player.cash || model.player.energy<1;
       b.append(item.name,icon(getHarvestImagePath(item)),price,time);
@@ -429,6 +582,12 @@ export function createGardenUi(deps) {
     }));
     picker.showModal();
     options.scrollTop=0;
+  }
+  function seedLabel(item,cost){
+    return cost || (item.id===4 && !firstCarrot()) ? money(cost) : 'Free';
+  }
+  function firstCarrot(){
+    return !!model.garden.firstSale && model.plots.length===1 && !model.plots[0].item;
   }
   function drawTray() {
     const tray = el('seeds');
@@ -459,7 +618,7 @@ export function createGardenUi(deps) {
       b.title=item.name+' · '+daysFor(item)+' days';
       b.setAttribute('aria-pressed',String(seed===item.id));
       b.disabled=model.busy || cost>model.player.cash || model.player.energy<1;
-      b.lastChild.textContent=cost ? money(cost) : 'Free';
+      b.lastChild.textContent=seedLabel(item,cost);
     });
     el('water').disabled = (!model.growing.length && !model.needsRest) || model.busy;
     el('water').classList.toggle('g-resting',model.needsRest);
@@ -472,12 +631,12 @@ export function createGardenUi(deps) {
     el('food').hidden=!crop?.canFeed || model.busy || !!seed;
     if (!el('food').hidden) {
       say('food','Grow 1 day faster');
-      el('food').title=crop.item.name+' · '+model.garden.food+' boosts left';
+      el('food').title=crop.item.name+' · '+model.garden.food+(model.garden.food===1?' boost left':' boosts left');
     }
     el('book').hidden = !model.seeds.length;
-    say('book',model.garden.trophy ? '★ Story & crops' : 'Story & crops');
 
     el('actions').hidden = [...el('actions').children].every(n=>n.hidden);
+    el('order').disabled=false;
     const guest = model.order;
     el('order').hidden = !!model.garden.firstSale || !guest;
     if (guest) {
@@ -491,6 +650,10 @@ export function createGardenUi(deps) {
     }
   }
   function display() {
+    if(model.aboard){
+      root.classList.remove('g-first','g-ready-crop');
+      return stats(sea.display());
+    }
     const {garden:g,player,plots,growing} = model;
     const p = selectedPlot();
     const q = p?.quote;
@@ -510,13 +673,16 @@ export function createGardenUi(deps) {
       cue=target ? daysFor(item)+' days · Tap soil.' : 'No open soil here.';
     } else if (q) {
       label = (q.isProduce ? cap(q.rarity)+' ' : '') + p.item.name;
+      if(p.lunar)label='☾ '+label;
       amount = money(q.sellNow);
       const delta = chart ? drawChart(state,p) : 0;
-      mood = p.risk ? 'nervous' : delta < 0 ? 'wrong' : p.holds ? 'greedy' : 'analyst';
+      mood = p.risk ? 'nervous' : delta < 0 ? 'wrong' : delta>q.sellNow*.2 ? 'awe' : p.holds ? 'greedy' : 'analyst';
       const change = Math.abs(delta) < .0005 ? '' : (delta>0?'▲ ':'▼ ') + money(Math.abs(delta)) + '  ';
       cue = q.isProduce ? change + 'Sell or wait?' : 'Ready to sell.';
       if (p.light>1 && q.isProduce) cue='Lantern sale ×'+p.light+'!';
       else if (q.isProduce && model.canMove && plots.some(t=>!t.item && bed(t.index))) cue='Move to empty soil or sell.';
+      if(q.isProduce && q.buyPrice>0 && !q.quote.historicalCostUnknown)
+        cue=change+(q.profitNow<0?'Loss ':'Profit ')+money(Math.abs(q.profitNow));
       if (plots.some(other=>upgrade(q,other.quote))) cue=tapSource ? 'Tap its twin to merge.' : 'Drag onto its twin.';
     } else if (lesson && !growing.length) {
       mood='welcome'; label='Bea’s gift'; cue='Drag one carrot onto the other.';
@@ -543,6 +709,14 @@ export function createGardenUi(deps) {
     } else if (player.energy < 1) {
       mood='nervous';label='My arms are jelly.';cue='Rest for a day.';
     }
+    if(!reaction && !seed && model.garden.moonDay===player.day){
+      const lucky=plot(model.garden.moonPlot);
+      if(lucky?.quote && !lucky.lunar && plots.some(t=>upgrade(t.quote,lucky.quote)) && (!q || q===lucky.quote || upgrade(q,lucky.quote))){
+        if(!q)label='Midnight Harvest';
+        cue='Merge the ☾ with its twin!';
+      }
+    }
+    if(p?.lunar && q && !reaction)cue='Lunar ×4 · '+(p.light>1?'Lantern ×'+p.light:'Sell or wait?');
     if (model.target && bed(model.target.index) && !controller.raid() && !seed) {
       cue = model.target.risk + '% raid · Tap the crow!';
     }
@@ -556,12 +730,16 @@ export function createGardenUi(deps) {
       from=bed(p.index); to=el('order');
     }
     root.classList.toggle('g-ready-crop',!!first && !!ripe && !q);
-    root.classList.toggle('g-first',!!first && plots.length === 1);
+    root.classList.toggle('g-first',firstCarrot());
     demonstrate(from,to,deps.reduced());
     portrait(el('girl'),mood);
     say('label',label);
     say('pot',amount);
     say('cue',cue);
+    stats(mood);
+  }
+  function stats(mood){
+    const {player}=model;
     const balance=goldAmount(player.cash);
     say('gold',balance);
     el('cash').style.setProperty('--chars',balance.length+2);
@@ -587,8 +765,10 @@ export function createGardenUi(deps) {
     if (!installed) return;
     const on = active();
     document.body.classList.toggle('garden-mode',on);
+    el('bay').hidden=!on || state.activeFarmId!==2;
+    if (!el('bay').hidden && el('bay').width!==400)paintBay(el('bay'));
     root.hidden = !on;
-    if (!on) return;
+    if (!on) return rain(false);
     model=controller.view();
     if (finishRoll && !raidDelay) return;
     for (const id of ['menu','actions','order']) el(id).inert=!!controller.raid();
@@ -597,23 +777,51 @@ export function createGardenUi(deps) {
     say('record','Best payout ' + money((g.best || 0)/1000) + ' · Lost ' + money((g.biggestLoss || 0)/1000));
     el('card').disabled = el('copy').disabled = !g.best && !g.biggestLoss;
     el('switch').hidden = !state.secondFarmPurchased;
-    say('switch','Go to Farm ' + (state.activeFarmId===1 ? 2 : 1));
-    const goal=!g.expanded ? 'More plots at 10,000 G' : !state.secondFarmPurchased ? 'Second field at 1,000,000 G' : '';
+    say('switch',model.aboard?'Return to the garden':'Board the Lucky Minnow');
+    const goal=!g.expanded ? 'More plots at 150 G' : !state.secondFarmPurchased ? 'Fishing at Lv 16' :
+      model.aboard?'Bait nets daily. Rest to haul. Merge matching fish.':'Garden · Switch anytime. Crops wait for you.';
     say('milestone',goal);
     el('milestone').hidden=!goal;
     el('sound').hidden=document.getElementById('farm-sounds').hidden;
     el('sound').setAttribute('aria-pressed',String(deps.sound.isEnabled()));
-    drawField();
-    drawTray();
+    say('book',(g.trophy?'★ ':'')+'Story & collection');
+    root.classList.toggle('g-midnight',!model.aboard && g.moonDay===player.day);
+    root.classList.toggle('g-fishing',model.aboard);
+    el('beds').ariaLabel=model.aboard?'Fishing nets':'Farm plots';
+    el('seeds').ariaLabel=model.aboard?'Bait':'Quick planting';
+    if(model.aboard){landscape([]);sea.draw(model);}
+    else {drawField();drawTray();}
+    rain(state.weather?.id==='rain',el('land').height,deps.reduced());
+    petUi.render(model);
     display();
   }
 
   function install(fresh) {
     if (!controller.enabled() || !state.player.garden) controller.setEnabled(true);
     installed=true;
+    petUi=installPets(deps,listen,(kind,action)=>{
+      clear();
+      const pet=pets[kind];
+      react('excited',pet.sound,action==='snack' ? pet.name+' is on watch!' : pet.name+' joined you!');
+      petUi.respond(action==='snack'?'eat':'happy');
+      burst(el('buddy'),'heart',10);
+    },burst,patrol);
+    sea=installFishing(deps,listen,render,burst,petUi);
     el('event').onclick=()=>{ el('event').hidden=true; };
     window.addEventListener('resize',()=>{ if (active() && model && !finishRoll) display(); });
-    el('switch').onclick=listen(()=>{clear();page=0;el('menu').open=false;deps.setActiveFarm(state.activeFarmId===1 ? 2 : 1);});
+    el('ledger').onclick=listen(()=>{
+      el('menu').open=false;
+      showLedger(state);
+    });
+    el('reset').onclick=listen(()=>{
+      el('menu').open=false;
+      deps.restartGarden();
+    });
+    el('switch').onclick=listen(()=>{
+      clear();sea.reset();page=0;el('menu').open=false;
+      deps.setActiveFarm(state.activeFarmId===1 ? 2 : 1);
+      if(!model.aboard)react('hello','Back on land!','Your nets can wait.');
+    });
     for (const [id,step] of [['prev',-1],['next',1]]) el(id).onclick=listen(()=>{clear();page+=step;render();});
     el('cancel').onclick=()=>el('picker').close();
     el('picker').onclick=e=>{
@@ -622,11 +830,13 @@ export function createGardenUi(deps) {
       if (e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom) e.currentTarget.close();
     };
     el('water').onclick=listen(()=>{
+      if(model.aboard)return sea.rest();
       // Last-watered first, so a short energy bar cannot starve the final row.
       const age=i=>state.gridWateredDay[i] ?? 0;
       water(model.growing.map(p=>p.index).sort((a,b)=>age(a)-age(b)));
     });
     el('sell').onclick=listen(()=>{
+      if(model.aboard)return sea.sell();
       const p=selectedPlot() || model.plots.find(p=>p.quote);
       if (p?.quote && selected===p.index) return sell(p.quote);
       if (p?.quote) inspect(p);
@@ -637,41 +847,52 @@ export function createGardenUi(deps) {
       const target=selectedPlot();
       if (!target || !controller.feed(target.index)) return react('seedling','Plant food','Use with 2+ days left.');
       deps.refresh();
-      react('seedling','NOM NOM NOM',target.item.name+' · '+plot(target.index).growth.daysLeft+'d left');
+      const days=plot(target.index).growth.daysLeft;
+      react('seedling','GROWTH BOOST!',target.item.name+' · '+days+(days===1?' day left':' days left'));
+      if(!deps.reduced())pose(bed(target.index),'grow');
       burst(bed(target.index),'heart',7);
     });
     el('order').onclick=listen(()=>{
+      if(model.aboard)return sea.fill();
       deliver(delivery()?.quote);
     });
     installCollection(()=>model,()=>seed,deps);
+    installBoutique(deps,listen,()=>model,render);
     bindGardenDrag(root,{
-      cancel:()=>{drawTray();display();},
+      cancel:render,
       start(node) {
         if (finishRoll || blocked()) return;
-        if (node===el('water')) return model.needsRest ? null : {type:'water'};
+        if(model.aboard)return sea.start(node);
+        if (node===el('water')) return model.needsRest ? null : {type:'water',limit:model.waterCount};
         if (node.dataset.seed) return {type:'seed',id:+node.dataset.seed};
         const q=plot(+node.dataset.plot)?.quote;
         if (q) return {type:'crop',q};
       },
       hint(action) {
+        if(model.aboard)return sea.hint(action);
         el('event').hidden=true;
         tapSource=null;
         const targets = model.plots.filter(p => action.type==='water' ? p.dry :
           action.type==='seed' ? !p.item : upgrade(action.q,p.quote));
-        for (const p of targets) bed(p.index)?.classList.add('g-match');
+        for (const p of targets) {
+          if (action.q) markDrop(bed(p.index),'merge','↑ '+cap(upgrade(action.q,p.quote)));
+          else if (action.type==='water') markDrop(bed(p.index),'water','Water');
+          else markDrop(bed(p.index),'plant','Plant');
+        }
         const cart=action.q?.isProduce && model.canMove && model.plots.some(p=>!p.item && bed(p.index));
-        if (cart) for (const p of model.plots) if (!p.item) bed(p.index)?.classList.add('g-match');
+        if (cart) for (const p of model.plots) if (!p.item) markDrop(bed(p.index),'move','Move');
         const wanted = action.q && model.matches.some(p=>p.index===action.q.cellIndex);
         if (wanted) {
-          el('order').classList.add('g-match');
+          markDrop(el('order'),'give','Deliver');
           const match=model.matches.find(p=>p.index===action.q.cellIndex);
           say('reward','Deliver +'+money(match.payout));
         }
-        if (action.q) el('sell').classList.add('g-match');
+        if (action.q) markDrop(el('sell'),'sell','+'+money(action.q.sellNow));
         say('cue',action.type==='water' ? 'Sweep dry plants.' : action.type==='seed' ? 'Drop on soil.'
           : wanted ? 'Deliver to ' + model.order.name + ' or sell.' : targets.length ? 'Drop on its twin to merge.' : cart ? 'Empty soil to move. Sell for G.' : 'Drop on Sell.');
       },
       drop:listen((action,node,indices)=>{
+        if(model.aboard)return sea.drop(action,node);
         if (action.type==='water' && indices.length) return water(indices);
         if (node?.dataset.plot) {
           const dest=plot(+node.dataset.plot);
@@ -706,11 +927,10 @@ export function createGardenUi(deps) {
     };
     render();
     if (active() && controller.raid()) defend();
-    else playOpening({
-      root,first:fresh && active(),reduced:deps.reduced(),
-      speak(mood,label,cue) { reaction={mood,label,cue,amount:''}; display(); },
-      finish() { reaction=null; display(); },boom:()=>deps.sound.play('boom')
-    });
+    else if(active() && crossBay()===2)render();
+    else if(active() && model.level>=petLevel && !model.garden.companion)chooseCompanion(deps,render);
+    else if(active() && controller.midnight()){render();wakeUp();}
+    else playOpening(fresh && active(),playChapter,deps,()=>{clear();render();});
   }
   return {install,render,active,celebrate,marketRoll};
 }
