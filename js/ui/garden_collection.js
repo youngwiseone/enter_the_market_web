@@ -1,14 +1,14 @@
-import { el,icon,say } from './garden_display.js?v=145';
+import { el,icon,say } from './garden_display.js?v=157';
 import { plantSprite } from './garden_landscape.js?v=138';
-import { marketStory } from '../content/garden_story.js?v=146';
+import { marketStory } from '../content/garden_story.js?v=157';
 import { getHarvestImagePath } from '../content/resource_paths.js';
 import { tiers,mergeRates } from '../sim/garden_board.js?v=151';
-import { species,baits,fishingLog } from '../sim/garden_fishing.js?v=151';
+import { species,baits,fishingLog } from '../sim/garden_fishing.js?v=156';
 import { seaIcon,netSprite } from './garden_fishing_art.js?v=141';
-import { skillAt } from '../sim/garden_unlocks.js';
-import { playChapter } from './garden_cinema.js?v=151';
+import { skillAt } from '../sim/garden_unlocks.js?v=157';
+import { playChapter } from './garden_cinema.js?v=157';
 
-export function installCollection(view,chosenSeed,deps) {
+export function installCollection(view,chosenSeed,deps,guide) {
   let page=0,fishing=false,log;
   const album=el('album'),index=el('index');
   const cap=s=>s[0].toUpperCase()+s.slice(1);
@@ -92,7 +92,8 @@ export function installCollection(view,chosenSeed,deps) {
   el('fish-tab').onclick=()=>section(true);
   el('book').onclick=()=>{
     el('menu').open=false;
-    section(view().aboard);
+    section(guide.key('book')==='fish' || view().aboard);
     album.showModal();
+    guide.visit('book');
   };
 }

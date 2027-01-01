@@ -1,10 +1,10 @@
 import { cropLadder } from './js/sim/garden_board.js?v=154';
-import { createGardenController } from './js/controllers/garden_controller.js?v=155';
-import { createGardenUi } from './js/ui/garden.js?v=155';
+import { createGardenController } from './js/controllers/garden_controller.js?v=158';
+import { createGardenUi } from './js/ui/garden.js?v=158';
 import { isFreshStorage, SAVE_EVIDENCE_KEYS } from './js/state/opening_state.js';
 import { createPersonalDesktop } from './js/ui/personal_desktop.js?v=110';
 import { createTradingNotebookUI } from './js/ui/trading_notebook_ui.js';
-import { createFarmSound, FARM_SOUND_KEY } from './js/fx/farm_sound.js?v=133';
+import { createFarmSound, FARM_SOUND_KEY } from './js/fx/farm_sound.js?v=157';
 import { getWateringCanTilesPerEnergy } from './js/controllers/watering_infrastructure.js?v=130';
 import { createCookingController } from './js/controllers/cooking_controller.js?v=90';
 import { createCookingChapterUi } from './js/ui/cooking_chapter_ui.js?v=155';
@@ -41,7 +41,7 @@ import { playQueuedSprinklerDawnFxAction } from './js/ui/sprinkler_fx_controller
 import { createCropReadyFx } from './js/ui/crop_ready_fx.js?v=102';
 import { getMiningWeatherReadout } from './js/sim/farm_weather.js';
 import { mineGridTileAction, waterGridTileAction } from './js/controllers/farm_actions.js?v=130';
-import { nextDayAction } from './js/controllers/day_controller.js?v=151';
+import { nextDayAction } from './js/controllers/day_controller.js?v=156';
 import { createDayEconomyController } from './js/controllers/day_economy_controller.js?v=155';
 import { createDayMarketRuntimeController } from './js/controllers/day_market_runtime_controller.js';
 import { createGrowthRuntimeController } from './js/controllers/growth_runtime_controller.js?v=153';
@@ -64,7 +64,7 @@ import {
   getGridIndexFromPointerEventAction,
   selectGridCellAction,
   selectShopItemAction
-} from './js/controllers/grid_interaction_controller.js?v=153';
+} from './js/controllers/grid_interaction_controller.js?v=157';
 import { createFarmPointerRuntimeController } from './js/controllers/farm_pointer_runtime_controller.js?v=99';
 import { createFarmUiRuntimeController } from './js/controllers/farm_ui_runtime_controller.js';
 import { createGameplayRuntimeController } from './js/controllers/gameplay_runtime_controller.js?v=130';
@@ -119,13 +119,13 @@ import {
   isToolUnlockedAction,
   roundEnergyValueAction,
   updateNetWorthAction
-} from './js/controllers/player_progress_controller.js?v=151';
+} from './js/controllers/player_progress_controller.js?v=156';
 import { resetGameAction } from './js/controllers/reset_controller.js';
 import {
   harvestPlantAction,
   sellBulkSelectedGridItemsAction,
   sellSelectedGridItemAction
-} from './js/controllers/harvest_controller.js?v=153';
+} from './js/controllers/harvest_controller.js?v=158';
 import {
   applyShopEntryPriceRecoveryStepAction,
   ensureShopEntryMarketFieldsAction,

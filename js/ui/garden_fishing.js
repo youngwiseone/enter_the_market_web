@@ -1,7 +1,7 @@
-import { baits,species,twins,fishValue,fishHistory,fishingLog } from '../sim/garden_fishing.js?v=151';
+import { baits,species,twins,fishValue,fishHistory,fishingLog } from '../sim/garden_fishing.js?v=156';
 import { tiers } from '../sim/garden_board.js?v=151';
 import { installShark } from './garden_shark.js?v=141';
-import { el,say,icon,demonstrate,portrait,drawPriceChart } from './garden_display.js?v=145';
+import { el,say,icon,demonstrate,portrait,drawPriceChart } from './garden_display.js?v=157';
 import { gardenMoney as money } from './garden_money.js?v=131';
 import { moonIcon } from './garden_pixels.js?v=134';
 import { getQuickRollPreference } from './daily_roll_modal.js';
@@ -149,7 +149,9 @@ export function installFishing(deps,listen,render,burst,petUi){
       b.dataset.seed=purchase?'':'bait'+i;
       b.title=locked?'Catch '+bait.unlock+' fish to unlock '+bait.name:odds(bait)+' on a catch';
       b.classList.toggle('g-locked-bait',locked);
-      b.lastChild.textContent=locked?total+'/'+bait.unlock+(choices.length===4?'':' fish'):purchase?'Buy '+bait.license+'k':price(bait.cost);
+      b.lastChild.textContent=locked?total+'/'+bait.unlock+(choices.length===4 || total>=100?'':' fish'):purchase?'Buy '+bait.license+'k':price(bait.cost);
+      b.ariaLabel=locked?bait.name+' · '+total+' of '+bait.unlock+' fish caught':
+        bait.name+' · '+(purchase?'License '+money(bait.license)+' · ':'')+price(bait.cost)+' per net · '+odds(bait);
       b.setAttribute('aria-pressed',String(chosen===i));
     });
     const rest=el('water');

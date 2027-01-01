@@ -70,10 +70,11 @@ export function clampPlayerLevelAction(levelRaw, playerLevelCap) {
 
 export function getXpToNextLevelAction(levelRaw, clampPlayerLevel) {
   const level = clampPlayerLevel(levelRaw);
-  // Give the opening crops time to sell. Keep late harvests meaningful.
+  // Leave the opening lessons alone. Allow more harvests between orders
+  // and boarding, then taper back into the original late-game curve.
   if(level<=5)return [30,42,50,56,60][level-1];
-  if(level<=16)return 60+level-6;
-  return Math.round(70*1.085**(level-16));
+  if(level<16)return 60+3*(level-5);
+  return Math.round(Math.max(93*1.06**(level-16),70*1.085**(level-16)));
 }
 
 export function roundEnergyValueAction(valueRaw) {

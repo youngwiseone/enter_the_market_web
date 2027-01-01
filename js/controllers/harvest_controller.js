@@ -1,7 +1,7 @@
-import { getGridCellSellSnapshotAction } from './grid_interaction_controller.js?v=150';
+import { getGridCellSellSnapshotAction } from './grid_interaction_controller.js?v=157';
 import { recordTradingChallengeSale } from '../state/trading_challenge.js';
 import { emitSellFxAction } from './sell_fx_controller.js';
-import { runSellSequenceAction } from './sell_sequence_controller.js?v=153';
+import { runSellSequenceAction } from './sell_sequence_controller.js?v=158';
 import { isProduceItem } from '../content/item_types.js';
 import { recordGardenSale } from '../state/garden_bonus.js?v=150';
 
@@ -166,7 +166,7 @@ function settleSaleRewards(deps, { cell, cropMeta, isProduce, saleValue, buyPric
     // still earns enough XP to reach level two, exactly once.
     const toSecond = firstCarrot && state.player.playerLevel===1
       ? deps.getXpToNextLevel(1)-state.player.playerXp : 0;
-    awardPlayerXp(Math.max(xpRewards.harvest,toSecond));
+    if(!cropMeta?.luckyDip)awardPlayerXp(Math.max(xpRewards.harvest,toSecond));
   }
   updateNetWorth();
   evaluateGoals();

@@ -1,4 +1,4 @@
-import { newFishery,baits,fishValue,twins,recordFish,fishingLog } from '../sim/garden_fishing.js?v=151';
+import { newFishery,baits,fishValue,twins,recordFish,fishingLog } from '../sim/garden_fishing.js?v=156';
 import { recordLedgerSale } from '../state/sales_ledger.js?v=155';
 
 export function createFishingController(deps,blocked,settle){

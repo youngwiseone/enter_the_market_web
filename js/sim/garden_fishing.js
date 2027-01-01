@@ -2,20 +2,20 @@ import { tiers,mergeRates } from './garden_board.js?v=136';
 
 // Grade chances are cumulative percentages of successful bites.
 export const baits=[
-  {name:'Worm',unlock:0,cost:0,bite:60,uncommon:18,rare:3,epic:0},
-  {name:'Shrimp',unlock:15,cost:2,bite:82,uncommon:44,rare:16,epic:1},
-  {name:'Squid',unlock:75,cost:8,bite:96,uncommon:74,rare:42,epic:4},
-  {name:'Prism',unlock:150,license:600,cost:18,bite:100,uncommon:92,rare:60,epic:7}
+  {name:'Worm',unlock:0,cost:0,bite:30,uncommon:18,rare:3,epic:0},
+  {name:'Shrimp',unlock:50,cost:10,bite:60,uncommon:85,rare:45,epic:3},
+  {name:'Squid',unlock:500,cost:19,bite:80,uncommon:90,rare:60,epic:6},
+  {name:'Prism',unlock:750,license:600,cost:30,bite:100,uncommon:95,rare:68,epic:7}
 ];
 // Stable fish IDs. Each column totals 100% of the catches on that bait.
 export const species=[
-  {name:'Mackerel',base:1.1,chance:[28,25,22,18]},
-  {name:'Clownfish',base:1.54,chance:[26,23,20,18]},
-  {name:'Puffer',base:1.98,chance:[20,19,19,18]},
-  {name:'Sailfish',base:2.64,chance:[15,15,15,14]},
-  {name:'Sunfish',base:3.96,chance:[10,7,8,9],prize:"toads",gift:"Toadstools"},
-  {name:'Ribbon Eel',base:6.38,chance:[1,9,7,8],prize:"sailor",gift:"Captain hat"},
-  {name:'Lanternjaw',base:11.22,chance:[0,2,8.5,8],prize:"lagoon",gift:"Sea glass paint"},
+  {name:'Mackerel',base:1.1,chance:[28,12,10,10]},
+  {name:'Clownfish',base:1.54,chance:[26,8,8,8]},
+  {name:'Puffer',base:1.98,chance:[20,14,12,12]},
+  {name:'Sailfish',base:2.64,chance:[15,18,18,18]},
+  {name:'Sunfish',base:3.96,chance:[10,24,22,21],prize:"toads",gift:"Toadstools"},
+  {name:'Ribbon Eel',base:6.38,chance:[1,18,19,16],prize:"sailor",gift:"Captain hat"},
+  {name:'Lanternjaw',base:11.22,chance:[0,6,10.5,8],prize:"lagoon",gift:"Sea glass paint"},
   {name:'Comet Koi',base:22,chance:[0,0,.5,7],prize:"moon",gift:"Midnight arcade paint"}
 ];
 

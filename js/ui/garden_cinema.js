@@ -1,10 +1,11 @@
 import { seaIcon,netLesson } from './garden_fishing_art.js?v=141';
-import { marketStory,midnightScenes } from '../content/garden_story.js?v=146';
+import { marketStory,midnightScenes } from '../content/garden_story.js?v=157';
 import { adventure } from '../content/garden_extras.js?v=151';
 import { prop as drawProp } from './garden_pet_defense.js';
-import { skillAt } from '../sim/garden_unlocks.js';
-import { paintStage } from './garden_stage.js?v=146';
-import { el, portrait, guestPosition, icon } from './garden_display.js?v=145';
+import { skillAt } from '../sim/garden_unlocks.js?v=157';
+import { paintStage } from './garden_stage.js?v=157';
+import { merchant,bag } from './garden_dip_art.js?v=157';
+import { el, portrait, guestPosition, icon } from './garden_display.js?v=157';
 import { crowIcon } from './garden_pixels.js?v=130';
 import { petChapter,pets,petLevel } from '../content/garden_pets.js?v=151';
 import { drawPet } from './garden_pet_art.js?v=137';
@@ -33,6 +34,15 @@ function playScene(chapter,level,{sound,reduced,state},onFinish,pet) {
   const lesson=chapter.prop==='nets'?netLesson():null;
   const paint=()=>{
     paintStage(ctx,chapter,level,shot,tick);
+    if(chapter.prop==='dip'){
+      const leaving=shot===last;
+      ctx.save();
+      ctx.translate(0,Math.round(Math.sin(tick*.6))*2);
+      ctx.scale(2,2);
+      merchant(ctx,leaving?68:65,leaving?26:32,0,leaving?tick:-1);
+      if(shot && !leaving)bag(ctx,46,36,1,1,shot===1?-.12:0);
+      ctx.restore();
+    }
     if(lesson && shot===2)lesson(ctx,reduced()?10:tick);
     if(pet){
       ctx.save();
@@ -89,7 +99,10 @@ function playScene(chapter,level,{sound,reduced,state},onFinish,pet) {
     insert.style.right=actor==='Crow' && pet?'58%':'';
     insert.style.width=actor==='Crow' && pet?'32%':'';
     insert.classList.remove('g-blown-away','g-broccoli');
-    if(actor==='Crow' || chapter.prop==='crow' || (prize && skill.prop==='crow') || (level===8 && !shot)) insert.append(icon(crowIcon));
+    insert.classList.toggle('g-dip-tomato',chapter.prop==='dip' && !shot);
+    if(chapter.prop==='dip'){
+      if(!shot)insert.append(icon('resources/items/produce/tomato.png'));
+    }else if(actor==='Crow' || chapter.prop==='crow' || (prize && skill.prop==='crow')) insert.append(icon(crowIcon));
     else if(chapter.prop==='nets' && shot<2)insert.append(icon(seaIcon(shot?{bait:0}:{fish:1,grade:0})));
     else if(chapter.prop==='catch'){
       if(shot===2)insert.append(icon(seaIcon({fish:2,grade:1})),icon(seaIcon({fish:2,grade:1})));

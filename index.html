@@ -3501,7 +3501,7 @@
     <link rel="stylesheet" href="css/workspace.css?v=92">
     <link rel="preload" as="image" href="resources/profiles/garden_faces.png">
     <link rel="stylesheet" href="css/field98.css?v=110">
-    <link rel="stylesheet" href="css/garden.css?v=155">
+    <link rel="stylesheet" href="css/garden.css?v=158">
     <style>
         /* Keyboard focus is separate from crop selection and tool overlays. */
         #grid .grid-cell:focus-visible {
@@ -3591,6 +3591,17 @@
                         <div><dt id="garden-earnings-label">Total earned</dt><dd id="garden-earned"></dd></div>
                     </dl>
                     <div class="g-pages">
+                        <section id="garden-dip-receipt" aria-label="Lucky Dip totals" hidden>
+                            <header><strong>Crow’s Lucky Dip</strong><span id="garden-bags"></span></header>
+                            <div>Paid the crow <b id="garden-dip-spent"></b></div>
+                            <div><span id="garden-return-label">Made back</span> <b id="garden-dip-return"></b></div>
+                            <div>Net so far <b id="garden-dip-net"></b></div>
+                            <footer>
+                                <div>Biggest win<b id="garden-dip-win"></b><small id="garden-win-crop"></small></div>
+                                <div>Biggest loss<b id="garden-dip-loss"></b><small id="garden-loss-crop"></small></div>
+                            </footer>
+                            <small id="garden-dip-note"></small>
+                        </section>
                         <table aria-label="Sales by item">
                             <thead><tr><th scope="col">Item</th><th scope="col">Sold</th><th scope="col">Earned</th></tr></thead>
                             <tbody id="garden-entries"></tbody>
@@ -3650,6 +3661,10 @@
                         <button id="garden-yield" type="button" hidden>Let it go</button>
                     </div>
                     <canvas id="garden-blast" width="160" height="120" hidden aria-hidden="true"></canvas>
+                    <button type="button" id="garden-dip-stage" hidden aria-label="Skip Lucky Dip opening">
+                        <canvas width="160" height="120" aria-hidden="true"></canvas>
+                        <strong hidden></strong>
+                    </button>
                 </div>
                 <div class="g-deck">
                     <div id="garden-seeds" role="group" aria-label="Quick planting"></div>
@@ -3687,6 +3702,11 @@
                         <button id="garden-cancel" type="button">Close</button>
                     </div>
                     <button id="garden-move" type="button" hidden></button>
+                    <div id="garden-dip-row" hidden>
+                        <button id="garden-dip" type="button"></button>
+                        <button id="garden-odds" type="button" aria-label="Lucky Dip odds and rules" aria-controls="garden-chances" aria-expanded="false">?</button>
+                    </div>
+                    <div id="garden-chances" hidden></div>
                     <div id="garden-options"></div>
                 </dialog>
                 <dialog id="garden-film" aria-labelledby="garden-episode">
@@ -3939,7 +3959,7 @@
             image.setAttribute('src', `${src}?v=${encodeURIComponent(window.ETM_IMAGE_VERSION)}`);
         });
     </script>
-    <script type="module" src="main.js?v=155"></script>
+    <script type="module" src="main.js?v=158"></script>
     <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "1565723ff66a4156b0b14b3ada223aa5"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

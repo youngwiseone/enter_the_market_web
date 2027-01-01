@@ -1,7 +1,7 @@
 // Original, deterministic material sounds. No recordings or network requests.
 export const FARM_SOUND_KEY = 'enter-the-market.farm-sounds';
 const durations = { plant: .12, water: .24, sale: .20, crow: .28, merge: .26, boom:.84,
-  purr:.53, yip:.23, crunch:.36 };
+  purr:.53, yip:.23, crunch:.36, flap:.33, rustle:.17, charge:.28, burst:.68, dud:.37 };
 
 export function renderFarmCue(name, sampleRate) {
   if (!Object.hasOwn(durations, name)) return null;
@@ -24,6 +24,20 @@ export function renderFarmCue(name, sampleRate) {
     if (name === 'plant') {
       s = .28 * sine(t, 150) * pulse(t, 0, .003, .025)
         + grain * (.4 * pulse(t, 0, .0015, .016) + .25 * pulse(t, .028, .002, .014));
+    } else if (name === 'flap') {
+      const wind=pulse(t,0,.018,.045)+pulse(t,.115,.015,.04)+pulse(t,.21,.012,.04);
+      s=(.38*slow+.14*sine(t,100-50*t))*wind;
+    } else if (name === 'rustle') {
+      const paper=pulse(t,0,.003,.021)+pulse(t,.043,.001,.012)+pulse(t,.081,.002,.027);
+      s=(.48*grain+.14*slow)*paper;
+    } else if (name === 'charge') {
+      s=(.19*sine(t,280+3300*t)+.1*grain)*pulse(t,0,.048,.15);
+    } else if (name === 'burst') {
+      s=.44*sine(t,56+280*Math.exp(-t*29))*pulse(t,0,.002,.12)
+        +.26*slow*pulse(t,.018,.004,.14)
+        +(.12*sine(t,1570)+.08*sine(t,2475))*pulse(t,.03,.01,.27);
+    } else if (name === 'dud') {
+      s=.26*sine(t,237-310*t)*pulse(t,0,.006,.18)+grain*.13*pulse(t,0,.002,.03);
     } else if (name === 'boom') {
       s = .42 * sine(t, 42 + 95 * Math.exp(-12*t)) * pulse(t, 0, .004, .19)
         + .4 * slow * pulse(t, .012, .002, .21)

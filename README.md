@@ -20,7 +20,11 @@ The garden is the only play view. The previous save format and economy are retai
 
 At level 7, choose Mochi or Biscuit for free after the lantern scene. The other pet becomes available in the shop at level 16 for 5,000,000 G. Tap or stroke your companion, then feed them for free once per game day. Play after dinner. A straw hat costs 500 G. Mochi and Biscuit each have six gift episodes and four level episodes. Adoption and gifts ready one rescue if you miss the crow. A guard treat restores it. You can own both and switch freely.
 
-Board the **Lucky Minnow** through the level 16 story. Tap a net to bait it, then Rest for a chance to catch fish. Drag matching species of the same grade together to upgrade or drag one to Sell. Tap any fish to see its daily price chart. Catch 15 fish to unlock shrimp and 75 for squid. At 150 catches you can buy a permanent Prism license for 600,000 G. Prism costs 18,000 G per net and guarantees a bite with a 60% chance of Rare or better. Check **Menu → Story & collection → Fish** for missing species and the best bait for each. Sharks occasionally swim up. Tap one to blast it away. Return at level 27 or use **Menu** to switch anytime. The other location waits for you.
+Board the **Lucky Minnow** through the level 16 story. Tap a net to bait it, then Rest for a chance to catch fish. Drag matching species of the same grade together to upgrade or drag one to Sell. Tap any fish to see its daily price chart. Shrimp unlocks at 50 catches and squid at 500. A permanent Prism license costs 600,000 G after 750 catches. Check **Menu → Story & collection → Fish** for missing species and the best bait for each. Sharks occasionally swim up. Tap one to blast it away. Return at level 27 or use **Menu** to switch anytime. The other location waits for you.
+
+A gold **Menu** button points to new features. Open a highlighted entry to clear its marker. While fishing, check the menu for your pending garden order.
+
+At level 8, tap **+** on empty soil for **Crow’s Lucky Dip**. The first bag is free. Tap **?** to see the odds. Each bag contains one ripe crop from your unlocked seeds. Merge a matching pair to qualify for lantern bonuses and harvest XP.
 
 See [Garden design and playtests](guide/garden.md) for board rules, balance, promotion ideas and asset provenance.
 

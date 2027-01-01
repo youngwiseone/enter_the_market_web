@@ -1,4 +1,5 @@
 import { recordOpeningSale } from '../state/opening_state.js';
+import { settleDip } from '../state/sales_ledger.js?v=158';
 import { getSaleOriginFarm, isSaleCropPresent } from '../state/crop_identity.js';
 export async function runSellSequenceAction(deps) {
   const {
@@ -77,6 +78,7 @@ export async function runSellSequenceAction(deps) {
       state.goalStats.itemsHarvested[harvestKey] = (state.goalStats.itemsHarvested[harvestKey] || 0) + 1;
     }
     const cropMeta = farm.gridPlacedMeta?.[cell.cellIndex];
+    if(isProduce)settleDip(state,farm,cell.cellIndex,saleValue);
     farm.gridItems[cell.cellIndex] = null;
     if (Array.isArray(farm.gridPurchasePrice)) farm.gridPurchasePrice[cell.cellIndex] = null;
     if (Array.isArray(farm.gridRarity)) farm.gridRarity[cell.cellIndex] = null;
@@ -99,7 +101,7 @@ export async function runSellSequenceAction(deps) {
         center,
         rarityRaw: isProduce ? cell.rarity : null,
         saleValue,
-        xpGain: isProduce ? xpGainPerSale : 0
+        xpGain: isProduce && !cropMeta?.luckyDip ? xpGainPerSale : 0
       });
     }
 

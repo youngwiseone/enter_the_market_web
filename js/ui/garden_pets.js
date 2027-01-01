@@ -1,10 +1,10 @@
 import { gifts, pets, snackPrice } from '../content/garden_pets.js?v=151';
-import { el, say } from './garden_display.js?v=145';
+import { el, say } from './garden_display.js?v=157';
 import { gardenMoney as money } from './garden_money.js?v=131';
 import { paintPetFrame,drawToy } from './garden_pet_art.js?v=153';
 import { drawCompanion } from './garden_pet_portrait.js?v=137';
 import { petWalk } from '../sim/garden_pet_motion.js?v=153';
-import { playPetChapter } from './garden_cinema.js?v=151';
+import { playPetChapter } from './garden_cinema.js?v=157';
 import { adventures,adventure,petStats } from '../content/garden_extras.js?v=151';
 
 const pats={

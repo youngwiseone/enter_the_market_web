@@ -1,4 +1,4 @@
-import { haulNets } from '../sim/garden_fishing.js?v=151';
+import { haulNets } from '../sim/garden_fishing.js?v=156';
 import { recordDaySummary } from '../state/day_sales_state.js?v=104';
 import { buildMarketBulletin, getPriorMarketRange } from '../sim/market_bulletin.js?v=87';
 import { WEATHER_IDS, rollWeatherId, normalizeWeatherId } from '../sim/weather.js';

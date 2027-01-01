@@ -1,4 +1,5 @@
 import { orderPrice } from '../sim/garden_board.js?v=150';
+import { baits } from '../sim/garden_fishing.js?v=156';
 
 // The first chapter doubles as the playable introduction.
 function chapter(title,place,prop,...shots) {
@@ -35,10 +36,15 @@ export const marketStory = [
     ['nervous','Where are you, Mum? Click. Click.'],
     ['Mina','Look past the breakwater! One flash… two!'],
     ['excited','SHE’S OUT THERE!! Mina, keep that lantern lit!']),
-  chapter('Follow That Apron!','stall','apron',
-    ['Bea','There goes your apron! Same crow as before!'],
-    ['angry','DROP IT! I NEED THOSE POCKETS!'],
-    ['awe','He keeps stopping to see if I’m behind him. Where are we going?']),
+  chapter('A Legitimate Business','stall','dip',
+    ['angry','HEY! Get out of my apron! That’s my tomato!'],
+    ['Crow','Caw.'],
+    ['wrong','You put it in a bag and now you’re SELLING IT BACK TO ME?!'],
+    ['Bea','He used to sell those lucky dips to your mum.'],
+    ['nervous','…Did she buy one?'],
+    ['Bea','Forty-three. He bought the hat with the change.'],
+    ['greedy','Fine. ONE. It says the first bag’s free.'],
+    ['awe','He’s got my apron! Hang on… he keeps looking back. Where’s he taking me?']),
   chapter('Pier Zero','shore','ticket',
     ['ghost','Both boots stuck in the mud. This had better be worth it, bird.'],
     ['Crow','Caw! Caw!'],
@@ -74,7 +80,7 @@ export const marketStory = [
   chapter('The One That Got Away','sea','catch',
     ['wrong','The big one got away! How do I get a better catch?'],
     ['analyst','Mum’s fishing log! “Drag two fish of the same kind and grade together.”'],
-    ['excited','And I can get shrimp after 15 catches. Squid after 75!']),
+    ['excited',`Shrimp at ${baits[1].unlock} catches. Squid at ${baits[2].unlock}?! Rowan, get another bucket!`]),
   chapter('Captain Crow','sea','crow',
     ['nervous','I can’t see the bow in this fog. Who’s got the lantern?'],
     ['awe','There! He’s flying just ahead of us, lighting the way.'],

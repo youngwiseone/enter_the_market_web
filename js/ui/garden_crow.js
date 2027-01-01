@@ -2,9 +2,8 @@ import { el,icon } from './garden_display.js?v=130';
 import { crowIcon } from './garden_pixels.js?v=134';
 
 // Allow three seconds of visible play. Hidden tabs never run down the rescue clock.
-export function startRaid({ reduced, resolve, intercept }) {
+export function startRaid({ reduced, resolve, intercept, bird=icon(crowIcon) }) {
   const area=el('raid'), hit=el('hit'), pass=el('yield');
-  const bird=icon(crowIcon);
   const speech=document.createElement('span');
   speech.textContent='caw caw type shit';
   hit.replaceChildren(bird,speech);

@@ -15,6 +15,9 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { gardenRequest, marketStory, midnightScenes } from '../../content/garden_story.js';
+import { menuHints } from '../../ui/garden_menu.js';
+import { dipOffer,dipGrade,dipWeights,crowRank } from '../../sim/garden_dip.js';
+import { dipReaction } from '../../ui/garden_dip.js';
 import { adventures,adventure } from '../../content/garden_extras.js';
 import { pets,gifts,petChapter } from '../../content/garden_pets.js';
 import { drawPet } from '../../ui/garden_pet_art.js';
@@ -31,7 +34,7 @@ import { getGridCellSellSnapshotAction } from '../../controllers/grid_interactio
 import { upsertCurrentMarketHistorySnapshotAction } from '../../state/market_history_state.js';
 import { gardenMoney } from '../../ui/garden_money.js';
 import { createGardenRain } from '../../ui/garden_rain.js';
-import { ensureSalesLedger, salesSummary } from '../../state/sales_ledger.js';
+import { ensureSalesLedger, salesSummary, dipSummary } from '../../state/sales_ledger.js';
 import { createDayEconomyController } from '../../controllers/day_economy_controller.js';
 import { recordDaySummary } from '../../state/day_sales_state.js';
 import { purchaseAndPlaceSelectedAction } from '../../controllers/grid_controller.js';
@@ -49,7 +52,7 @@ test('a lucky watering roll cannot skip the introductory carrot stage',()=>{
   assert.equal(tryApplyGrowthAccelerationBonus(args),true);
 });
 
-function setup({waterXp=0,onExhausted,evaluateGoals=()=>{}}={}) {
+function setup({waterXp=0,onExhausted,evaluateGoals=()=>{},random=()=>0}={}) {
   const farm = createEmptyFarmStateForGrid(49);
   const state = { ...farm, farms:{1:farm,2:createEmptyFarmStateForGrid(49)}, activeFarmId:1,
     items:[{id:4,name:'Carrot',type:'produce',price:1,growDays:6},
@@ -75,7 +78,7 @@ function setup({waterXp=0,onExhausted,evaluateGoals=()=>{}}={}) {
     plant:(id,i)=>{state.player.energy--;state.gridItems[i]=id;state.gridPlacedMeta[i]={gardenSeed:true};},
     water:i=>{watered.push(i);state.player.energy--;state.gridWateredDay[i]=state.player.day;state.gridWateredCount[i]++;if (waterXp) awardPlayerXp(waterXp);},
     consumeEnergy:n=>{state.player.energy-=n;return true;},
-    onExhausted,canRest:()=>true,nextDay:()=>{state.player.day++;state.player.energy=state.player.energyMax;},random:()=>0
+    onExhausted,canRest:()=>true,nextDay:()=>{state.player.day++;state.player.energy=state.player.energyMax;},random
   });
   const quote = i=>controller.view().plots.find(p=>p.index===i)?.quote;
   function pair() {
@@ -653,8 +656,8 @@ test('gardening stays on land, bait charges just the affordable open nets',()=>{
   assert.equal(sea.cast(2,3),false);
   assert.equal(sea.cast(1,3),false);
   state.player.garden.fishing=newFishery();
-  state.player.garden.fishing.log.total=75;
-  state.player.cash=28;
+  state.player.garden.fishing.log.total=500;
+  state.player.cash=61;
   assert.deepEqual(sea.cast(2,3),[3]);
   assert.equal(sea.cast(2,3),false);
   assert.equal(sea.cast(-1),false);
@@ -685,11 +688,46 @@ test('baiting the last two nets you have energy for advances exactly one day',()
   assert.deepEqual(sea.cast(0,5),[5]);
 });
 
+test('a full board pays the displayed bait price even on a miss, with exact bite cutoffs',()=>{
+  const {state,controller}=setup();
+  state.activeFarmId=2;
+  const g=state.player.garden={enabled:true,fishing:newFishery()};
+  const sea=controller.fishing;
+  g.fishing.log.total=750;
+  g.fishing.prism=true;
+  for(const [kind,cost,bite] of [[0,0,30],[1,10,60],[2,19,80],[3,30,100]]){
+    state.player.cash=407.603;
+    state.player.energy=21;
+    g.fishing.nets.fill(null);
+    assert.equal(sea.cast(kind).length,9);
+    assert.equal(Math.round(state.player.cash*1000),407603-cost*9000);
+    haulNets(g,()=>(bite-.01)/100);
+    assert.equal(g.fishing.haul.catches.length,9);
+    if(bite===100)continue;
+    g.fishing.nets.fill(null);
+    sea.cast(kind,0);
+    haulNets(g,()=>bite/100);
+    assert.equal(g.fishing.haul.catches.length,0);
+    assert.equal(Math.round(state.player.cash*1000),407603-cost*10000);
+  }
+});
+
+test('neutral market net income increases by bait without eclipsing later crops',()=>{
+  const ranges=[[8,10],[18,25],[35,45],[65,85]];
+  for(const [kind,b] of baits.entries()){
+    const grade=(mergeRates[0]*(100-b.uncommon)+mergeRates[1]*(b.uncommon-b.rare)+
+      mergeRates[2]*(b.rare-b.epic)+mergeRates[3]*b.epic)/100;
+    const value=species.reduce((sum,s)=>sum+s.base*s.chance[kind]/100,0);
+    const profit=9*(b.bite/100*grade*value-b.cost);
+    assert.ok(profit>ranges[kind][0] && profit<ranges[kind][1],b.name+' net '+profit);
+  }
+});
+
 test('bait lasts one haul, expensive bait improves bite and rarity independently',()=>{
   const g={fishing:newFishery()};
   const {nets}=g.fishing;
   for(let i=0;i<6;i++)nets[i]={bait:i%3};
-  const rolls=[.6,.82,.95,.03,.1,0,.1,0,0,.1,0,0,.1,0];
+  const rolls=[.3,.6,.799,.03,.1,0,.1,0,0,.1,0,0,.1,0];
   haulNets(g,()=>rolls.shift());
   assert.deepEqual(nets.slice(0,6).map(n=>n?.grade),[undefined,undefined,3,1,2,2]);
   assert.equal(g.fishing.haul.catches.length,4);
@@ -706,7 +744,7 @@ test('merged grades stay in the collection after sale and the final chart price 
   state.player.playerLevel=17;
   const g=state.player.garden,sea=controller.fishing;
   for(let i=0;i<4;i++)sea.cast(0,i);
-  haulNets(g,()=>.4);
+  haulNets(g,()=>.2);
   const [a,b,c]=sea.view().nets;
   assert.equal(sea.merge(a,a),false);
   const merged=sea.merge(a,b);
@@ -741,7 +779,7 @@ test('only successful catches unlock bait and both rewards survive reload',()=>{
   const sea=controller.fishing;
   state.player.garden={enabled:true,fishing:newFishery()};
   const g=state.player.garden;
-  for(const [kind,total] of [[1,15],[2,75]]){
+  for(const [kind,total] of [[1,50],[2,500]]){
     g.fishing.log.total=total-1;
     assert.equal(sea.capacity(kind),0);
     assert.equal(sea.cast(kind,1),false);
@@ -783,12 +821,182 @@ test('old boats keep the known grades from nets and the latest haul without doub
   assert.deepEqual(fishingLog(sea),{total:2,grades:{1:[1],2:[0]}});
 });
 
+test('more time for orders before boarding, with no change to the first five levels',()=>{
+  const curve=Array.from({length:31},(_,i)=>getXpToNextLevelAction(i+1,n=>n));
+  assert.deepEqual(curve.slice(0,5),[30,42,50,56,60]);
+  assert.equal(curve.slice(0,15).reduce((n,x)=>n+x,0),1003);
+  assert.ok(curve.every((x,i)=>!i || x>curve[i-1]));
+  assert.equal(curve[30],Math.round(70*1.085**15));
+  const {state,controller,pair}=setup();
+  pair();
+  const before=controller.view().order;
+  state.player.playerLevel=16;
+  state.activeFarmId=controller.voyage();
+  assert.equal(state.activeFarmId,2);
+  assert.deepEqual(controller.view().order,before);
+});
+
+test('menu lessons wait for unlocks, persist separately, and highlight the new subpage',()=>{
+  const {state,controller,pair}=setup();
+  const hints=()=>menuHints(controller.view(),state.secondFarmPurchased);
+  assert.deepEqual(hints(),{});
+  pair();
+  assert.deepEqual(Object.keys(hints()),['ledger']);
+  state.player.playerLevel=3;
+  assert.equal(hints().book.key,'crops');
+  controller.visitMenu('ledger');
+  controller.visitMenu('ledger');
+  assert.deepEqual(state.player.garden.menuSeen,['ledger']);
+  assert.deepEqual(Object.keys(hints()),['book']);
+  controller.visitMenu('crops');
+  state.player.playerLevel=5;
+  assert.equal(hints().paint.key,'shop');
+  controller.visitMenu('shop');
+  state.player.playerLevel=7;
+  Object.assign(state.player.garden,{companion:'cat',pets:{cat:{}}});
+  assert.equal(hints().paint.key,'clothes');
+  controller.visitMenu('clothes');
+  state.player.playerLevel=16;
+  state.activeFarmId=controller.voyage();
+  assert.equal(hints().paint.key,'pets');
+  assert.equal(hints().switch.key,'travel');
+  assert.equal(hints().book,undefined);
+  state.player.garden.fishing=newFishery();
+  state.player.garden.fishing.log.total=1;
+  assert.equal(hints().book.key,'fish');
+  for(const key of ['fish','pets','travel'])controller.visitMenu(key);
+  state.player.garden=structuredClone(state.player.garden);
+  assert.deepEqual(hints(),{});
+});
+
+test('Lucky Dip prices unlocked crops, and all 1,000 tickets match the posted odds',()=>{
+  const ladder=cropLadder(JSON.parse(readFileSync(new URL('../../../data/items.json',import.meta.url))).items);
+  const grades=tiers.map(()=>0);
+  for(let i=0;i<1000;i++)grades[tiers.indexOf(dipGrade(i/1000))]++;
+  assert.deepEqual(grades,[650,250,80,18,2,0]);
+  assert.deepEqual(grades.slice(0,-1),dipWeights);
+  for(const [level,cost] of [[8,6.6],[17,44.8],[31,275.9]]){
+    const seeds=ladder.slice(0,level).map(item=>({item,cost:0}));
+    const garden={dip:{count:1}};
+    assert.equal(dipOffer({garden,seeds,level}).cost,cost);
+    assert.equal(dipOffer({garden,seeds,level,aboard:true}),null);
+  }
+  assert.deepEqual([0,9,10,50,250,1000].map(crowRank),[0,0,1,2,3,4]);
+});
+
+test('Lucky Dip commits the free draw once, guards stale offers and permits a last-G roll',()=>{
+  const rolls=[.999,.999,.999,.999];
+  const {controller,state,quote}=setup({random:()=>rolls.shift()});
+  state.unlockedShopItems[2]=true;
+  Object.assign(state.player,{garden:{enabled:true},energy:0,cash:0,playerLevel:7});
+  const offer=()=>dipOffer(controller.view());
+  state.gridUnlocked[23]=state.gridUnlocked[24]=state.gridUnlocked[25]=true;
+  assert.equal(offer(),null);
+  assert.equal(controller.dip(24,{}),false);
+  state.player.playerLevel=12;
+  const free=offer();
+  assert.equal(controller.dip(16,free),false);
+  state.activeFarmId=2;
+  assert.equal(controller.dip(24,free),false);
+  state.activeFarmId=1;
+  state.runtimeFlags.isSellBatchInFlight=true;
+  assert.equal(controller.dip(24,free),false);
+  state.runtimeFlags.isSellBatchInFlight=false;
+  state.gridWateredDay[24]=state.player.day;
+  assert.equal(controller.dip(24,free).cost,0);
+  assert.equal(quote(24).item.name,'Tomato');
+  assert.equal(quote(24).rarity,'legendary');
+  assert.equal(quote(24).farmMultiplier,1);
+  assert.equal(controller.dip(23,free),false);
+  const paid=offer();
+  assert.equal(controller.dip(23,paid),false);
+  state.player.cash=paid.cost;
+  assert.equal(controller.dip(24,paid),false);
+  assert.equal(controller.move(quote(24),25),true);
+  assert.equal(controller.dip(23,paid).cost,paid.cost);
+  assert.equal(state.player.cash,0);
+  assert.equal(state.player.energy,0);
+  assert.equal(state.player.playerXp,0);
+  assert.equal(state.player.garden.dip.spent,paid.cost);
+  assert.deepEqual(state.player.garden.collection[2],['legendary']);
+  state.player.garden=JSON.parse(JSON.stringify(state.player.garden));
+  assert.equal(offer().count,2);
+  assert.equal(controller.merge(quote(23),quote(25)),'mythic');
+  assert.equal(quote(25).buyPrice,paid.cost);
+  assert.equal(controller.move(quote(25),24),false);
+  state.player.day++;
+  assert.equal(controller.move(quote(25),24),true);
+  assert.equal(quote(24).farmMultiplier,2);
+  assert.equal(dipSummary(state).pending,2);
+  assert.deepEqual(state.gridPlacedMeta[24].dipPart,{bags:2,cost:paid.cost,share:1});
+  assert.deepEqual(rolls,[]);
+});
+
+test('a mixed Lucky Dip merge credits half the actual order once without inflating sales',()=>{
+  const {state,controller,quote,pair}=setup();
+  pair();
+  state.player.playerLevel=12;
+  ensureSalesLedger(state);
+  assert.equal(dipSummary(state),null);
+  state.gridUnlocked[17]=true;
+  assert.equal(controller.dip(17,dipOffer(controller.view())).cost,0);
+  assert.equal(controller.merge(quote(17),quote(23)),'uncommon');
+  const order=quote(23);
+  assert.equal(controller.deliver(order).price,.065);
+  assert.equal(controller.deliver(order),false);
+  const result=dipSummary(JSON.parse(JSON.stringify(state)));
+  assert.equal(result.pending,0);
+  assert.equal(result.net,.0325);
+  assert.deepEqual(result.win,{net:.0325,itemId:4,grade:'uncommon',stolen:false});
+  assert.equal(result.loss,undefined);
+  assert.equal(salesSummary(state.player).earned,.065);
+});
+
+test('old bag receipts stay unknown, a new theft records only the price paid',()=>{
+  const {state,controller}=setup();
+  Object.assign(state.player,{playerLevel:12,garden:{enabled:true,dip:{count:4,spent:3}}});
+  state.unlockedShopItems[2]=true;
+  state.gridUnlocked[23]=true;
+  const {cost}=controller.dip(23,dipOffer(controller.view()));
+  assert.ok(cost>0);
+  const held=dipSummary({...state,...state.farms[2],activeFarmId:2});
+  assert.equal(held.spent,3+cost);
+  assert.equal(held.pending,1);
+  assert.equal(held.loss,undefined);
+  assert.equal(controller.rest(),'dawn');
+  assert.equal(controller.rest(),'dawn');
+  assert.equal(controller.rest(),'raid');
+  const target=controller.raid();
+  assert.equal(controller.resolveRaid(target,false).itemId,4);
+  assert.equal(controller.resolveRaid(target,false),false);
+  const result=dipSummary(state);
+  assert.equal(result.net,null);
+  assert.equal(result.missing,4);
+  assert.equal(result.pending,0);
+  assert.equal(result.settled,1);
+  assert.equal(result.returned,0);
+  assert.deepEqual(result.loss,{net:-cost,itemId:4,grade:'common',stolen:true});
+  assert.equal(salesSummary(state.player).sold,0);
+});
+
+test('Lucky Dip distinguishes a terrible legendary, a jackpot and a twin',()=>{
+  const carrot={grade:'legendary',cost:44.8,item:{name:'Carrot',id:4},count:2,losses:1,spent:44.8};
+  assert.equal(dipReaction(carrot,1.333,false,140).face,'blank');
+  assert.equal(dipReaction({...carrot,grade:'common'},.02,false,140).face,'rage');
+  assert.equal(dipReaction(carrot,1.333,true,140).mood,'awe');
+  assert.equal(dipReaction({...carrot,item:{name:'Broccoli'}},3333,false,140).face,'rich');
+  for(const name of ['flap','rustle','charge','burst','dud']){
+    const samples=renderFarmCue(name,24000);
+    assert.ok(samples.some(v=>v>.04) && samples.every(v=>Math.abs(v)<1));
+  }
+});
+
 test('every market chapter has playable shots and a distinct title',()=>{
   assert.equal(new Set(Object.values(skills).map(s=>s.level)).size,7);
   assert.equal(new Set(marketStory.map(c=>c.title)).size,31);
   const actors=new Set('hello watering excited wrong ghost squint maniac horror welcome seedling greedy analyst nervous angry awe champion Bea Mina Rowan Mum Crow'.split(' '));
   marketStory.forEach((chapter,i)=>{
-    assert.equal(chapter.shots.length,i===0?5:3);
+    assert.equal(chapter.shots.length,i===0?5:i===7?8:3);
     const frames=[...chapter.shots];
     const skill=skillAt(i+1);
     if(skill) frames.push(['champion',skill.tip]);
@@ -876,14 +1084,14 @@ test('Prism needs both the catch milestone and a one-time license',()=>{
   const sea=controller.fishing;
   const fishing=newFishery();
   state.player.garden={enabled:true,fishing};
-  fishing.log.total=149;
-  state.player.cash=618;
+  fishing.log.total=749;
+  state.player.cash=630;
   assert.equal(sea.buyLicense(3),false);
   fishing.log.total++;
   assert.equal(sea.capacity(3),0);
   state.player.cash=599;
   assert.equal(sea.buyLicense(3),false);
-  state.player.cash=618;
+  state.player.cash=630;
   assert.equal(sea.buyLicense(3),true);
   state.player.garden.fishing=structuredClone(fishing);
   assert.equal(sea.capacity(3),1);

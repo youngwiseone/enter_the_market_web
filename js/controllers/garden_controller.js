@@ -1,5 +1,5 @@
-import { createFishingController } from './garden_fishing.js?v=155';
-import { recordLedgerSale } from '../state/sales_ledger.js?v=155';
+import { createFishingController } from './garden_fishing.js?v=156';
+import { recordLedgerSale,mergedDipPart,settleDip } from '../state/sales_ledger.js?v=158';
 import { clearConsumedCell } from './cooking_controller.js';
 import { isPlantWateredForDay, withAppliedPlantFertiliserMeta, persistRetainedWaterProgress } from './fertiliser_controller.js?v=121';
 import { isSaleCropPresent, withNewCropIdentity } from '../state/crop_identity.js';
@@ -8,9 +8,10 @@ import { patch, holdRisk, upgrade, seedPrice, cropLadder, tiers, orderPrice } fr
 import { shopLevel,petStats } from '../content/garden_extras.js?v=151';
 import { clothing,equipped,shelves } from '../content/garden_style.js?v=151';
 import { getWateringCanTilesPerEnergy } from './watering_infrastructure.js?v=121';
+import { dipOffer,dipGrade } from '../sim/garden_dip.js?v=157';
 
-import { skills, beside, lanternRate } from '../sim/garden_unlocks.js';
-import { gardenRequest } from '../content/garden_story.js?v=150';
+import { skills, beside, lanternRate } from '../sim/garden_unlocks.js?v=157';
+import { gardenRequest } from '../content/garden_story.js?v=157';
 import { pets, gifts, petLevel, secondPetLevel, secondPetPrice, snackPrice } from '../content/garden_pets.js?v=151';
 
 export function createGardenController(deps) {
@@ -31,6 +32,12 @@ export function createGardenController(deps) {
     garden().enabled = value;
     saveState();
   }
+  function visitMenu(key) {
+    const seen=garden().menuSeen ??= [];
+    if(seen.includes(key))return;
+    seen.push(key);
+    saveState();
+  }
   function view() {
     const { player } = state;
     const g = player.garden || {};
@@ -46,7 +53,8 @@ export function createGardenController(deps) {
     // A legacy farm may already own one or more upcoming seeds.
     if (next) for(let l=level;l<=ladder.indexOf(next);l++) xpLeft+=deps.getXpToNextLevel(l);
     const aboard=state.activeFarmId===2;
-    if(aboard)return {seeds,level,ladder,next,xpLeft,xpGoal,player,garden:g,aboard,busy:busy(),
+    const order=gardenRequest(g,crops);
+    if(aboard)return {seeds,level,ladder,next,xpLeft,xpGoal,player,garden:g,aboard,order,busy:busy(),
       plots:[],growing:[],ripe:[],matches:[],target:null,sea:fishing.view()};
     const plots = [];
     state.gridUnlocked.forEach((open, index) => {
@@ -61,9 +69,8 @@ export function createGardenController(deps) {
       const canBoost = growth?.daysLeft > 1 && !meta?.introductoryGrowDays;
       const canFeed = g.food > 0 && canBoost;
       plots.push({ index, item, growth, dry, quote, holds, risk:0, canFeed, canBoost,
-        lunar:!!meta?.lunar, light:lanternRate(player,index), gift:meta?.fromBea });
+        lunar:!!meta?.lunar, light:lanternRate(player,index,meta), gift:meta?.fromBea });
     });
-    const order = gardenRequest(g,crops);
     const minimum=tiers.indexOf(order?.grade);
     const matches=g.firstSale?[]:plots.filter(p=>p.quote?.isProduce && p.item.id===order?.crop && tiers.indexOf(p.quote.rarity)>=minimum);
     for (const p of matches) {
@@ -83,6 +90,37 @@ export function createGardenController(deps) {
       ripe.reduce((oldest,p)=>p.holds > (oldest?.holds ?? 1) ? p : oldest,null);
     if (target) target.risk=holdRisk(target.holds);
     return { seeds, level, ladder, canMove, next, xpLeft, xpGoal, plots, growing, ripe, target, needsRest, waterCount, matches, order, garden:g, player, aboard, busy:busy() };
+  }
+  // Revalidate the displayed offer before drawing. Count also invalidates
+  // a double submission after a crop has been moved or sold.
+  function dip(index,offer){
+    if(blocked() || state.activeFarmId!==1 || !Number.isInteger(index) ||
+       !state.gridUnlocked[index] || state.gridItems[index]!=null)return false;
+    const model=view(),current=dipOffer(model);
+    if(!current || current.count!==offer?.count || current.cost!==offer.cost ||
+       !(state.player.cash>=current.cost))return false;
+    const {cost,count}=current;
+    const random=deps.random || Math.random;
+    const {item}=model.seeds[Math.floor(random()*model.seeds.length)];
+    const grade=dipGrade(random());
+    const g=garden();
+    commit(()=>{
+      state.player.cash-=cost;
+      state.gridItems[index]=item.id;
+      state.gridPlacedMeta[index]=withNewCropIdentity({gardenSeed:true,luckyDip:true});
+      state.gridPurchasePrice[index]=cost;
+      state.gridRarity[index]=grade;
+      state.gridPlantedDay[index]=state.player.day;
+      state.gridWateredCount[index]=item.growDays+1;
+      const value=snapshot(index).sellNow;
+      g.dip={count:count+1,spent:Math.round(((g.dip?.spent || 0)+cost)*10)/10,
+        losses:value<cost?(g.dip?.losses || 0)+1:0};
+      g.collection ??= {};
+      g.collection[item.id]=[...new Set([...(g.collection[item.id] || []),grade])];
+      deps.registerDayAction();
+      deps.updateNetWorth();
+    });
+    return {item,grade,cost,index,...g.dip};
   }
   function plant(id, index, visiblePlots) {
     if (blocked() || state.activeFarmId===2) return false;
@@ -181,6 +219,8 @@ export function createGardenController(deps) {
     const lunar=inherited || (night && (inputs.some(c=>c.cellIndex===garden().moonPlot) ||
       (deps.random || Math.random)()<.3));
     const meta = withNewCropIdentity({ merged:true, lunar, fertiliser:{ paidCost, historicalCostUnknown } });
+    const part=mergedDipPart(state,a.cellIndex,b.cellIndex);
+    if(part)meta.dipPart=part;
     settle(() => {
       for (const p of neighbours) boost(p.index);
       inputs.forEach(c => clearConsumedCell(state,c.cellIndex));
@@ -293,6 +333,7 @@ export function createGardenController(deps) {
         state.gridPlacedMeta[cell.cellIndex].holds = 0;
         protectFields(g);
       } else {
+        settleDip(state,state,cell.cellIndex,0,true);
         clearConsumedCell(state,cell.cellIndex);
         g.biggestLoss = Math.max(g.biggestLoss || 0, Math.round(cell.sellNow * 1000));
       }
@@ -321,6 +362,7 @@ export function createGardenController(deps) {
     order.price=match.payout;
     settle(() => {
       const g = garden();
+      settleDip(state,state,cell.cellIndex,order.price);
       clearConsumedCell(state,cell.cellIndex);
       recordLedgerSale(state,'item:'+order.crop,order.price);
       g.deliveries = (g.deliveries || 0) + 1;
@@ -414,5 +456,5 @@ export function createGardenController(deps) {
     });
     return true;
   }
-  return { fishing, midnight, enabled, setEnabled, view, plant, merge, water, rest, raid, resolveRaid, scare, deliver, feed, move, careForPet, voyage, decorate };
+  return { fishing, midnight, enabled, setEnabled, visitMenu, view, dip, plant, merge, water, rest, raid, resolveRaid, scare, deliver, feed, move, careForPet, voyage, decorate };
 }

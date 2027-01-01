@@ -200,5 +200,6 @@ export function paintStage(c,chapter,level,shot,tick) {
       r(light,x-m,y,1+m*2);r(light,x,y-m,1,1+m*2);
     }
   }
+  if(prop==='dip' && shot===chapter.shots.length-1)drawProp(props.apron,2);
   if(level===1 && shot<2)r('#060815',0,0,160,86);
 }

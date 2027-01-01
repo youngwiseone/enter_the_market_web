@@ -7,6 +7,7 @@ import { sellBulkSelectedGridItemsAction, harvestPlantAction } from '../../contr
 import { setActiveFarmAction } from '../../controllers/farm_ui_controller.js';
 import { nextDayAction } from '../../controllers/day_controller.js';
 import { getRarityMultiplier } from '../../sim/rarity.js';
+import { dipSummary } from '../../state/sales_ledger.js';
 const noop = () => {};
 const config = { farmPrimaryId: 1, farmSecondaryId: 2, gridCellCount: 49 };
 const item = { id: 6, name: 'Onion', type: 'produce', price: 2, growDays: 6 };
@@ -84,6 +85,28 @@ function depsFor(state) {
   assert.ok(Math.abs(state.player.cash - (100 + cells.reduce((sum,c) => sum+c.sellNow,0))) < 1e-10);
   assert.equal(state.player.playerXp, 9); assert.equal(state.totalItemsSold, 3);
   assert.equal(state.goalFlags.rewardEligible, true);
+}
+// Lucky Dip purchases settle at the market price without farming XP.
+{
+  const state=fixture(),deps=depsFor(state);
+  state.player.garden={enabled:true,dip:{count:2,spent:2.7}};
+  state.gridPlacedMeta[0].luckyDip=true;
+  state.gridPlacedMeta[1].luckyDip=true;
+  const [first,second]=deps.getBulkSelectedGridInsightData().cells;
+  await harvestPlantAction(deps);
+  assert.equal(state.player.playerXp,0);
+  assert.equal(state.totalItemsSold,1);
+  assert.ok(state.player.cash>100);
+  assert.equal(dipSummary(deps.getSaved()).returned,first.sellNow);
+  await harvestPlantAction(deps);
+  await sellBulkSelectedGridItemsAction(deps);
+  assert.equal(state.player.playerXp,3);
+  assert.equal(state.totalItemsSold,3);
+  const result=dipSummary(deps.getSaved());
+  assert.equal(result.settled,2);
+  assert.equal(result.returned,first.sellNow+second.sellNow);
+  assert.equal(result.net,result.returned-2.7);
+  assert.equal(result.win.net,second.sellNow-1.35);
 }
 // Rehydrating the farm object preserves crop identity but replaces its arrays.
 // Settlement must resolve that current origin again after presentation starts.

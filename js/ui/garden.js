@@ -1,5 +1,5 @@
-import { installFishing } from './garden_fishing.js?v=153';
-import { installBoutique } from './garden_shop.js?v=151';
+import { installFishing } from './garden_fishing.js?v=157';
+import { installBoutique } from './garden_shop.js?v=157';
 import { getHarvestImagePath } from '../content/resource_paths.js';
 import { playGardenRoll } from './garden_roll.js?v=130';
 import { goldAmount, gardenMoney as money } from './garden_money.js?v=131';
@@ -7,25 +7,30 @@ import { drawLandscape,plantSprite } from './garden_landscape.js?v=138';
 import { finishes,shopLevel,petStats } from '../content/garden_extras.js?v=151';
 import { launch } from './garden_pet_defense.js';
 import { playOpening } from './market_opening.js?v=146';
-import { startRaid } from './garden_crow.js?v=139';
+import { startRaid } from './garden_crow.js?v=157';
 import { pixelBlast } from './garden_blast.js';
 import { growthSprite } from './garden_growth_art.js?v=135';
 import { gardenBurst } from './garden_particles.js?v=130';
 import { pose,pour,flight } from './garden_motion.js?v=153';
 import { createGardenRain } from './garden_rain.js?v=154';
-import { showLedger } from './garden_ledger.js?v=155';
+import { showLedger } from './garden_ledger.js?v=158';
+import { createMenuGuide } from './garden_menu.js?v=156';
 import { crowIcon,moonIcon } from './garden_pixels.js?v=134';
 import { makeGardenRecord } from './garden_record.js?v=130';
-import { skills, skillAt } from '../sim/garden_unlocks.js';
-import { marketStory } from '../content/garden_story.js?v=150';
+import { skills, skillAt } from '../sim/garden_unlocks.js?v=157';
+import { marketStory } from '../content/garden_story.js?v=157';
 import { patch, tiers, upgrade, gardenDays } from '../sim/garden_board.js?v=154';
-import { el,say,icon,portrait,drawChart,scene,demonstrate,guestPosition } from './garden_display.js?v=153';
-import { playChapter,chooseCompanion,playMidnight } from './garden_cinema.js?v=151';
+import { el,say,icon,portrait,drawChart,scene,demonstrate,guestPosition } from './garden_display.js?v=157';
+import { playChapter,chooseCompanion,playMidnight } from './garden_cinema.js?v=157';
 import { pets,petLevel } from '../content/garden_pets.js?v=153';
-import { installPets } from './garden_pets.js?v=153';
+import { installPets } from './garden_pets.js?v=157';
 import { paintBay } from './garden_ferry.js';
-import { installCollection } from './garden_collection.js?v=151';
+import { installCollection } from './garden_collection.js?v=157';
 import { bindGardenDrag,markDrop } from './garden_drag.js?v=153';
+import { dipLevel,crowRank } from '../sim/garden_dip.js?v=157';
+import { offerDip,dipReaction } from './garden_dip.js?v=157';
+import { playDip } from './garden_dip_show.js?v=157';
+import { raidIcon } from './garden_dip_art.js?v=157';
 
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const bed = i => el('beds').querySelector('[data-plot="' + i + '"]');
@@ -113,12 +118,15 @@ export function createGardenUi(deps) {
     if(model.garden.moonEpisode!=null)playMidnight(deps,point);
     else point();
   }
-  const blocked = () => selling || model.busy || !active();
+  let dipping=false;
+  const blocked = () => selling || dipping || model.busy || !active();
   const burst = (node,kind,count) => {
     if (!deps.reduced()) gardenBurst(node,kind,count,el('cash'));
   };
   const showScene = args => scene({...args,reduced:deps.reduced()});
   let noticeTimer;
+  const guide=createMenuGuide(controller,showNotice,()=>blocked() || finishRoll ||
+    root.querySelector('dialog[open]') || !el('event').hidden || !el('notice').hidden);
   const delivery=()=>model.matches.find(p=>p.index===selected) || model.matches[0];
   function celebrate(queue) {
     if (!controller.enabled()) return false;
@@ -185,6 +193,7 @@ export function createGardenUi(deps) {
       if (level<model.level && marketStory[level]) return reveal(level+1);
       const skill=skillAt(level);
       if (skill) react('champion',skill.name,skill.cue);
+      if(level===dipLevel)react('greedy','Free Lucky Dip!','Tap + on empty soil.');
       focusSeed(item.id);
       if(!model.aboard)burst(el('seeds').querySelector('[data-seed="'+item.id+'"]'),'star',14);
       deps.pop(el('girl'),'fx-pop');
@@ -374,7 +383,7 @@ export function createGardenUi(deps) {
     react('angry','HEY. THAT’S MINE!','Tap the crow!');
     const kind=model.garden.companion;
     const intercept=()=>inReach(target.cellIndex);
-    startRaid({reduced:deps.reduced(),intercept,resolve(saved){
+    startRaid({reduced:deps.reduced(),bird:fieldCrow(),intercept,resolve(saved){
       if(!saved && intercept())saved='pet';
       const armed=saved==='pet' || (!saved && model.garden.pets?.[kind]?.ready && petStats(model.garden.pets[kind]).level>=2);
       raidDelay=saved ? (deps.reduced()?250:1200) : 1500;
@@ -452,7 +461,7 @@ export function createGardenUi(deps) {
   function tapPlot(p) {
     if (!p) return;
     if (!p.item) {
-      if (model.player.energy<1 && !(model.canMove && tapSource?.isProduce))
+      if (model.level<dipLevel && model.player.energy<1 && !(model.canMove && tapSource?.isProduce))
         return react('nervous','Out of energy','Rest to refill energy.');
       return seed ? plant(seed,p.index) : chooseCrop(p);
     }
@@ -468,6 +477,10 @@ export function createGardenUi(deps) {
     const bar=el('progress').parentElement;
     bar.style.background=finish && finish.price?'linear-gradient(90deg,'+finish.trim+','+finish.wood+')':'';
     el('paint').hidden=model.level<shopLevel;
+  }
+  function fieldCrow(){
+    const dip=model.garden.dip;
+    return dip?raidIcon(crowRank(dip.spent)):icon(crowIcon);
   }
   function drawField() {
     const beds = el('beds');
@@ -508,7 +521,7 @@ export function createGardenUi(deps) {
           b.dataset.grade = quote.rarity;
           mark.textContent = (lucky?'☾ ':p.lunar?'☾ ×4 ':'')+(quote.isProduce ? cap(quote.rarity) : 'Meal');
           if (p.risk && !controller.raid()) {
-            const bird = icon(crowIcon);
+            const bird = fieldCrow();
             bird.className = 'g-bird';
             bird.title = p.risk + '% raid tomorrow. Tap to scare it off!';
             b.append(bird);
@@ -555,6 +568,44 @@ export function createGardenUi(deps) {
     if (id!==model.seeds[0]?.item.id) shortcut=id;
     drawTray();
   }
+  function openBag(index,offer){
+    const picker=el('picker');
+    if(!picker.open)return;
+    const result=controller.dip(index,offer);
+    picker.close();
+    if(!result)return render();
+    clear();
+    model=controller.view();
+    const prize=plot(index).quote;
+    const twin=model.plots.find(p=>upgrade(prize,p.quote));
+    const outcome=dipReaction(result,prize.sellNow,twin,model.player.cash);
+    reaction={mood:'excited',face:'hope',label:'Crow’s Lucky Dip',cue:'Tap to skip',amount:result.cost?'−'+money(result.cost):'FREE!'};
+    dipping=true;
+    display();
+    playDip(result,bed(index),deps,()=>{
+      reaction=outcome;
+      display();
+      if(!deps.reduced())deps.pop(el('girl'),outcome.face==='rage'?'fx-shake':'fx-pop');
+      if(outcome.face!=='blank')deps.sound.play(twin?'merge':prize.sellNow<result.cost?'dud':'sale');
+    },()=>{
+      dipping=false;
+      selected=index;
+      deps.refresh();
+      const tile=bed(index);
+      tile?.focus({preventScroll:true});
+      if(!deps.reduced() && tile){
+        pose(tile,'merge',0);
+        burst(tile,tiers.indexOf(result.grade)>1?'prism':'soil',12);
+        if(twin){
+          for(const i of [index,twin.index]){
+            const target=bed(i);
+            if(target)burst(target,'star',9);
+          }
+        }
+      }
+      petUi.respond(outcome.face==='rich'?'happy':'plant',slotOf(index));
+    });
+  }
   function chooseCrop(p) {
     const picker=el('picker'), options=el('options'), move=el('move');
     const source=tapSource;
@@ -565,6 +616,7 @@ export function createGardenUi(deps) {
     }
     say('picker-title',p.light>1 ? 'Plant seeds · ×'+p.light+' sale' : 'Plant seeds');
     say('budget',money(model.player.cash));
+    offerDip(model,p.light,listen(offer=>openBag(p.index,offer)));
     options.replaceChildren(...model.seeds.map(({item,cost})=>{
       const b=btn('');
       const price=document.createElement('b'), time=document.createElement('small');
@@ -717,7 +769,11 @@ export function createGardenUi(deps) {
       }
     }
     if(p?.lunar && q && !reaction)cue='Lunar ×4 · '+(p.light>1?'Lantern ×'+p.light:'Sell or wait?');
-    if (model.target && bed(model.target.index) && !controller.raid() && !seed) {
+    if(!reaction && !q && !seed && model.level>=dipLevel && !g.dip?.count &&
+       plots.some(p=>!p.item) && !growing.length && !ripe){
+      mood='greedy';label='Free Lucky Dip!';cue='Tap + on empty soil.';
+    }
+    if (model.target && bed(model.target.index) && !controller.raid() && !seed && !reaction?.face) {
       cue = model.target.risk + '% raid · Tap the crow!';
     }
 
@@ -733,6 +789,7 @@ export function createGardenUi(deps) {
     root.classList.toggle('g-first',firstCarrot());
     demonstrate(from,to,deps.reduced());
     portrait(el('girl'),mood);
+    if(reaction?.face)el('girl').dataset.dip=reaction.face;
     say('label',label);
     say('pot',amount);
     say('cue',cue);
@@ -762,7 +819,7 @@ export function createGardenUi(deps) {
   }
 
   function render() {
-    if (!installed) return;
+    if (!installed || dipping) return;
     const on = active();
     document.body.classList.toggle('garden-mode',on);
     el('bay').hidden=!on || state.activeFarmId!==2;
@@ -778,13 +835,17 @@ export function createGardenUi(deps) {
     el('card').disabled = el('copy').disabled = !g.best && !g.biggestLoss;
     el('switch').hidden = !state.secondFarmPurchased;
     say('switch',model.aboard?'Return to the garden':'Board the Lucky Minnow');
-    const goal=!g.expanded ? 'More plots at 150 G' : !state.secondFarmPurchased ? 'Fishing at Lv 16' :
+    const order=model.order;
+    const requested=order && model.ladder.find(item=>item.id===order.crop);
+    const goal=model.aboard && requested ? order.name+' wants '+(order.grade==='common'?'':'Uncommon+ ')+requested.name+' back home.' :
+      !g.expanded ? 'More plots at 150 G' : !state.secondFarmPurchased ? 'Fishing at Lv 16' :
       model.aboard?'Bait nets daily. Rest to haul. Merge matching fish.':'Garden · Switch anytime. Crops wait for you.';
     say('milestone',goal);
     el('milestone').hidden=!goal;
     el('sound').hidden=document.getElementById('farm-sounds').hidden;
     el('sound').setAttribute('aria-pressed',String(deps.sound.isEnabled()));
     say('book',(g.trophy?'★ ':'')+'Story & collection');
+    guide.update(model,state.secondFarmPurchased);
     root.classList.toggle('g-midnight',!model.aboard && g.moonDay===player.day);
     root.classList.toggle('g-fishing',model.aboard);
     el('beds').ariaLabel=model.aboard?'Fishing nets':'Farm plots';
@@ -812,6 +873,7 @@ export function createGardenUi(deps) {
     el('ledger').onclick=listen(()=>{
       el('menu').open=false;
       showLedger(state);
+      guide.visit('ledger');
     });
     el('reset').onclick=listen(()=>{
       el('menu').open=false;
@@ -820,6 +882,7 @@ export function createGardenUi(deps) {
     el('switch').onclick=listen(()=>{
       clear();sea.reset();page=0;el('menu').open=false;
       deps.setActiveFarm(state.activeFarmId===1 ? 2 : 1);
+      guide.visit('switch');
       if(!model.aboard)react('hello','Back on land!','Your nets can wait.');
     });
     for (const [id,step] of [['prev',-1],['next',1]]) el(id).onclick=listen(()=>{clear();page+=step;render();});
@@ -856,8 +919,8 @@ export function createGardenUi(deps) {
       if(model.aboard)return sea.fill();
       deliver(delivery()?.quote);
     });
-    installCollection(()=>model,()=>seed,deps);
-    installBoutique(deps,listen,()=>model,render);
+    installCollection(()=>model,()=>seed,deps,guide);
+    installBoutique(deps,listen,()=>model,render,guide);
     bindGardenDrag(root,{
       cancel:render,
       start(node) {

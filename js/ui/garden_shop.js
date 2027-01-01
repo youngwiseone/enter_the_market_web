@@ -1,13 +1,13 @@
 import { pets,secondPetLevel,secondPetPrice } from '../content/garden_pets.js?v=151';
-import { playPetChapter } from './garden_cinema.js?v=151';
+import { playPetChapter } from './garden_cinema.js?v=157';
 import { shelves,clothing,equipped } from '../content/garden_style.js?v=151';
-import { el,say } from './garden_display.js?v=145';
+import { el,say } from './garden_display.js?v=157';
 import { gardenMoney as money } from './garden_money.js?v=131';
 import { drawLandscape } from './garden_landscape.js?v=138';
 import { drawPet,paintPetFrame } from './garden_pet_art.js?v=137';
 import { decorationIcon } from './garden_decor.js';
 
-export function installBoutique(deps,listen,getModel,render){
+export function installBoutique(deps,listen,getModel,render,guide){
   const shop=el('shop'),sample=el('sample'),tabs=el('shelves'),grid=el('finishes'),apply=el('apply');
   const button=name=>Object.assign(document.createElement('button'),{type:'button',textContent:name});
   const labels={finish:'Paint',hat:'Hats',suit:'Outfits',left:'Left',right:'Right'};
@@ -98,7 +98,10 @@ export function installBoutique(deps,listen,getModel,render){
     for(const tab of tabs.children)if(tab.dataset.slot && clothing(tab.dataset.slot))tab.hidden=!g.companion;
     petTab.hidden=level<secondPetLevel || !g.companion || Object.keys(pets).every(k=>g.pets?.[k]);
     el('menu').open=false;
-    select('finish');
+    const feature=guide.key('paint');
+    if(feature==='pets' && !petTab.hidden)petTab.click();
+    else select(feature==='clothes'?'hat':'finish');
     shop.showModal();
+    guide.visit('paint');
   });
 }

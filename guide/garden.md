@@ -16,9 +16,30 @@ Open **Gifts** on the portrait. The first episode is free. The next three gifts 
 
 **Menu → Bea’s shop** opens in Tiny Boss at level 5. Preview paint, hats, outfits and decorations before buying. Both pets share purchases and remember their own hat and outfit. Pick Gift look to wear the story rewards again. Left and Right each hold one decoration, and you can use the same one twice. The garden and ferry share the same decor. Swapping owned items is free.
 
-From level 6 onward, the newly unlocked seed costs an extra 18% of the crop’s base value until the next level.
+From level 6 onward, the latest seed costs 82% of the common sale price until the next level, then 72%.
 
-The Lucky Minnow unlocks through the level 16 story. Board or return in Menu. Only the active board advances. Each net takes one energy and fresh bait for one night. Worms are free, shrimp cost 2,000 G and squid cost 8,000 G. Bite chances are 60%, 82% and 96%. Of successful catches, 3%, 16% and 42% respectively are rare or better. Tap or drag two identical fish of the same grade to merge. Sell or merge to make room. Catch 15 fish to unlock shrimp and 75 for squid. At 150 catches you can buy a permanent Prism license for 600,000 G. Prism costs 18,000 G per net and guarantees a bite with a 60% chance of Rare or better. Merges earn collection stamps without counting as new catches. The Fish tab lists the best bait and the odds per successful catch for each silhouette. Tap a fish for up to ten days of market prices at its grade. The last point is the exact payout. A passing shark is harmless. Tap it for a blast or let your pet take the shot.
+The Lucky Minnow unlocks through the level 16 story. Board or return in Menu. Only the active board advances. Each net takes one energy and fresh bait for one night. Tap or drag two identical fish of the same grade to merge. Sell or merge to make room. Shrimp unlocks at 50 catches and squid at 500. A permanent Prism license costs 600,000 G after 750 catches. Merges earn collection stamps without counting as new catches. The Fish tab lists the best bait and the odds per successful catch for each silhouette. Tap a fish for up to ten days of market prices at its grade. The last point is the exact payout. A passing shark is harmless. Tap it for a blast or let your pet take the shot.
+
+A gold **Menu** button points to new features. Open a highlighted entry to clear its marker. While fishing, check the menu for your pending garden order.
+
+| Bait | Catches required | G per net | Bite | Rare or better per catch |
+| --- | ---: | ---: | ---: | ---: |
+| Worm | 0 | 0 | 30% | 3% |
+| Shrimp | 50 | 10,000 | 60% | 45% |
+| Squid | 500 | 19,000 | 80% | 60% |
+| Prism | 750 | 30,000 | 100% | 68% |
+
+Run `node js/dev/garden_economy.mjs` to compare nine-net profits after bait costs, common harvests and days to each catch milestone. The simulation sells each haul immediately and fills unaffordable nets with free worms.
+
+## Crow’s Lucky Dip
+
+At level 8 the crow starts selling bags in the empty-plot picker. The first is free once per save. Later bags cost three times the mean common value of unlocked crops, rounded to the nearest 100 G. The market, seed discounts and lanterns do not change that price. Tap **?** for the odds and the crow’s wardrobe.
+
+Every unlocked crop is equally likely. The independent grade draw is 65% common, 25% uncommon, 8% rare, 1.8% epic and 0.2% legendary. Mythic requires a merge. A bag places a ripe crop without consuming energy. The payment, prize, grade, collection entry and spending record are saved together before the skippable animation. Selling directly earns no harvest XP or lantern multiplier. Merging restores ordinary crop rules and carries both costs forward.
+
+The crow gets a chain at 10,000 G spent, shades at 50,000 G, a top hat at 250,000 G and a cape at 1,000,000 G. Clothing is cosmetic. It also appears on the crow during raids.
+
+**Menu → Ledger** shows lifetime bag spending and cash recovered from sales and orders. Each merge gives each input half the eventual payout. The biggest win and loss use the Lucky Dip share of a finished crop's payout minus its bag costs. A stolen crop returns zero. Unfinished crops count toward spending only. Older saves retain lifetime spending, but missing receipts leave lifetime net unknown.
 
 ## First minute
 
@@ -30,7 +51,7 @@ The Lucky Minnow unlocks through the level 16 story. Board or return in Menu. On
 
 ## Levels and the night market
 
-The garden keeps the original player level and XP. Each of the first 31 levels unlocks the next crop in base-price order, with ties broken by item ID. The portrait shows level, XP and remaining energy. The title bar names the next seed. An illustrated packet appears when you level up. The first planting costs the regular seed price. Carrots stay free, and earned free packets still apply. Merges award at least 9 XP and deliveries at least 12 XP. At higher levels they pay 9% and 12% of the current level cost, rounded up. Garden visitors accept their minimum grade or better. The payout scales with grade. Tapping a green request uses the selected qualifying crop or the lowest qualifying grade. Drag to choose a specific crop.
+Saves keep their current level and XP. The first five level costs are unchanged. Level 16 now takes 1,003 cumulative XP. Each of the first 31 levels unlocks the next crop in base-price order, with ties broken by item ID. The portrait shows level, XP and remaining energy. The title bar names the next seed. An illustrated packet appears when you level up. The first planting costs the regular seed price. Carrots stay free, and earned free packets still apply. Merges award at least 9 XP and deliveries at least 12 XP. At higher levels they pay 9% and 12% of the current level cost, rounded up. Garden visitors accept their minimum grade or better. The payout scales with grade. Tapping a green request uses the selected qualifying crop or the lowest qualifying grade. Drag to choose a specific crop.
 
 Every level through 31 has a three-shot scene in js/content/garden_story.js. The first runs as a short opening gag. The key, pennants and lights on the fence reflect progress. Menu → Story & collection shows all 31 crop slots and replays unlocked scenes without awarding a second packet. Legacy tomato and potato unlocks remain valid and previously planted crops retain their durations.
 
@@ -66,6 +87,8 @@ For a blind test, hand someone the game without explaining the gestures. Watch w
 For a short video, open on the price of a rare carrot with the bird perched on it. Pause on the visible odds, then show the next dawn and the girl's reaction. Try a second cut opening with the two carrots merging. Compare how often viewers start the game and reach their first sale. Menu → Record picture creates a 1080×1350 PNG locally. Copy record uses only the largest payout or loss and omits the link on localhost. Neither action posts anything.
 
 ## Art
+
+The Lucky Dip merchant, bag, animation frames and effects are original canvas drawings in `js/ui/garden_dip_art.js` and `js/ui/garden_dip_show.js`. The four reaction portraits in `resources/profiles/garden_dip.png` were generated with OpenAI ImageGen using the existing `garden_extreme.png` as a character and palette reference.
 
 The original produce sprites, watering can and coin come from the game's existing resources. Garden growth stages are pixel drawings in js/ui/garden_growth_art.js. The crown and crow are 16-pixel drawings defined in js/ui/garden_pixels.js. The live landscape is drawn in js/ui/garden_landscape.js at 160×120. The terrain, shadows and crops use a common pixel grid. Each plant is drawn with its lowest opaque row at the planting line. The mushroom cloud uses the same resolution. The portraits were generated with OpenAI image generation. They use the existing player and customer art for character reference. The game crops the sheets with CSS and uses the original produce sprites in the cut-ins. The game respects reduced motion for the demonstrations and cut-ins.
 

@@ -8,6 +8,7 @@ export const el = id => document.getElementById('garden-' + id);
 export const say = (id,text) => { el(id).textContent = text; };
 export const icon = (src,alt = '') => Object.assign(document.createElement('img'), { src,alt });
 export const portrait = (node,mood) => {
+  delete node.dataset.dip;
   const moods = ['hello','watering','excited','wrong','welcome','seedling','greedy','analyst','nervous','angry','awe','champion'];
   const index = Math.max(0,moods.indexOf(mood));
   node.style.backgroundPosition = (index % 4) * 100/3 + '% ' + Math.floor(index / 4)*50 + '%';

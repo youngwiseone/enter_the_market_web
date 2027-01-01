@@ -11,7 +11,8 @@ export const skills = {
 };
 export const skillAt = level=>Object.values(skills).find(skill=>skill.level===level);
 
-export function lanternRate(player,index) {
+export function lanternRate(player,index,meta) {
+  if(meta?.luckyDip)return 1;
   if (!player?.garden || player.garden.enabled===false) return 1;
   const level=player.playerLevel || 1;
   const lit=(index===24 && level>=skills.lamp.level) ||
