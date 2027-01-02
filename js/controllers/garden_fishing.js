@@ -1,5 +1,6 @@
-import { newFishery,baits,fishValue,twins,recordFish,fishingLog } from '../sim/garden_fishing.js?v=156';
-import { recordLedgerSale } from '../state/sales_ledger.js?v=155';
+import { newFishery,baits,fishValue,twins,recordFish,fishingLog } from '../sim/garden_fishing.js?v=161';
+import { recordPayout } from '../state/garden_records.js?v=161';
+import { recordLedgerSale } from '../state/sales_ledger.js?v=161';
 
 export function createFishingController(deps,blocked,settle){
   const {state,commit,canRest,nextDay}=deps;
@@ -59,8 +60,7 @@ export function createFishingController(deps,blocked,settle){
       recordLedgerSale(state,'fish:'+net.fish,value);
       nets[i]=null;
       state.player.cash+=value;
-      const g=state.player.garden;
-      g.best=Math.max(g.best || 0,Math.round(value*1000));
+      recordPayout(state,value,{fish:net.fish,grade:net.grade});
     },2);
     return value;
   }

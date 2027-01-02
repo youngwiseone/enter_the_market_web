@@ -1,7 +1,8 @@
-import { dipOffer,dipWeights,crowRank } from '../sim/garden_dip.js?v=157';
-import { tiers } from '../sim/garden_board.js?v=154';
-import { traderIcon,wardrobe } from './garden_dip_art.js?v=157';
-import { el } from './garden_display.js?v=153';
+import { payoutLine } from '../content/garden_fortune.js?v=161';
+import { dipOffer,dipWeights,crowRank } from '../sim/garden_dip.js?v=161';
+import { tiers } from '../sim/garden_board.js?v=161';
+import { traderIcon,wardrobe } from './garden_dip_art.js?v=161';
+import { el } from './garden_display.js?v=161';
 import { gardenMoney as money } from './garden_money.js?v=131';
 
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
@@ -57,12 +58,12 @@ export function dipReaction(result,value,twin,cash){
     face='blank';cue=losses===3?'Three in a row.':'…';
   }else if(loss && value<cost*.25){
     face='rage';cue=item.id===4?'THESE ARE FREE!!':'I PAID HOW MUCH?!';
-  }else if(value>=1000 || (paid && value>=3*cost) || (!paid && tiers.indexOf(grade)>=2)){
-    face='rich';cue=value>=1000?'A MILLION?!':'I’M A GENIUS!!';
+  }else if((value>=1000 && value>cost) || (paid && value>=3*cost) || (!paid && tiers.indexOf(grade)>=2)){
+    face='rich';cue=payoutLine(value,'I’M A GENIUS!!');
   }else if(!paid){
     mood='excited';cue='Mine! Tap to check prices.';
   }else if(rank>crowRank(Math.round((spent-cost)*10)/10)){
-    mood='nervous';cue=['','I bought him a chain?!','Nice shades, thief.','I paid for that hat.','A CAPE?!'][rank];
+    mood='nervous';cue=['','I bought him a chain?!','Nice shades, thief.','I paid for that hat.','A CAPE?!','He has a DRIVER?!','I bought him a yacht.','THAT ISLAND IS HIS?!'][rank];
   }else if(loss){
     mood='wrong';cue=['Keep the receipt.','He saw me coming.','Mum bought 43?!'][count%3];
   }else{

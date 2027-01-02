@@ -1,5 +1,6 @@
+import { currentFrenzy } from '../sim/garden_frenzy.js?v=161';
 import { lanternRate } from '../sim/garden_unlocks.js?v=157';
-import { getSaleQuote, getCropCostBasis } from '../sim/sale_quote.js?v=150';
+import { getSaleQuote, getCropCostBasis } from '../sim/sale_quote.js?v=161';
 import { ensureCropInstanceId } from '../state/crop_identity.js';
 import { getDishSaleQuote } from '../sim/dish_quote.js';
 import {
@@ -277,7 +278,9 @@ export function getGridCellSellSnapshotAction(deps) {
   // Pre-garden crops lack placement tags. Their chart and settlement still
   // use the same currency as a newly planted crop on this board.
   const gardenGrade = basis.gardenGrade || (!!state.player?.garden && state.player.garden.enabled !== false);
-  const farmMultiplier = getActiveFarmSellMultiplier() * lanternRate(state.player,cellIndex,placedMeta)
+  const rush=gardenGrade && currentFrenzy(state.player);
+  const frenzy=rush && rush.id===itemId ? rush.factor : 1;
+  const farmMultiplier = frenzy * getActiveFarmSellMultiplier() * lanternRate(state.player,cellIndex,placedMeta)
     * (placedMeta?.merged && placedMeta.lunar ? 4 : 1);
   const quote = getSaleQuote({ item, marketPrice: shopEntry.price, ...basis, gardenGrade,
     rarity, getRarityMultiplier, farmMultiplier });
@@ -285,7 +288,7 @@ export function getGridCellSellSnapshotAction(deps) {
   const sellNow = quote.saleValue;
   return {
     ...identity,
-    farmMultiplier,
+    farmMultiplier,frenzy,
     cellIndex,
     itemId,
     item,

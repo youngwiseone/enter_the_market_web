@@ -73,11 +73,40 @@ body.garden-mode #farm-panel .fx-canvas { z-index:5; pointer-events:none; }
   content:"NEW"; grid-row:1/3; background:#a31913; color:white; padding:2px; font-size:10px;
 }
 #garden-menu button small { grid-column:2; font-size:12px; font-weight:normal; }
-#garden-preview { background:var(--silver); padding:5px; box-shadow:var(--up); border:0; margin:auto; }
-#garden-preview::backdrop { background:#000a; }
-#garden-preview img { display:block; width:min(80vw,360px,64dvh); image-rendering:auto; }
-#garden-preview form { display:flex; align-items:center; justify-content:space-around; margin-top:5px; }
-#garden-preview a { font-weight:bold; color:#000584; }
+#garden-favour, #garden-preview {
+  background:var(--silver); padding:5px; box-shadow:var(--up); border:0; margin:auto;
+  width:min(400px,95vw); max-width:none; max-height:96dvh; overflow:auto;
+}
+#garden-favour::backdrop, #garden-preview::backdrop { background:#000a; }
+#garden-favour form { display:grid; grid-template-columns:1fr 1fr; gap:4px; }
+#garden-favour .g-title, #garden-favour .g-bounty { grid-column:1/-1; margin:0; }
+#garden-favour .g-bounty {
+  display:grid; grid-template-columns:auto 1fr; gap:4px 12px; align-items:center; padding:10px;
+  background:#fffce0; box-shadow:var(--down); font-size:14px;
+}
+#garden-favour canvas { grid-row:1/3; width:60px; image-rendering:pixelated; }
+#garden-favour strong { align-self:end; }
+#garden-favour .g-bounty span { align-self:start; color:#175413; }
+#garden-favour button[value="focus"] { background:#c4ff94; }
+#garden #garden-preview img { display:block; max-width:100%; max-height:57dvh; margin:auto; image-rendering:auto; }
+#garden-preview .g-title { margin:0; }
+#garden-preview .g-pick-card { display:grid; grid-template-columns:1fr auto; gap:4px; margin-block:4px; }
+#garden #garden-preview select { font-size:13px; background:white; min-height:36px; appearance:auto; }
+#garden-exports { display:flex; flex-wrap:wrap; gap:3px; margin-top:5px; }
+#garden #garden-exports > * {
+  flex:auto; font:bold 12px Tahoma,sans-serif; padding:5px; display:flex; align-items:center;
+  justify-content:center; box-shadow:var(--up); min-height:37px; color:var(--ink);
+}
+#garden #garden-send { background:#cbfca7; }
+#garden-result { display:block; text-align:center; padding:5px 0 2px; }
+#garden #garden-stats summary { display:list-item; list-style:disclosure-closed inside; background:#e6ebfd; min-height:0; padding:9px 7px; font-size:13px; }
+#garden #garden-stats[open] summary { list-style-type:disclosure-open; }
+#garden-stats div { display:flex; justify-content:space-between; gap:8px; padding:4px 9px; font-size:13px; }
+#garden-stats b { text-align:right; overflow-wrap:anywhere; }
+#garden-stats small { display:block; padding:6px 9px; color:#5a4942; }
+#garden-actor.g-fortune { background:black url('../resources/profiles/garden_wealth.png') 0 0/300% 300% no-repeat; }
+#garden [data-guest="Mum"] { background-image:url('../resources/profiles/garden_mum.png'); background-size:200% 200%; }
+#garden [data-guest="Crow"] { background:black var(--bird) center/contain no-repeat; image-rendering:pixelated; }
 #garden .g-monitor {
   display:grid; grid-template-columns:40% 1fr; grid-template-rows:1fr auto;
   position:relative; align-items:center; overflow:hidden; min-height:44cqw; padding:1cqw 0 1.8cqw;
@@ -117,7 +146,7 @@ body.garden-mode #farm-panel .fx-canvas { z-index:5; pointer-events:none; }
 #garden #garden-cash span { font:inherit; }
 #garden #garden-cash .g-currency { color:#ffea84; }
 #garden #garden-label { text-transform:uppercase; letter-spacing:.15em; margin-top:2.5cqw; font-size:3.2cqw; }
-#garden #garden-pot { font-size:7.6cqw; text-shadow:0 0 10px #5aff5366; letter-spacing:-.055em; }
+#garden #garden-pot { white-space:nowrap; font-size:min(7.6cqw,95cqw / var(--digits,10)); text-shadow:0 0 10px #5aff5366; letter-spacing:-.055em; }
 #garden #garden-cue { font-size:3.7cqw; margin-top:1.5cqw; color:#cdffca; }
 #garden.g-lost #garden-pot, #garden.g-lost #garden-cue { color:#ff8980; }
 #garden .g-face, #garden-girl { background:url('../resources/profiles/garden_faces.png') 0 0 / 400% 300% no-repeat; }
@@ -126,7 +155,7 @@ body.garden-mode #farm-panel .fx-canvas { z-index:5; pointer-events:none; }
 #garden #garden-cue { text-wrap:balance; }
 #garden #garden-chart { width:98%; height:9cqw; margin-left:auto; }
 #garden.g-chart #garden-label { margin-top:0; font-size:3cqw; }
-#garden.g-chart #garden-pot { font-size:6.3cqw; }
+#garden.g-chart #garden-pot { font-size:min(6.3cqw,95cqw / var(--digits,10)); }
 #garden.g-chart #garden-cue { font-size:3.3cqw; margin-top:.7cqw; }
 #garden-field {
   position:relative; aspect-ratio:4/3; width:100%; box-shadow:var(--down);
@@ -184,10 +213,10 @@ body.garden-mode:has(#garden-bay:not([hidden])) #market-layout { z-index:1; }
 #garden #garden-pet-name { font-size:4.2cqw; }
 #garden #garden-pet-line { min-height:8.6cqw; margin:.4cqw 0; }
 #garden-shop form { margin:0; }
-#garden-shelves { display:flex; margin-top:4px; }
-#garden #garden-shelves button { flex:1; font-size:13px; padding:4px; min-height:37px; }
+#garden-shelves { display:flex; flex-wrap:wrap; margin-top:4px; }
+#garden #garden-shelves button { flex:1 0 48px; font-size:13px; padding:4px; min-height:37px; }
 #garden #garden-shelves [aria-pressed=true] { box-shadow:var(--down); color:white; background:#153681; }
-#garden #garden-finishes button:has(canvas)::before { display:none; }
+#garden #garden-finishes .g-deed::before, #garden #garden-finishes button:has(canvas)::before { display:none; }
 #garden #garden-finishes canvas { width:30px; height:32px; image-rendering:pixelated; object-fit:contain; }
 #garden-sample { display:block; width:100%; max-height:34dvh; object-fit:contain; image-rendering:pixelated; background:#111; }
 #garden-finishes { display:grid; grid-template-columns:1fr 1fr; gap:3px; margin:5px 0; }
@@ -371,7 +400,7 @@ body.garden-mode:has(#garden-bay:not([hidden])) #market-layout { z-index:1; }
 #garden #garden-order.g-ready { background:#dbffad; box-shadow:var(--up); }
 #garden-visitor, #garden-event .g-guest { background:black url('../resources/profiles/garden_guests.png') 0 0/300% 200% no-repeat; }
 #garden-visitor { width:12cqw; height:12cqw; flex:none; }
-#garden-reward { margin-left:auto; max-width:35%; text-align:right; color:#155015; }
+#garden-reward { margin-left:auto; max-width:43%; text-align:right; color:#155015; overflow-wrap:anywhere; }
 .g-ghost, #garden-help { pointer-events:none; z-index:10000; position:fixed; top:0; left:0; width:52px; height:52px; object-fit:contain; image-rendering:pixelated; filter:drop-shadow(2px 3px 1px #0006); }
 #garden-help { position:absolute; z-index:3; width:40px; height:40px; }
 #garden-help :is(img,canvas) { width:100%; height:100%; image-rendering:pixelated; }
@@ -423,6 +452,7 @@ body.garden-mode:has(#garden-bay:not([hidden])) #market-layout { z-index:1; }
   color:#c5ffba; box-shadow:inset 0 0 0 2px #121808,inset 0 0 0 4px #74ff71;
   font:bold 4.2cqw/1.16 monospace; letter-spacing:.03em;
 }
+#garden-roll > strong { max-width:94%; color:#fff6bf; font-size:3.6cqw; }
 #garden-roll b { color:#ffe482; letter-spacing:.09em; }
 #garden-roll small { font-size:3cqw; }
 #garden-roll .g-reels, #garden-roll .g-outcome { display:flex; justify-content:center; gap:1.5cqw; }
@@ -461,7 +491,7 @@ body.garden-mode:has(#garden-bay:not([hidden])) #market-layout { z-index:1; }
   margin:4px 0 0; color:#c0ffae; font:bold clamp(18px,5.7cqw,26px)/1.05 'Courier New',monospace;
   text-shadow:0 0 6px #85ff6444; overflow-wrap:anywhere;
 }
-#garden-accounts #garden-earned { color:#fff097; }
+#garden-accounts #garden-earned { color:#fff097; font-size:clamp(12px, min(5.7cqw, 92cqw / var(--figures,12)), 26px); }
 #garden-accounts .g-pages {
   background:#fffbe6; padding:2px; box-shadow:var(--down); max-height:53dvh;
   overflow:auto; overscroll-behavior:contain;
@@ -512,6 +542,7 @@ body.garden-mode:has(#garden-bay:not([hidden])) #market-layout { z-index:1; }
   display:flex; flex-direction:column; gap:5px; overflow:hidden;
   width:min(450px,100cqw,92vw);
 }
+#garden-picker > .g-title { flex:none; }
 #garden-budget { margin-left:auto; color:#fff29d; font:bold 3.5cqw monospace; }
 #garden #garden-move { flex:none; background:#cbfca7; }
 #garden-dip-row { display:flex; flex:none; gap:3px; }
@@ -550,7 +581,7 @@ body.garden-mode:has(#garden-bay:not([hidden])) #market-layout { z-index:1; }
 #garden #garden-girl[data-dip=blank] { background-position:100% 0 !important; }
 #garden #garden-girl[data-dip=rich] { background-position:0 100% !important; }
 #garden #garden-girl[data-dip=rage] { background-position:100% 100% !important; }
-#garden:has(#garden-girl[data-dip]) #garden-pot { font-size:5.7cqw; }
+#garden:has(#garden-girl[data-dip]) #garden-pot { font-size:min(5.7cqw,95cqw / var(--digits,10)); }
 #garden:has(#garden-girl[data-dip]) #garden-label { letter-spacing:.05em; }
 @media (prefers-reduced-motion:no-preference) {
   #garden-dip:enabled canvas { animation:dip-bob 1.7s steps(3) infinite; }
@@ -562,10 +593,13 @@ body.garden-mode:has(#garden-bay:not([hidden])) #market-layout { z-index:1; }
 @keyframes dip-stamp { from { transform:rotate(12deg) scale(2.1); opacity:0; } }
 #garden-options {
   display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:3px;
+  /* Shrink the scroll area, never the rows, even when a crop name wraps. */
+  min-height:0; grid-auto-rows:max-content;
   overflow-y:auto; overscroll-behavior:contain; touch-action:pan-y;
 }
 #garden #garden-options button {
-  flex-direction:column; gap:2px; padding:6px 2px; background:#fff5cc;
+  flex-direction:column; justify-content:flex-end; gap:2px; padding:6px 2px; background:#fff5cc;
+  overflow-wrap:anywhere;
   font-size:clamp(11px,3.25cqw,15px); text-align:center; touch-action:pan-y;
 }
 #garden-options button:only-child { grid-column:1/-1; }
@@ -577,6 +611,7 @@ body.garden-mode:has(#garden-bay:not([hidden])) #market-layout { z-index:1; }
 #garden-options img { width:clamp(28px,10cqw,46px); height:clamp(28px,10cqw,46px); }
 #garden-options b { color:#245219; }
 #garden-options small { font-size:clamp(10px,2.9cqw,13px); color:#5b4f38; }
+#garden #garden-options button.g-hot { background:#ffdd64; }
 #garden #garden-options button:disabled { background:#deded5; color:#595951; }
 #garden-options button:disabled img { filter:grayscale(.85); }
 #garden-options button:disabled b { color:#9c2413; }
@@ -621,7 +656,7 @@ body.garden-mode:has(#garden-bay:not([hidden])) #market-layout { z-index:1; }
 }
 #garden #garden-field .g-shark img { width:100%; height:100%; object-fit:contain; filter:drop-shadow(2px 3px #15204380); }
 #garden:not(.g-fishing) .g-shark { display:none; }
-#garden.g-fishing #garden-pot { font-size:6cqw; }
+#garden.g-fishing #garden-pot { font-size:min(6cqw,95cqw / var(--digits,10)); }
 #garden.g-fishing #garden-label { letter-spacing:.01em; }
 #garden-roll .g-haul { display:flex; justify-content:center; flex-wrap:wrap; gap:1.5cqw; max-width:85%; }
 #garden-roll .g-haul img { width:15cqw; height:11cqw; object-fit:contain; border-bottom:2px solid var(--grade); }

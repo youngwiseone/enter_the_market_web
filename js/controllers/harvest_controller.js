@@ -1,9 +1,9 @@
-import { getGridCellSellSnapshotAction } from './grid_interaction_controller.js?v=157';
+import { getGridCellSellSnapshotAction } from './grid_interaction_controller.js?v=161';
 import { recordTradingChallengeSale } from '../state/trading_challenge.js';
 import { emitSellFxAction } from './sell_fx_controller.js';
-import { runSellSequenceAction } from './sell_sequence_controller.js?v=158';
+import { runSellSequenceAction } from './sell_sequence_controller.js?v=161';
 import { isProduceItem } from '../content/item_types.js';
-import { recordGardenSale } from '../state/garden_bonus.js?v=150';
+import { recordGardenSale } from '../state/garden_bonus.js?v=161';
 
 export async function sellSelectedGridItemAction(deps) {
   const {

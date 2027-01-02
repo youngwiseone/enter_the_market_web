@@ -1,7 +1,8 @@
-import { baits,species,twins,fishValue,fishHistory,fishingLog } from '../sim/garden_fishing.js?v=156';
-import { tiers } from '../sim/garden_board.js?v=151';
-import { installShark } from './garden_shark.js?v=141';
-import { el,say,icon,demonstrate,portrait,drawPriceChart } from './garden_display.js?v=157';
+import { payoutLine } from '../content/garden_fortune.js?v=161';
+import { baits,species,twins,fishValue,fishHistory,fishingLog } from '../sim/garden_fishing.js?v=161';
+import { tiers } from '../sim/garden_board.js?v=161';
+import { installShark } from './garden_shark.js?v=161';
+import { el,say,icon,demonstrate,portrait,drawPriceChart } from './garden_display.js?v=161';
 import { gardenMoney as money } from './garden_money.js?v=131';
 import { moonIcon } from './garden_pixels.js?v=134';
 import { getQuickRollPreference } from './daily_roll_modal.js';
@@ -55,7 +56,7 @@ export function installFishing(deps,listen,render,burst,petUi){
     if(!value)return render();
     selected=armed=null;
     deps.sound.play('sale');
-    report('greedy',value>=1000?'A MILLION?!':'SOLD! '+species[net.fish].name,'Tap + to bait again.','+'+money(value));
+    report('greedy',payoutLine(value,'SOLD! '+species[net.fish].name),'Tap + to bait again.','+'+money(value));
     send?.(el('gold'));
     burst(tile(index),'coin',18);
     petUi.respond('sale');

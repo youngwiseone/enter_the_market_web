@@ -1,10 +1,11 @@
-import { salesSummary,dipSummary } from '../state/sales_ledger.js?v=158';
-import { crowRank } from '../sim/garden_dip.js?v=157';
-import { traderIcon } from './garden_dip_art.js?v=157';
+import { duration } from '../state/garden_records.js?v=161';
+import { salesSummary,dipSummary } from '../state/sales_ledger.js?v=161';
+import { crowRank } from '../sim/garden_dip.js?v=161';
+import { traderIcon } from './garden_dip_art.js?v=161';
 import { getHarvestImagePath } from '../content/resource_paths.js';
-import { species } from '../sim/garden_fishing.js?v=156';
+import { species } from '../sim/garden_fishing.js?v=161';
 import { seaIcon } from './garden_fishing_art.js?v=141';
-import { el,icon,say } from './garden_display.js?v=153';
+import { el,icon,say } from './garden_display.js?v=161';
 import { gardenMoney } from './garden_money.js?v=131';
 
 function entryLabel(state,key){
@@ -55,12 +56,50 @@ function showDipReceipt(state){
   say('dip-note',notes.join(' '));
 }
 
-export function showLedger(state){
+function farmStats(state,rows,times){
+  const {player:p}=state,g=p.garden,w=g.wallet||{},d=p.salesLedger?.dip;
+  const crops=rows.filter(r=>r.key.startsWith('item:'));
+  const pets=Object.values(g.pets||{});
+  const profit=Object.entries(g.profits||{}).sort((a,b)=>b[1]-a[1])[0];
+  const sum=(items,key)=>items.reduce((total,item)=>total+(item[key]||0),0);
+  const best=w.bestDay && w.bestDay.net>w.net?w.bestDay:{day:p.day,net:w.net||0};
+  say('run-time',duration(times.run));
+  say('all-time',duration(times.lifetime));
+  const entries=[
+    ['Day / Level',p.day+' / '+p.playerLevel],
+    ['Crops sold',sum(crops,'sold')],
+    ['Fish caught',g.fishing?.log?.total||0],
+    ['Orders filled',g.deliveries||0],
+    ['Mythics merged',g.mythics||0],
+    ['Crows chased',g.crows||0],
+    ['Pet rescues',sum(pets,'saves')],
+    ['Pet pats',sum(pets,'pats')],
+    ['Times broke',w.broke||0],
+    ['Peak balance',gardenMoney((w.peak??p.cash*1000)/1000)],
+    ['Best payout',g.best?gardenMoney(g.best/1000):'—'],
+    ['Worst theft',g.biggestLoss?gardenMoney(g.biggestLoss/1000):'—'],
+    ['Best cash flow','Day '+best.day+' · '+signed(best.net)],
+    ['Most sold',crops.length?entryLabel(state,crops.sort((a,b)=>b.sold-a.sold)[0].key)[0]:'—'],
+    ['Highest profit',profit?entryLabel(state,'item:'+profit[0])[0]+' · '+signed(profit[1]):'—'],
+    ['First million',duration(w.times?.[1e6])],
+    ['First billion',duration(w.times?.[1e9])],
+    ['First trillion',duration(w.times?.[1e12])]
+  ];
+  if(d)entries.push(['Dip win streak',d.wins||0],['Dip loss streak',d.losses||0]);
+  el('farm-stats').replaceChildren(...entries.map(([key,value])=>{
+    const row=document.createElement('div');
+    row.append(key,Object.assign(document.createElement('b'),{textContent:value.toLocaleString('en-US')}));
+    return row;
+  }));
+}
+export function showLedger(state,times){
   showDipReceipt(state);
   const {sold,earned,rows,incomplete,unknownFish}=salesSummary(state.player);
+  farmStats(state,rows,times);
   say('sold',sold.toLocaleString('en-US')+(unknownFish?'+':''));
   say('earnings-label',incomplete?'Recorded earnings':'Total earned');
   say('earned',gardenMoney(earned));
+  el('earned').style.setProperty('--figures',el('earned').textContent.length);
   say('accounts-note',incomplete
     ? 'Some older sales have no receipt. Only known earnings are shown.'
     : 'Sales and paid orders, before costs.');

@@ -1,5 +1,5 @@
 import { isFreshStorage, beginOpening } from './opening_state.js';
-import { ensureSalesLedger } from './sales_ledger.js?v=155';
+import { ensureSalesLedger } from './sales_ledger.js?v=161';
 import { normalizeWeatherId, rollWeatherId } from '../sim/weather.js';
 
 export function initialiseStateAction(deps) {

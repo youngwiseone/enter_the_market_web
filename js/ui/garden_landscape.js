@@ -1,5 +1,6 @@
-import { drawVariant } from './garden_variants.js?v=135';
-import { decorateField } from './garden_decor.js';
+import { ownership } from './garden_estate.js?v=161';
+import { drawVariant } from './garden_variants.js?v=161';
+import { decorateField } from './garden_decor.js?v=161';
 import { paintDeck } from './garden_ferry.js?v=138';
 
 // One 160 x 120 field. Every bed is 42 x 32 pixels with its root at (21, 24).
@@ -77,7 +78,7 @@ const hash = (x,y) => {
 export function drawLandscape(canvas,cells,level=1,aboard=false,withPet=false,finish,decor={}) {
   const height=withPet?132:120;
   const pattern = cells.map(p=>!p ? '.' : p.growth && !p.quote && !p.dry ? 'w' : 'd').join('');
-  const key=[pattern,level,aboard,height,finish?.id,decor.left,decor.right].join('-');
+  const key=[pattern,level,aboard,height,finish?.id,decor.deeds,decor.left,decor.right].join('-');
   if (canvas.dataset.field===key) return;
   canvas.dataset.field=key;
   canvas.width=width;
@@ -206,5 +207,6 @@ export function drawLandscape(canvas,cells,level=1,aboard=false,withPet=false,fi
     const ink=['#ffc852','#fff8ae','#ff8288'][(x+Math.floor(x/12))%3];
     stamp(x,height-8,['#58312c',ink,'#fffedf'],['00100','.121.','.010.']);
   }
+  if(!aboard && decor.deeds)ownership(ctx,decor.deeds,height);
   decorateField(canvas,decor);
 }

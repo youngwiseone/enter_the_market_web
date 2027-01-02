@@ -1,4 +1,5 @@
-import { patch } from '../sim/garden_board.js';
+import { recordPayout } from './garden_records.js?v=161';
+import { patch } from '../sim/garden_board.js?v=161';
 import { withNewCropIdentity } from './crop_identity.js';
 
 export function openPlots(farm, indices) {
@@ -21,7 +22,7 @@ export function gardenProgress(state) {
 export function recordGardenSale(state, cell) {
   const garden = state.player.garden;
   if (!garden || (garden.enabled === false && !garden.firstSale)) return;
-  garden.best = Math.max(garden.best || 0, Math.round(cell.sellNow * 1000));
+  recordPayout(state,cell.sellNow,{itemId:cell.itemId,grade:cell.rarity},cell.quote?.historicalCostUnknown?null:cell.buyPrice);
   if (garden.firstSale && cell.itemId === 4) {
     delete garden.firstSale;
     // Older saves keep their tomato/potato flags. New seeds come from levels.

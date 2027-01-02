@@ -1,5 +1,7 @@
-import { orderPrice } from '../sim/garden_board.js?v=150';
-import { baits } from '../sim/garden_fishing.js?v=156';
+import { afterHours } from './after_hours.js?v=161';
+import { favours } from './garden_fortune.js?v=161';
+import { orderPrice } from '../sim/garden_board.js?v=161';
+import { baits } from '../sim/garden_fishing.js?v=161';
 
 // The first chapter doubles as the playable introduction.
 function chapter(title,place,prop,...shots) {
@@ -136,7 +138,8 @@ export const marketStory = [
   chapter('Opening Night','stall','open',
     ['Mum','Ready for your first opening night, Tiny Boss?','hello'],
     ['hello','I hauled you and a crab off a sinking pier. I can handle a queue.'],
-    ['champion','WELCOME TO THE NIGHT MARKET!!'])
+    ['champion','WELCOME TO THE NIGHT MARKET!!']),
+  ...afterHours
 ];
 
 const visitors = [
@@ -149,13 +152,16 @@ const visitors = [
 export function gardenRequest(garden, crops) {
   if (!crops.length) return null;
   const n=garden.deliveries || 0;
+  const special=favours.find(f=>f.gift===garden.favour);
+  const crop=special && crops.find(c=>c.id===special.crop);
+  if(crop)return {...special,price:orderPrice(crop,special.grade)};
   const visitor=visitors[n%visitors.length];
   // Grandfather the active order in saves from the three-visitor loop.
   const legacy=garden.potato ? [4,2,5][n%3] : null;
   const item=crops.find(it=>it.id===(garden.requestCrop ?? legacy)) || crops[n%crops.length];
   const oldOrder=legacy && !garden.requestCrop;
   const merge=oldOrder ? n%3!==1 : n%2===0;
-  const grade=merge ? 'uncommon' : 'common';
+  const grade=garden.orderGrade || (merge ? 'uncommon' : 'common');
   // A small cushion on the tutorial pair covers a soft opening market.
   const price=n===0 && item.id===4 ? .065 : orderPrice(item,grade);
   return {...visitor,crop:item.id,grade,price};

@@ -2,38 +2,41 @@ export function startPlaytimeTrackingAction(playtestStats, options = {}) {
   const onPersistSessionMs = typeof options.onPersistSessionMs === 'function'
     ? options.onPersistSessionMs
     : null;
-  let didPersistSessionPlaytime = false;
-
-  const persistSessionPlaytime = () => {
-    if (didPersistSessionPlaytime || !onPersistSessionMs) return;
-    const totalSessionMs = getActivePlaytimeMsAction(playtestStats);
-    onPersistSessionMs(totalSessionMs);
-    didPersistSessionPlaytime = true;
+  const stats=playtestStats;
+  stats.persistedMs=0;
+  const begin=()=>{
+    if(document.hidden)return;
+    const now=performance.now();
+    if(stats.lastActiveAt==null || now>stats.until){
+      stats.activeMs=getActivePlaytimeMsAction(stats);
+      stats.lastActiveAt=now;
+    }
+    stats.until=now+90000;
   };
-
-  playtestStats.lastActiveAt = document.hidden ? null : performance.now();
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) {
-      if (playtestStats.lastActiveAt !== null) {
-        playtestStats.activeMs += performance.now() - playtestStats.lastActiveAt;
-        playtestStats.lastActiveAt = null;
-      }
-      return;
+  const flush=()=>{
+    const total=getActivePlaytimeMsAction(stats);
+    const delta=total-stats.persistedMs;
+    if(delta>0 && onPersistSessionMs){
+      onPersistSessionMs(delta);
+      stats.persistedMs=total;
     }
-    if (playtestStats.lastActiveAt === null) {
-      playtestStats.lastActiveAt = performance.now();
-    }
-  });
-  window.addEventListener('pagehide', persistSessionPlaytime, { once: true });
-  window.addEventListener('beforeunload', persistSessionPlaytime, { once: true });
+  };
+  const pause=()=>{
+    stats.activeMs=getActivePlaytimeMsAction(stats);
+    stats.lastActiveAt=null;
+    flush();
+  };
+  begin();
+  for(const event of ['pointerdown','keydown','wheel','touchstart'])
+    window.addEventListener(event,begin,{passive:true,capture:true});
+  document.addEventListener('visibilitychange',()=>document.hidden?pause():begin());
+  window.addEventListener('pagehide',pause);
+  window.addEventListener('pageshow',begin);
+  setInterval(flush,15000);
 }
 
-export function getActivePlaytimeMsAction(playtestStats) {
-  let total = playtestStats.activeMs;
-  if (playtestStats.lastActiveAt !== null) {
-    total += performance.now() - playtestStats.lastActiveAt;
-  }
-  return Math.max(0, total);
+export function getActivePlaytimeMsAction(stats,now=performance.now()) {
+  return stats.activeMs+(stats.lastActiveAt==null?0:Math.max(0,Math.min(now,stats.until??Infinity)-stats.lastActiveAt));
 }
 
 export function formatPlaytimeAction(ms) {

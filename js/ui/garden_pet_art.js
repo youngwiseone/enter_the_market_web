@@ -60,6 +60,8 @@ export function drawToy(canvas,kind){
 }
 
 const hats={
+  topper:['..kkkkkkkk..','..kaassssk..','..kasssskk..','..kyyyyoak..','kkkkkkkkkkkk','kasssssssskk','.kkkkkkkkkk.'],
+  berry:['.....kgk.....k','..kkkmgmkkk...','.kphrgygrrdk..','kprrrlrrlrrdk.','krlrrrlrrrldk.','.krrrrrrrddk..','..kkkkkkkkk...'],
   straw:['....kkkkkkkk....','...klyyyyyyok...','...krrrrrrrdk...','.kkkkkkkkkkkkkk.','klyyyyyyyyyyyook','.kkkkkkkkkkkkkk.'],
   bow:['.kkk......kkk.','kprrkk..kkrrpk','khrprkkkkrprrk','kprrdkppkdrrdk','krrdkkrrkkdrdk','.kkk..kk..kkk.'],
   sailor:['..kkkkkkkk..','.khhhhyhhhk.','khhhyyyhhhhk','.ksssyssssk.','..kyyyyyyk..','...kkkkkk...'],

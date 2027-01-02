@@ -1,6 +1,7 @@
-import { cropLadder } from './js/sim/garden_board.js?v=154';
-import { createGardenController } from './js/controllers/garden_controller.js?v=158';
-import { createGardenUi } from './js/ui/garden.js?v=158';
+import { currentTimes,updateWallet } from './js/state/garden_records.js?v=161';
+import { cropLadder } from './js/sim/garden_board.js?v=161';
+import { createGardenController } from './js/controllers/garden_controller.js?v=161';
+import { createGardenUi } from './js/ui/garden.js?v=161';
 import { isFreshStorage, SAVE_EVIDENCE_KEYS } from './js/state/opening_state.js';
 import { createPersonalDesktop } from './js/ui/personal_desktop.js?v=110';
 import { createTradingNotebookUI } from './js/ui/trading_notebook_ui.js';
@@ -41,7 +42,7 @@ import { playQueuedSprinklerDawnFxAction } from './js/ui/sprinkler_fx_controller
 import { createCropReadyFx } from './js/ui/crop_ready_fx.js?v=102';
 import { getMiningWeatherReadout } from './js/sim/farm_weather.js';
 import { mineGridTileAction, waterGridTileAction } from './js/controllers/farm_actions.js?v=130';
-import { nextDayAction } from './js/controllers/day_controller.js?v=156';
+import { nextDayAction } from './js/controllers/day_controller.js?v=161';
 import { createDayEconomyController } from './js/controllers/day_economy_controller.js?v=155';
 import { createDayMarketRuntimeController } from './js/controllers/day_market_runtime_controller.js';
 import { createGrowthRuntimeController } from './js/controllers/growth_runtime_controller.js?v=153';
@@ -52,7 +53,7 @@ import {
   purchaseGridSlotAction,
   removeItemFromGridAction
 } from './js/controllers/grid_slot_controller.js';
-import { purchaseAndPlaceSelectedAction } from './js/controllers/grid_controller.js?v=154';
+import { purchaseAndPlaceSelectedAction } from './js/controllers/grid_controller.js?v=161';
 import {
   addGridCellToBulkSelectionAction,
   applyGridActionForIndexAction,
@@ -64,12 +65,12 @@ import {
   getGridIndexFromPointerEventAction,
   selectGridCellAction,
   selectShopItemAction
-} from './js/controllers/grid_interaction_controller.js?v=157';
+} from './js/controllers/grid_interaction_controller.js?v=161';
 import { createFarmPointerRuntimeController } from './js/controllers/farm_pointer_runtime_controller.js?v=99';
 import { createFarmUiRuntimeController } from './js/controllers/farm_ui_runtime_controller.js';
 import { createGameplayRuntimeController } from './js/controllers/gameplay_runtime_controller.js?v=130';
 import { createMessageRuntimeController } from './js/controllers/message_runtime_controller.js';
-import { createSessionRuntimeController } from './js/controllers/session_runtime_controller.js';
+import { createSessionRuntimeController } from './js/controllers/session_runtime_controller.js?v=161';
 import {
   handleFarmToggleButtonClickAction,
   setActiveFarmAction,
@@ -125,7 +126,7 @@ import {
   harvestPlantAction,
   sellBulkSelectedGridItemsAction,
   sellSelectedGridItemAction
-} from './js/controllers/harvest_controller.js?v=158';
+} from './js/controllers/harvest_controller.js?v=161';
 import {
   applyShopEntryPriceRecoveryStepAction,
   ensureShopEntryMarketFieldsAction,
@@ -137,7 +138,7 @@ import {
   resetShopEntryToBasePriceAction,
   startShopEntryPriceRecoveryAction,
   syncGoalLockedShopUnlocksAction
-} from './js/controllers/shop_market_controller.js?v=130';
+} from './js/controllers/shop_market_controller.js?v=161';
 import { buyItemAction, sellItemAction } from './js/controllers/shop_controller.js?v=153';
 import {
   purchaseDecorationAction,
@@ -152,8 +153,8 @@ import {
 import { trackActionDuration, trackRenderCall, trackSaveCall } from './js/dev/perf_metrics.js';
 
 // Content
-import { DEFAULT_DATA } from './js/content/fallbacks/default_data.js?v=153';
-import { loadJSONDataIntoDefaults } from './js/content/json_loader.js?v=153';
+import { DEFAULT_DATA } from './js/content/fallbacks/default_data.js?v=161';
+import { loadJSONDataIntoDefaults } from './js/content/json_loader.js?v=161';
 import {
   mergeGoalsWithDefaults,
   mergeItemAssetsWithDefaults,
@@ -185,7 +186,7 @@ import {
 import { persistFullState, persistLegacyPrimaryGridState } from './js/state/persistence.js';
 import { persistResetState } from './js/state/reset_persistence.js';
 import { initialiseStateRuntimeAction, saveStateRuntimeAction } from './js/state/state_runtime_controller.js';
-import { initialiseStateAction } from './js/state/state_initializer.js?v=155';
+import { initialiseStateAction } from './js/state/state_initializer.js?v=161';
 
 // Simulation
 import {
@@ -249,7 +250,7 @@ import {
   getGoalsSummaryAction,
   getGrowablePlantCountAction,
   startPlaytimeTrackingAction
-} from './js/ui/feedback_build.js';
+} from './js/ui/feedback_build.js?v=161';
 import {
   renderEnergyBarAction,
   renderHUDAction,
@@ -945,8 +946,12 @@ function initialiseState() {
  * any mutation to player data, shop, inventory, reports, or news.
  */
 let resettingGarden = false;
+function playTimes(){
+  return currentTimes(sessionRuntimeController.getTotalPlaytimeMs(),loadFromStorage('etm.priorPlaytime',0));
+}
 function saveState() {
   if (resettingGarden) return;
+  updateWallet(state.player,sessionRuntimeController.getTotalPlaytimeMs());
   refreshChapterJournal(state, localStorage);
   saveStateRuntimeAction({
     trackSaveCall,
@@ -976,7 +981,8 @@ function clearGameSave() {
 }
 
 function restartGarden() {
-  if (resettingGarden || !confirmDialogDom('Reset game and start again on Day 1? All progress in this browser, including pets, collections and purchases, will be permanently lost.')) return;
+  if (resettingGarden || !confirmDialogDom('Reset game and start again on Day 1? All progress in this browser, including pets, collections and purchases, will be permanently lost. Lifetime playtime stays.')) return;
+  saveToStorage('etm.priorPlaytime',playTimes().lifetime);
   clearGameSave();
   // Prevent the outgoing session from restoring save keys during unload.
   resettingGarden = true;
@@ -2397,7 +2403,7 @@ const gardenController = createGardenController({
   }
 });
 const gardenUi = createGardenUi({
-  state, controller: gardenController, formatEnergyValue, restartGarden,
+  state, controller: gardenController, formatEnergyValue, restartGarden, playTimes, saveState,
   slotCost: getGridUnlockCost, buyPlot: purchaseGridSlot, sell: harvestPlant, refresh: renderAll, setActiveFarm,
   pop: triggerFxClass, sound: farmSound, reduced: () => fxController.isReduceMotion()
 });
@@ -2455,6 +2461,7 @@ async function startFarm(fresh) {
   });
   personalDesktop.install();
   personalDesktop.render();
+  updateWallet(state.player,playTimes().run);
   gardenUi.install(fresh);
   updateGridSize();
   messageRuntimeController.start();

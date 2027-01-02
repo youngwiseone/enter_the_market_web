@@ -1,4 +1,4 @@
-import { hearts, habit, buds, motif } from './garden_botany.js';
+import { hearts, habit, buds, motif } from './garden_botany.js?v=161';
 // 42 × 36 virtual pixels. The roots meet the soil at (21, 28), exactly as
 // they do for harvested sprites. Each cultivar has six stages and its own colours.
 const greens = {
@@ -10,6 +10,25 @@ const greens = {
 };
 // Profiles use the stable produce IDs. Accent colours paint flowers, fruits or stalks.
 export const cultivars = {
+  36:["runner","mint","#9c143a","#f32945","#ff786b"], // Strawberry
+  37:["bush","blue","#27245d","#4654b8","#969fff"], // Blueberry
+  38:["bush","olive","#c87310","#ffd622","#fffa86"], // Lemon
+  39:["bush","mint","#930d3f","#d51a3a","#ff6671"], // Cherry
+  40:["climb","violet","#4f1863","#9f39ac","#e498fd"], // Grapes
+  41:["runner","lime","#135238","#2ca747","#b4ef4a"], // Watermelon
+  42:["reed","mint","#a75010","#ffa424","#ffea66"], // Pineapple
+  43:["bush","lime","#d74214","#ff8a19","#ffdf45"], // Mango
+  44:["climb","olive","#754120","#b7763d","#f0bb71"], // Kiwifruit
+  45:["reed","olive","#65311e","#9f5c33","#e89c56"], // Coconut
+  46:["climb","blue","#531c56","#a04582","#fc97ab"], // Passionfruit
+  47:["runner","mint","#b81958","#ff3786","#ff88ad"], // Dragon Fruit
+  48:["bush","olive","#73600b","#b8ab17","#f5eb78"], // Durian
+  49:["root","mint","#205d23","#66b92f","#ccf172"], // Wasabi
+  50:["potato","violet","#241735","#503653","#927299"], // Black Truffle
+  51:["bulb","violet","#5b248b","#a957e6","#f7a8ff"], // Saffron
+  52:["bush","blue","#9e0929","#f23511","#ffaa23"], // Ghost Pepper
+  53:["runner","blue","#27276e","#5554d5","#76fffa"], // Moon Melon
+  54:["root","lime","#b95805","#ffb019","#ffff83"], // Golden Carrot
    1:['runner','olive','#a63412','#fa851c','#ffd24a'], // pumpkin
    2:['bush','mint','#9b182a','#ef3727','#ffae4d'], // tomato
    3:['corn','lime','#99610c','#ffd238','#fff997'],

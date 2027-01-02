@@ -82,6 +82,10 @@ export function settleDip(state,farm,index,payout,stolen=false){
   book.settled+=part.bags;
   book.returned+=received;
   const net=received-part.cost;
+  const side=net>=.0005?'wins':net<=-.0005?'losses':null;
+  book.streak=side ? (side===book.side?book.streak:0)+1 : 0;
+  book.side=side;
+  if(side)book[side]=Math.max(book[side]||0,book.streak);
   if(Math.abs(net)<.0005)return; // Break-even to the nearest displayed G.
   if(net>(book.win?.net ?? 0) || net<(book.loss?.net ?? 0)){
     book[net>0?'win':'loss']={

@@ -1,5 +1,5 @@
 // Original tiny merchant sprites. The bird faces left, with its feet at (0,0).
-export const wardrobe=['Green visor','Gold chain','Shades','Top hat','Royal cape'];
+export const wardrobe=['Green visor','Gold chain','Shades','Top hat','Royal cape','Limo','Yacht','Private island'];
 const inks={
   k:'#171229',b:'#302744',v:'#504268',l:'#80749a',w:'#fffbd4',s:'#b3dfff',
   y:'#ffdb4c',o:'#ef902c',r:'#ee3942',p:'#ff9190',d:'#92243d',g:'#188d60',
@@ -46,6 +46,19 @@ export function merchant(c,x,y,rank=0,flap=-1){
   if(rank>=4)stamp(c,13,7,[
     '.kkk','kywrkk','kyrprrkk','.kdrprrrkk','.kdrdrrdddkk',
     '.kdrdddrdddrk','kprddrrrddrdyk','kyrdrdddrdyokk','koyyyyyyyokk','.kkkkkkkkk'
+  ]);
+  if(rank===5)stamp(c,-1,12,[
+    '...kkkkkkkkkkkkkkk','..kwsskkkskswsskskk','kkwwskkkkskswskkskk',
+    'kylllllllllllllllllk','kwbkkkbbbbbbbbbkkkbk','.kkykykkkkkkkkkykyk','...kkk.........kkk'
+  ]);
+  if(rank===6)stamp(c,0,12,[
+    '.....kkkkkkkkkkkk','....kwsbwsbwsbwwwk','kkkkwwwwwwwwwwwwwk',
+    '.kwwbwwbwwbwwbwwk','..krrrrrrrrrrrrk','...kkkkkkkkkkkk','..sswssswssswsss'
+  ]);
+  if(rank>=7)stamp(c,-1,9,[
+    '................gmmgg','...............gmgggg','................hgg.g',
+    '...............ch','..............ch','..............ch',
+    '..mmggmggmggmmgggmm','..yyyyyyyyyyyyyyyyy','sswsssswssssswssssws'
   ]);
   if(flap>=0){
     const frame=[0,1,2,1][flap%4];

@@ -1,4 +1,4 @@
-import { cropLadder } from '../sim/garden_board.js?v=121';
+import { cropLadder } from '../sim/garden_board.js?v=161';
 
 
 export function resetShopEntryToBasePriceAction(state, itemId) {
@@ -134,9 +134,21 @@ export function syncGoalLockedShopUnlocksAction(
     state.unlockedShopItems = {};
   }
   const playerLevel = Math.max(1, Math.floor(Number(state.player?.playerLevel) || 1));
-  const unlockOrder = cropLadder(state.items).map(item=>item.id);
+  const crops = cropLadder(state.items);
+  const unlockOrder = crops.map(item=>item.id);
   const unlockedByLevel = new Set(unlockOrder.slice(0, playerLevel));
   let changed = false;
+  // The catalogue and current market are separate saved lists. Preserve
+  // historical prices and add the missing rows before unlocking new seeds.
+  if (Array.isArray(state.shop)) {
+    const listed = new Set(state.shop.map(entry=>entry?.itemId));
+    for (const item of crops) {
+      if (listed.has(item.id)) continue;
+      state.shop.push({itemId:item.id, quantity:100, price:item.price, priceSum:0, daysCount:0});
+      listed.add(item.id);
+      changed = true;
+    }
+  }
   state.items.forEach((item) => {
     if (!item || typeof item.id !== 'number') return;
     const itemId = item.id;

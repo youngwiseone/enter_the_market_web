@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <base href="../../">
   <title>Night Market · Episode preview</title>
-  <link rel="stylesheet" href="css/garden.css?v=139">
+  <link rel="stylesheet" href="css/garden.css?v=161">
   <style>
     body { margin:0; background:#061610; color:#c5ffe0; font:14px Tahoma, sans-serif; }
     main { max-width:460px; margin:5vh auto; padding:8px; }
@@ -29,16 +29,17 @@
   <p>Pick any episode. This silent preview leaves your farm untouched.</p>
 </main>
 <script type="module">
-  import { playChapter, playPetChapter } from './js/ui/garden_cinema.js?v=139';
+  import { playChapter, playPetChapter } from './js/ui/garden_cinema.js?v=161';
   import { gifts, pets } from './js/content/garden_pets.js';
-  import { marketStory } from './js/content/garden_story.js?v=139';
+  import { marketStory } from './js/content/garden_story.js?v=161';
   import { skillAt } from './js/sim/garden_unlocks.js';
 
   // Use the game's own dialog without starting a session or attaching save handlers.
   const template=document.createElement('template');
   template.innerHTML=await (await fetch('index.html')).text();
   document.querySelector('#garden').append(template.content.querySelector('#garden-film'));
-  const deps={sound:{play(){}},reduced:()=>matchMedia('(prefers-reduced-motion: reduce)').matches};
+  const {items}=await (await fetch('data/items.json?v=50', {cache:'no-cache'})).json();
+  const deps={state:{items},sound:{play(){}},reduced:()=>matchMedia('(prefers-reduced-motion: reduce)').matches};
   marketStory.forEach((chapter,index)=>{
     const level=index+1, ability=skillAt(level);
     const button=document.createElement('button');

@@ -1,4 +1,5 @@
-import { haulNets } from '../sim/garden_fishing.js?v=156';
+import { rollFrenzy } from '../sim/garden_frenzy.js?v=161';
+import { haulNets } from '../sim/garden_fishing.js?v=161';
 import { recordDaySummary } from '../state/day_sales_state.js?v=104';
 import { buildMarketBulletin, getPriorMarketRange } from '../sim/market_bulletin.js?v=87';
 import { WEATHER_IDS, rollWeatherId, normalizeWeatherId } from '../sim/weather.js';
@@ -149,6 +150,7 @@ export function nextDayAction(deps) {
 
     const nextDayWeatherId = normalizeWeatherId(state.nextDayWeather?.id || rollWeatherId());
     state.player.day += 1;
+    rollFrenzy(state);
     if(state.activeFarmId===2)haulNets(state.player.garden);
     resetLowEnergyNoticeDay();
     ensurePlayerProgressState();

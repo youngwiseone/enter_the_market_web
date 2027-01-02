@@ -6,7 +6,7 @@ Preview all growth stages and grades at [the garden sprite sheet](../js/dev/gard
 
 **Menu → Ledger** opens Mum’s ledger. Each paid sale or delivery adds the quantity sold and its gross proceeds before costs. A merged crop or fish counts as one item. Spending, gifts and milestone bonuses leave the totals alone. Older saves show a dash for past sales with no saved price. The ledger keeps running totals per item across both boards.
 
-[Preview all 31 episodes and 12 pet stories](../js/dev/garden_story.html) without opening a save. The preview uses the same dialogue, animation and layout as the farm, with sound muted.
+[Preview all 50 episodes and 12 pet stories](../js/dev/garden_story.html) without opening a save. The preview uses the same dialogue, animation and layout as the farm, with sound muted.
 
 ## Pets and ferry
 
@@ -51,9 +51,9 @@ The crow gets a chain at 10,000 G spent, shades at 50,000 G, a top hat at 250,00
 
 ## Levels and the night market
 
-Saves keep their current level and XP. The first five level costs are unchanged. Level 16 now takes 1,003 cumulative XP. Each of the first 31 levels unlocks the next crop in base-price order, with ties broken by item ID. The portrait shows level, XP and remaining energy. The title bar names the next seed. An illustrated packet appears when you level up. The first planting costs the regular seed price. Carrots stay free, and earned free packets still apply. Merges award at least 9 XP and deliveries at least 12 XP. At higher levels they pay 9% and 12% of the current level cost, rounded up. Garden visitors accept their minimum grade or better. The payout scales with grade. Tapping a green request uses the selected qualifying crop or the lowest qualifying grade. Drag to choose a specific crop.
+Saves keep their current level and XP. The first five level costs are unchanged. Level 16 now takes 1,003 cumulative XP. Each of the first 50 levels unlocks the next crop in base-price order, with ties broken by item ID. The portrait shows level, XP and remaining energy. The title bar names the next seed. An illustrated packet appears when you level up. The first planting costs the regular seed price. Carrots stay free, and earned free packets still apply. Merges award at least 9 XP and deliveries at least 12 XP. At higher levels they pay 9% and 12% of the current level cost, rounded up. Garden visitors accept their minimum grade or better. The payout scales with grade. Tapping a green request uses the selected qualifying crop or the lowest qualifying grade. Drag to choose a specific crop.
 
-Every level through 31 has a three-shot scene in js/content/garden_story.js. The first runs as a short opening gag. The key, pennants and lights on the fence reflect progress. Menu → Story & collection shows all 31 crop slots and replays unlocked scenes without awarding a second packet. Legacy tomato and potato unlocks remain valid and previously planted crops retain their durations.
+Levels 1–31 live in js/content/garden_story.js and levels 32–50 in js/content/after_hours.js. The first runs as a short opening gag. The key, pennants and lights on the fence reflect progress. Menu → Story & collection shows all 50 crop slots and replays unlocked scenes without awarding a second packet. Legacy tomato and potato unlocks remain valid and previously planted crops retain their durations.
 
 A ★ episode ends with an illustrated ability reveal. The rules in `js/sim/garden_unlocks.js` use the saved player level, so skipping or replaying the reveal has no economic effect. Only the cart’s last use and the end of crow protection need additional save fields (`cartDay` and `protectedThrough` on the garden).
 
@@ -73,6 +73,18 @@ In a fresh baseline run the first sale, merge and two unlocks all fell on Day 3.
 
 In a second fresh run with the revised progression, I reached tomato on Day 3, onion on Day 5, potato on Day 6, radish on Day 9, garlic on Day 12, spinach on Day 14 and corn on Day 18. By Day 20 Bea wanted merged spinach. These are observations from two runs. Rain, prices, grade rolls, bonuses and planting choices change the timing. After the second run I also made higher grades eligible for orders and kept story text on screen during quick planting.
 
+## After Hours
+
+At level 32, a new landlord arrives and Bea offers seven optional deeds. The first costs 10 million G. The last costs one trillion. Each purchase adds a building to the waterfront and the farm border. Tap a purchased deed to replay its scene. The story finale at level 50 is independent of purchases. Returning players above level 31 see the landlord introduction once and can replay the intervening chapters in Story & collection.
+
+Visitors keep the current order until it is filled. After the early orders, they usually choose from the most recent five seeds. Every sixth delivery can lead to a Rare request from the older catalogue. After level 32, every fourth can offer an exclusive cosmetic instead. Tap a starred request before it turns green to preview the gift, select the seed or pass. A passed reward can return. The shop lets you equip rewards for free.
+
+Starting at level 34 the next garden dawn introduces a Strawberry Frenzy. Later events rotate among unlocked crops with a few quiet days between them. The multiplier applies to sales through the last day shown, including lantern and lunar modifiers. It does not raise seed prices or order payouts. The seed picker highlights an offer only while a planting can still ripen in time under normal watering.
+
+Farm records sample wallet changes at saves. The biggest payout and peak balance are separate. On an older save the highest current wealth scene plays once. Missing historical times or cost details stay unknown. Playtime counts visible sessions with a 90-second inactivity limit, saved every 15 seconds and on hiding the page. A garden reset banks this run in the browser’s lifetime total before clearing gameplay keys. Clearing site storage removes both totals.
+
+For a repeatable 300-day balance check run `node --test --test-name-pattern="300 days" js/dev/tests/garden.test.mjs`. It models a neutral market, common harvests, successful crow taps and a fishing trip until three days of shrimp bait. It exercises real quotes, orders, XP, merges, Lucky Dip, midnight bonuses, Frenzies and purchases. The results are a comparison baseline, not a prediction of real playtime.
+
 ## Timing the market
 
 Leave ripe produce planted to follow its price while you water other beds or tap Rest. The first two garden days are safe. A crow perches on the oldest ripe crop and warns of a raid on the next day change. Odds rise from 25% to 50% to 75% at most. Tap the perched crow to reset the crop’s timer and protect the field for the day. Off-page produce cannot trigger a raid. If the crow dives, tap it within three seconds to blow it up and save the crop. Switching to a hidden tab pauses that timer. Reduced motion offers the same choice without a timer. A missed rescue costs only the targeted crop. Cash, other crops and food stay put.
@@ -84,7 +96,9 @@ Two ripe crops of exactly the same kind and grade merge into one. Both original 
 
 For a blind test, hand someone the game without explaining the gestures. Watch where they click first. Ask what just happened after the tomato unlock, what Bea wants, and what they expect to lose when a crow perches. Record the time to their first unprompted merge and whether they try another crop after a loss. These are proposed observations for human testing.
 
-For a short video, open on the price of a rare carrot with the bird perched on it. Pause on the visible odds, then show the next dawn and the girl's reaction. Try a second cut opening with the two carrots merging. Compare how often viewers start the game and reach their first sale. Menu → Record picture creates a 1080×1350 PNG locally. Copy record uses only the largest payout or loss and omits the link on localhost. Neither action posts anything.
+For a short video, open on the price of a rare carrot with the bird perched on it. Pause on the visible odds, then show the next dawn and the girl's reaction. Try a second cut opening with the two carrots merging. Compare how often viewers start the game and reach their first sale. Menu → Share creates a 1080-pixel-wide PNG in 4:5, square or 9:16 format. The farm or boat report is always available. Payout, wealth, pet, fishing, Lucky Dip and theft cards appear as records are earned. Share image opens supported devices’ share sheets. Post to X pre-fills text and the game link. Attach the image separately. Previewing a card sends nothing.
+
+The original 32-pixel harvest art for crop IDs 36–54 can be regenerated with `node js/dev/orchard_art.mjs` on a Node release with zlib.crc32. Garden botany and growth modules supply the six stages and individual motifs. The new waterfront and landlord sets are drawn from pixel patterns in js/ui/garden_estate.js. The nine green-on-black wealth portraits in resources/profiles/garden_wealth.png were created with OpenAI ImageGen using the game’s garden_extreme.png as the character reference.
 
 ## Art
 

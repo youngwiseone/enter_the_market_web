@@ -1,5 +1,7 @@
 const palette={k:'#261932',a:'#764136',b:'#bf6037',c:'#ffbc61',s:'#ffe59a',w:'#fff9dc',r:'#e93d55',d:'#982944',l:'#99df3e',g:'#38823b',t:'#254539',v:'#653994',p:'#c684fa'};
 const ornaments={
+  harbour:['......s......','....sswss....','.....kck.....','....krrrk....','...krrrrdk...','..kkkkkkkkk..','...kswwwsk...','...kswwsck...','..kkkkkkkkk..','...kwwwwsk...','...krrrdkk...','..kwwwwssk...','..krrrrddk...','.kkkkkkkkkk..'],
+  heirloom:['...k..k..k...','...kskwksk...','..kcyyyyck...','.kcwwssccbk..','kcswccsccbk..','kcsacccccabk.','kcccccabbbbk.','.kccbbbabbk..','..kkkkkkkk...','.ksswwsscck..','.krrrrrrrdk..','kkkkkkkkkkkk.'],
   toads:['...kkkk......','..krwwrk.....','.krrrrrrk....','krwwrrwwrk...','krrrwwrrdk...','.kddddddk.kk.','..kcswk..krwk','..kswwk.krdrk','..kwwsk..ksk.','.lgwccglglgg.','..ttttttttt..'],
   pot:['...c.c...c.c.','..csasc.cscsc','..caakc.cakac','..csasc.cscsc','...cgc.l.cgc.','.ll.g.lg..g..','..glgl.g.llg.','...gg.ggg....','.kkkkkkkkkkk.','.kcccsscccbk.','..kbrrrrrak..','..kbrssrrak..','...kbaaaak...','....kkkkk....'],
   lamp:['..kk.....kk..','..kckkkkkck..','..krccsccrk..','.krswwwwwsrk.','.krwkkwkkwrk.','.kswssrsswsk.','..kssscsssk..','...kkkkkkk...','....kcbak....','...krrrrrk...','...kcdcdck...','....kkkkk....'],

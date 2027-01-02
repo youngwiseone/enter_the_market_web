@@ -3501,7 +3501,7 @@
     <link rel="stylesheet" href="css/workspace.css?v=92">
     <link rel="preload" as="image" href="resources/profiles/garden_faces.png">
     <link rel="stylesheet" href="css/field98.css?v=110">
-    <link rel="stylesheet" href="css/garden.css?v=158">
+    <link rel="stylesheet" href="css/garden.css?v=161">
     <style>
         /* Keyboard focus is separate from crop selection and tool overlays. */
         #grid .grid-cell:focus-visible {
@@ -3572,9 +3572,7 @@
                             <button id="garden-paint" type="button" hidden>Bea’s shop</button>
                             <span id="garden-milestone"></span>
                             <button id="garden-switch" type="button" hidden>Switch farms</button>
-                            <button id="garden-copy" type="button">Copy record</button>
-                            <button id="garden-card" type="button">Record picture</button>
-                            <div id="garden-record"></div>
+                            <button id="garden-card" type="button">Share</button>
                             <p>Merge two ripe crops of the same kind and grade. Tap a crop to see its price.</p>
                             <button id="garden-reset" type="button">Reset game…</button>
                         </div>
@@ -3591,6 +3589,12 @@
                         <div><dt id="garden-earnings-label">Total earned</dt><dd id="garden-earned"></dd></div>
                     </dl>
                     <div class="g-pages">
+                        <details id="garden-stats">
+                            <summary>Farm records · <span id="garden-run-time"></span> played</summary>
+                            <div>All-time playtime <b id="garden-all-time"></b></div>
+                            <section id="garden-farm-stats"></section>
+                            <small>Lifetime stays in this browser. New records start with this update. Cash flow includes spending. Crop profit uses known costs.</small>
+                        </details>
                         <section id="garden-dip-receipt" aria-label="Lucky Dip totals" hidden>
                             <header><strong>Crow’s Lucky Dip</strong><span id="garden-bags"></span></header>
                             <div>Paid the crow <b id="garden-dip-spent"></b></div>
@@ -3617,9 +3621,33 @@
                     <div id="garden-finishes"></div>
                     <button type="button" id="garden-apply"></button>
                 </dialog>
+                <dialog id="garden-favour" aria-labelledby="garden-patron">
+                    <form method="dialog">
+                        <div class="g-title"><strong id="garden-patron"></strong><button value="close">Close</button></div>
+                        <div class="g-bounty">
+                            <canvas width="20" height="26" aria-hidden="true"></canvas>
+                            <strong id="garden-wanted"></strong>
+                            <span id="garden-prize"></span>
+                        </div>
+                        <button value="focus">Choose seed</button>
+                        <button value="pass">Pass for now</button>
+                    </form>
+                </dialog>
                 <dialog id="garden-preview" aria-label="Garden record">
+                    <form method="dialog" class="g-title"><strong>Share a postcard</strong><button>Close</button></form>
+                    <div class="g-pick-card">
+                      <select id="garden-subject" aria-label="Card"></select>
+                      <select id="garden-aspect" aria-label="Format"><option value="450">Feed 4:5</option><option value="640">Story 9:16</option><option value="360">Square</option></select>
+                    </div>
                     <img id="garden-picture" alt="">
-                    <form method="dialog"><a id="garden-download" download="enter-the-market.png">Save PNG</a><button type="submit">Close</button></form>
+                    <div id="garden-exports">
+                      <button type="button" id="garden-send">Share image</button>
+                      <a id="garden-post" target="_blank" rel="noopener noreferrer">Post to X</a>
+                      <button type="button" id="garden-clip">Copy image</button>
+                      <button type="button" id="garden-copy">Copy text</button>
+                      <a id="garden-download" download="enter-the-market.png">Save PNG</a>
+                    </div>
+                    <small id="garden-result" role="status"></small>
                 </dialog>
                 <div class="g-monitor">
                     <div id="garden-girl" role="img" aria-label="Your farm partner"></div>
@@ -3959,7 +3987,7 @@
             image.setAttribute('src', `${src}?v=${encodeURIComponent(window.ETM_IMAGE_VERSION)}`);
         });
     </script>
-    <script type="module" src="main.js?v=158"></script>
+    <script type="module" src="main.js?v=161"></script>
     <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "1565723ff66a4156b0b14b3ada223aa5"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

@@ -1,9 +1,9 @@
-import { bag,merchant,wardrobe } from './garden_dip_art.js?v=157';
-import { crowRank } from '../sim/garden_dip.js?v=157';
-import { tiers } from '../sim/garden_board.js?v=154';
-import { el,icon } from './garden_display.js?v=153';
+import { bag,merchant,wardrobe } from './garden_dip_art.js?v=161';
+import { crowRank } from '../sim/garden_dip.js?v=161';
+import { tiers } from '../sim/garden_board.js?v=161';
+import { el,icon } from './garden_display.js?v=161';
 import { getHarvestImagePath } from '../content/resource_paths.js';
-import { plantSprite } from './garden_landscape.js?v=138';
+import { plantSprite } from './garden_landscape.js?v=161';
 
 const palettes=[
   ['#ffdfac','#ce733c','#512938'],['#d9ff8d','#52db5f','#104840'],
@@ -166,7 +166,7 @@ function victory(c,wealth,age){
   c.scale(3,3);
   merchant(c,0,0,wealth);
   const size=Math.round(4*Math.abs(Math.sin(age*.01)));
-  sparkle(c,[-2,-1,-4,4,14][wealth],[-12,-6,-13,-20,-4][wealth],size,'#fffde9');
+  sparkle(c,[-2,-1,-4,4,14,9,8,5][wealth],[-12,-6,-13,-20,-4,-5,-7,-8][wealth],size,'#fffde9');
   c.restore();
 }
 

@@ -23,7 +23,7 @@ export async function loadJSONDataIntoDefaults(defaultData) {
     return itemType === 'produce' || tableKey === 'produce_market';
   };
   try {
-    const itemsResp = await fetch('data/items.json');
+    const itemsResp = await fetch('data/items.json?v=50', {cache:'no-cache'});
     if (itemsResp.ok) {
       const itemsData = await itemsResp.json();
       if (itemsData && Array.isArray(itemsData.items)) {

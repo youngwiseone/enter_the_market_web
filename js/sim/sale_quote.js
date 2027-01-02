@@ -1,5 +1,5 @@
 import { getCropAdjustedRarityMultiplier } from './crop_identity.js';
-import { mergeRates, tiers, gardenScale } from './garden_board.js?v=150';
+import { mergeRates, tiers, gardenScale } from './garden_board.js?v=161';
 
 // Keep payment precision unchanged; round only presentation, never each batch total.
 export function getCropCostBasis({ buyPrice = 0, placedMeta = null }) {

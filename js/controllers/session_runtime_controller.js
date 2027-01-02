@@ -50,7 +50,7 @@ export function createSessionRuntimeController(deps) {
 
   function getTotalPlaytimeMs() {
     const persistedBase = Math.max(0, Number(state.totalPlaytimeMs) || 0);
-    return persistedBase + getActivePlaytimeMsAction(playtestStats);
+    return persistedBase + getActivePlaytimeMsAction(playtestStats) - (playtestStats.persistedMs || 0);
   }
 
   function formatPlaytime(ms) {

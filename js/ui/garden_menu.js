@@ -1,6 +1,6 @@
 import { shopLevel } from '../content/garden_extras.js?v=151';
 import { pets,secondPetLevel } from '../content/garden_pets.js?v=151';
-import { el } from './garden_display.js?v=153';
+import { el } from './garden_display.js?v=161';
 
 // One hint per destination. A new section replaces an older introduction
 // to the same button, even if the player skipped the earlier lesson.
@@ -21,6 +21,7 @@ export function menuHints({garden:g,level,aboard},canTravel){
       else delete hints.paint;
     }
   }
+  if(level>=32)offer('paint','deeds','Bea’s shop → Deeds','Buy back the market');
   if(canTravel)offer('switch','travel',aboard?'Return to the garden':'Board the Lucky Minnow',
     aboard?'Your nets wait while you farm':'Your crops wait while you fish');
   if(g.fishing?.log?.total)offer('book','fish','Story & collection → Fish','See catches and bait odds');

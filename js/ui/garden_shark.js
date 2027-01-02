@@ -1,7 +1,7 @@
-import { el,icon } from './garden_display.js?v=139';
+import { el,icon } from './garden_display.js?v=161';
 import { seaIcon } from './garden_fishing_art.js?v=141';
-import { launch } from './garden_pet_defense.js';
-import { pixelBlast } from './garden_blast.js';
+import { launch } from './garden_pet_defense.js?v=161';
+import { pixelBlast } from './garden_blast.js?v=161';
 
 // A passing visitor. It never owns a net, a catch or a turn.
 export function installShark(deps,petUi){

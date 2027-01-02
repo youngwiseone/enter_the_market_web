@@ -349,7 +349,26 @@ export const DEFAULT_DATA = {
       id: 35, name: 'Quality Fertiliser', type: 'fertiliser', table_key: 'utility', price: 15,
       description: 'Apply before maturity for $15 and 1 energy. Each stack shifts 5 percentage points from lower rarity chances toward higher rarities for this crop. Stacks; cannot change quality once revealed.',
       image: 'items/utility/fertiliser_quality.png', goalLocked: false
-    }
+    },
+    {"id":36,"name":"Strawberry","price":148,"rarity":"common","harvestImage":"items/produce/strawberry.png","growDays":3,"plantStages":6,"goalLocked":true,"type":"produce","table_key":"produce_market"},
+    {"id":37,"name":"Blueberry","price":166,"rarity":"common","harvestImage":"items/produce/blueberry.png","growDays":4,"plantStages":6,"goalLocked":true,"type":"produce","table_key":"produce_market"},
+    {"id":38,"name":"Lemon","price":185,"rarity":"common","harvestImage":"items/produce/lemon.png","growDays":4,"plantStages":6,"goalLocked":true,"type":"produce","table_key":"produce_market"},
+    {"id":39,"name":"Cherry","price":208,"rarity":"common","harvestImage":"items/produce/cherry.png","growDays":3,"plantStages":6,"goalLocked":true,"type":"produce","table_key":"produce_market"},
+    {"id":40,"name":"Grapes","price":233,"rarity":"common","harvestImage":"items/produce/grapes.png","growDays":5,"plantStages":6,"goalLocked":true,"type":"produce","table_key":"produce_market"},
+    {"id":41,"name":"Watermelon","price":261,"rarity":"common","harvestImage":"items/produce/watermelon.png","growDays":5,"plantStages":6,"goalLocked":true,"type":"produce","table_key":"produce_market"},
+    {"id":42,"name":"Pineapple","price":292,"rarity":"common","harvestImage":"items/produce/pineapple.png","growDays":5,"plantStages":6,"goalLocked":true,"type":"produce","table_key":"produce_market"},
+    {"id":43,"name":"Mango","price":327,"rarity":"common","harvestImage":"items/produce/mango.png","growDays":4,"plantStages":6,"goalLocked":true,"type":"produce","table_key":"produce_market"},
+    {"id":44,"name":"Kiwifruit","price":366,"rarity":"common","harvestImage":"items/produce/kiwifruit.png","growDays":3,"plantStages":6,"goalLocked":true,"type":"produce","table_key":"produce_market"},
+    {"id":45,"name":"Coconut","price":410,"rarity":"common","harvestImage":"items/produce/coconut.png","growDays":6,"plantStages":6,"goalLocked":true,"type":"produce","table_key":"produce_market"},
+    {"id":46,"name":"Passionfruit","price":459,"rarity":"common","harvestImage":"items/produce/passionfruit.png","growDays":4,"plantStages":6,"goalLocked":true,"type":"produce","table_key":"produce_market"},
+    {"id":47,"name":"Dragon Fruit","price":514,"rarity":"common","harvestImage":"items/produce/dragon_fruit.png","growDays":5,"plantStages":6,"goalLocked":true,"type":"produce","table_key":"produce_market"},
+    {"id":48,"name":"Durian","price":576,"rarity":"common","harvestImage":"items/produce/durian.png","growDays":6,"plantStages":6,"goalLocked":true,"type":"produce","table_key":"produce_market"},
+    {"id":49,"name":"Wasabi","price":645,"rarity":"common","harvestImage":"items/produce/wasabi.png","growDays":3,"plantStages":6,"goalLocked":true,"type":"produce","table_key":"produce_market"},
+    {"id":50,"name":"Black Truffle","price":723,"rarity":"common","harvestImage":"items/produce/black_truffle.png","growDays":5,"plantStages":6,"goalLocked":true,"type":"produce","table_key":"produce_market"},
+    {"id":51,"name":"Saffron","price":809,"rarity":"common","harvestImage":"items/produce/saffron.png","growDays":4,"plantStages":6,"goalLocked":true,"type":"produce","table_key":"produce_market"},
+    {"id":52,"name":"Ghost Pepper","price":906,"rarity":"common","harvestImage":"items/produce/ghost_pepper.png","growDays":5,"plantStages":6,"goalLocked":true,"type":"produce","table_key":"produce_market"},
+    {"id":53,"name":"Moon Melon","price":1015,"rarity":"common","harvestImage":"items/produce/moon_melon.png","growDays":6,"plantStages":6,"goalLocked":true,"type":"produce","table_key":"produce_market"},
+    {"id":54,"name":"Golden Carrot","price":1137,"rarity":"common","harvestImage":"items/produce/golden_carrot.png","growDays":6,"plantStages":6,"goalLocked":true,"type":"produce","table_key":"produce_market"}
   ],
   // Precompute shop fallback from the fallback items. This ensures
   // default quantities and pricing are available even if JSON fails
@@ -386,7 +405,26 @@ export const DEFAULT_DATA = {
     { itemId: 28, quantity: 100, price: 96, priceSum: 0, daysCount: 0 },
     { itemId: 29, quantity: 100, price: 106, priceSum: 0, daysCount: 0 },
     { itemId: 30, quantity: 100, price: 118, priceSum: 0, daysCount: 0 },
-    { itemId: 31, quantity: 100, price: 132, priceSum: 0, daysCount: 0 }
+    { itemId: 31, quantity: 100, price: 132, priceSum: 0, daysCount: 0 },
+    { itemId: 36, quantity: 100, price: 148, priceSum: 0, daysCount: 0 },
+    { itemId: 37, quantity: 100, price: 166, priceSum: 0, daysCount: 0 },
+    { itemId: 38, quantity: 100, price: 185, priceSum: 0, daysCount: 0 },
+    { itemId: 39, quantity: 100, price: 208, priceSum: 0, daysCount: 0 },
+    { itemId: 40, quantity: 100, price: 233, priceSum: 0, daysCount: 0 },
+    { itemId: 41, quantity: 100, price: 261, priceSum: 0, daysCount: 0 },
+    { itemId: 42, quantity: 100, price: 292, priceSum: 0, daysCount: 0 },
+    { itemId: 43, quantity: 100, price: 327, priceSum: 0, daysCount: 0 },
+    { itemId: 44, quantity: 100, price: 366, priceSum: 0, daysCount: 0 },
+    { itemId: 45, quantity: 100, price: 410, priceSum: 0, daysCount: 0 },
+    { itemId: 46, quantity: 100, price: 459, priceSum: 0, daysCount: 0 },
+    { itemId: 47, quantity: 100, price: 514, priceSum: 0, daysCount: 0 },
+    { itemId: 48, quantity: 100, price: 576, priceSum: 0, daysCount: 0 },
+    { itemId: 49, quantity: 100, price: 645, priceSum: 0, daysCount: 0 },
+    { itemId: 50, quantity: 100, price: 723, priceSum: 0, daysCount: 0 },
+    { itemId: 51, quantity: 100, price: 809, priceSum: 0, daysCount: 0 },
+    { itemId: 52, quantity: 100, price: 906, priceSum: 0, daysCount: 0 },
+    { itemId: 53, quantity: 100, price: 1015, priceSum: 0, daysCount: 0 },
+    { itemId: 54, quantity: 100, price: 1137, priceSum: 0, daysCount: 0 }
   ],
   goals: [
     {

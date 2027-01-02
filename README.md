@@ -10,7 +10,7 @@ Drag a free carrot onto soil and water it on two days. Tap the ripe crop for its
 
 Your level, XP and energy sit under the portrait. The title bar shows the next seed. Water a single plant by tapping it, drag the can over several, or tap Water for the whole field. The last energy point starts the next day automatically. If nothing needs water, Rest lets you finish early. Tap the market roll to skip it. The first sale earns level 2 and tomato seeds. Merge Bea’s two carrots by dragging one onto the other, then deliver the Uncommon carrot to Bea or sell it on the market. You can also tap the source and then its destination.
 
-Planting, watering, selling, merging and filling orders earn XP. Each of the first 31 levels pairs a crop with a playable chapter of the night market story. **Menu → Story & collection** shows locked silhouettes and lets you replay any chapter you have reached. Tap a visitor to find their seed, or deliver a qualifying crop when their request turns green. Higher grades earn more.
+Planting, watering, selling, merging and filling orders earn XP. Each of the first 50 levels pairs a crop with a playable chapter of the night market story. **Menu → Story & collection** shows locked silhouettes and lets you replay any chapter you have reached. Tap a visitor to find their seed, or deliver a qualifying crop when their request turns green. Higher grades earn more.
 
 Look for ★ in **Story & crops**. Seven episodes teach a permanent farm ability. For example, Bea’s compost speeds up sprouts next to a merge, and the market lantern doubles sales from the centre plot. Your level activates each ability, even if you skip the scene or load a previous garden save.
 
@@ -25,6 +25,10 @@ Board the **Lucky Minnow** through the level 16 story. Tap a net to bait it, the
 A gold **Menu** button points to new features. Open a highlighted entry to clear its marker. While fishing, check the menu for your pending garden order.
 
 At level 8, tap **+** on empty soil for **Crow’s Lucky Dip**. The first bag is free. Tap **?** to see the odds. Each bag contains one ripe crop from your unlocked seeds. Merge a matching pair to qualify for lantern bonuses and harvest XP.
+
+At level 32, **After Hours** opens the Deeds counter in Bea’s shop. Buy back the waterfront one property at a time. At level 34, watch for Market Frenzy on the day roll. The chart includes the bonus through the last day shown. Orders keep their quoted rates.
+
+**Menu → Ledger → Farm records** tracks active play and lifetime time on this browser. **Menu → Share** previews a postcard. Choose a feed, story or square layout and share or save it.
 
 See [Garden design and playtests](guide/garden.md) for board rules, balance, promotion ideas and asset provenance.
 

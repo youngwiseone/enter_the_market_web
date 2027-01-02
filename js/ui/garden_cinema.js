@@ -1,14 +1,17 @@
+import { landlordSet } from './garden_estate.js?v=161';
+import { getHarvestImagePath } from '../content/resource_paths.js';
+import { cropLadder } from '../sim/garden_board.js?v=161';
 import { seaIcon,netLesson } from './garden_fishing_art.js?v=141';
-import { marketStory,midnightScenes } from '../content/garden_story.js?v=157';
+import { marketStory,midnightScenes } from '../content/garden_story.js?v=161';
 import { adventure } from '../content/garden_extras.js?v=151';
-import { prop as drawProp } from './garden_pet_defense.js';
+import { prop as drawProp } from './garden_pet_defense.js?v=161';
 import { skillAt } from '../sim/garden_unlocks.js?v=157';
 import { paintStage } from './garden_stage.js?v=157';
-import { merchant,bag } from './garden_dip_art.js?v=157';
-import { el, portrait, guestPosition, icon } from './garden_display.js?v=157';
+import { merchant,bag } from './garden_dip_art.js?v=161';
+import { el, portrait, guestPosition, icon } from './garden_display.js?v=161';
 import { crowIcon } from './garden_pixels.js?v=130';
 import { petChapter,pets,petLevel } from '../content/garden_pets.js?v=151';
-import { drawPet } from './garden_pet_art.js?v=137';
+import { drawPet } from './garden_pet_art.js?v=161';
 
 // The story only presents earned abilities. Skip and replay never change a save.
 export function playChapter(level,deps,onFinish) {
@@ -24,16 +27,19 @@ export function playPetChapter(kind,step,deps,rank) {
   const wear=deps.state?.player?.garden?.pets?.[kind];
   playScene(rank?adventure(kind,rank):petChapter(kind,step),0,deps,null,{kind,stage:step+1,rank,wear});
 }
-function playScene(chapter,level,{sound,reduced,state},onFinish,pet) {
+export function playScene(chapter,level,{sound,reduced,state},onFinish,pet) {
   const skill=skillAt(level);
   const film=el('film'), advance=el('line'), canvas=el('stage');
   if (!chapter || film.open) return;
   const last=chapter.shots.length-1+Number(!!skill);
   let shot=0, tick=0, timer,blastTimer;
   const ctx=canvas.getContext('2d');
+  const set=['limo','desk','island','yacht'].includes(chapter.prop);
+  const fruit=level>=32 && cropLadder(state.items)[level-1];
   const lesson=chapter.prop==='nets'?netLesson():null;
   const paint=()=>{
     paintStage(ctx,chapter,level,shot,tick);
+    if(set)landlordSet(ctx,chapter.prop,tick,merchant,chapter.prop==='desk'?shot:2);
     if(chapter.prop==='dip'){
       const leaving=shot===last;
       ctx.save();
@@ -57,7 +63,7 @@ function playScene(chapter,level,{sound,reduced,state},onFinish,pet) {
     }
     tick++;
   };
-  const prefix=chapter.moon?'Midnight':pet?.rank?'Lv '+pet.rank:pet?'Extra '+pet.stage:'Ep. '+String(level).padStart(2,'0');
+  const prefix=chapter.extra || (chapter.moon?'Midnight':pet?.rank?'Lv '+pet.rank:pet?'Extra '+pet.stage:'Ep. '+String(level).padStart(2,'0'));
   el('episode').textContent=prefix+'  ·  '+chapter.title;
   const draw=()=>{
     clearTimeout(blastTimer);
@@ -79,7 +85,11 @@ function playScene(chapter,level,{sound,reduced,state},onFinish,pet) {
     const frame=['horror','squint','maniac','ghost'].indexOf(actor);
     const gag=['deadpan','spit','smug','crab'].indexOf(expression);
     face.className=guest?'g-guest':'g-face';
-    if(gag>=0){
+    if(actor.startsWith('fortune')){
+      const pos=Number(actor.slice(7));
+      face.className='g-fortune';
+      face.style.backgroundPosition=pos%3*50+'% '+Math.floor(pos/3)*50+'%';
+    }else if(gag>=0){
       face.className='g-guest-extreme';
       face.style.backgroundPosition=(gag%2)*100+'% '+Math.floor(gag/2)*100+'%';
     }else if(frame>=0){
@@ -100,9 +110,11 @@ function playScene(chapter,level,{sound,reduced,state},onFinish,pet) {
     insert.style.width=actor==='Crow' && pet?'32%':'';
     insert.classList.remove('g-blown-away','g-broccoli');
     insert.classList.toggle('g-dip-tomato',chapter.prop==='dip' && !shot);
-    if(chapter.prop==='dip'){
+    if(!set && fruit && actor!=='Crow' && (chapter.prop==='golden' || chapter.prop==='fruit' || !shot)){
+      insert.append(icon(getHarvestImagePath(fruit)));
+    }else if(chapter.prop==='dip'){
       if(!shot)insert.append(icon('resources/items/produce/tomato.png'));
-    }else if(actor==='Crow' || chapter.prop==='crow' || (prize && skill.prop==='crow')) insert.append(icon(crowIcon));
+    }else if(!set && (actor==='Crow' || chapter.prop==='crow' || (prize && skill.prop==='crow'))) insert.append(icon(crowIcon));
     else if(chapter.prop==='nets' && shot<2)insert.append(icon(seaIcon(shot?{bait:0}:{fish:1,grade:0})));
     else if(chapter.prop==='catch'){
       if(shot===2)insert.append(icon(seaIcon({fish:2,grade:1})),icon(seaIcon({fish:2,grade:1})));

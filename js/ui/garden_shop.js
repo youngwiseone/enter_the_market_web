@@ -1,11 +1,28 @@
+import { deeds,deedChapter } from '../content/after_hours.js?v=161';
+import { panorama } from './garden_estate.js?v=161';
+import { playScene, playPetChapter } from './garden_cinema.js?v=161';
 import { pets,secondPetLevel,secondPetPrice } from '../content/garden_pets.js?v=151';
-import { playPetChapter } from './garden_cinema.js?v=157';
-import { shelves,clothing,equipped } from '../content/garden_style.js?v=151';
-import { el,say } from './garden_display.js?v=157';
+import { shelves,clothing,equipped } from '../content/garden_style.js?v=161';
+import { el,say } from './garden_display.js?v=161';
 import { gardenMoney as money } from './garden_money.js?v=131';
-import { drawLandscape } from './garden_landscape.js?v=138';
-import { drawPet,paintPetFrame } from './garden_pet_art.js?v=137';
-import { decorationIcon } from './garden_decor.js';
+import { drawLandscape } from './garden_landscape.js?v=161';
+import { drawPet,paintPetFrame } from './garden_pet_art.js?v=161';
+import { decorationIcon } from './garden_decor.js?v=161';
+
+export function previewReward(tile,g,id){
+  const ctx=tile.getContext('2d');
+  ctx.clearRect(0,0,tile.width,tile.height);
+  if(shelves.hat.some(h=>h.id===id)){
+    const kind=g.companion || 'cat';
+    paintPetFrame(tile,kind,g.pets?.[kind]?.stage || 1,4,{wear:{hat:id},happy:true});
+  }else if(id==='melon'){
+    const paint=shelves.finish.find(f=>f.id===id);
+    [paint.wood,paint.light,paint.grass,paint.bloom].forEach((color,i)=>{
+      ctx.fillStyle=color;
+      ctx.fillRect(1,3+5*i,18,5);
+    });
+  }else decorationIcon(tile,id);
+}
 
 export function installBoutique(deps,listen,getModel,render,guide){
   const shop=el('shop'),sample=el('sample'),tabs=el('shelves'),grid=el('finishes'),apply=el('apply');
@@ -44,7 +61,7 @@ export function installBoutique(deps,listen,getModel,render,guide){
   function select(slot){
     const g=getModel().garden;
     for(const b of tabs.children)b.setAttribute('aria-pressed',String(b.dataset.slot===slot));
-    grid.replaceChildren(...shelves[slot].map(item=>{
+    grid.replaceChildren(...shelves[slot].filter(item=>!item.exclusive || g.finishes?.includes(item.id)).map(item=>{
       const b=button(item.name);
       b.dataset.id=item.id;
       if(slot==='finish'){
@@ -66,6 +83,35 @@ export function installBoutique(deps,listen,getModel,render,guide){
     tab.dataset.slot=slot;tab.onclick=()=>select(slot);
     tabs.append(tab);
   }
+  const land=button('Deeds');
+  tabs.append(land);
+  land.onclick=()=>{
+    const {garden:g,player}=getModel(),count=g.deeds||0,offer=deeds[count];
+    for(const b of tabs.children)b.setAttribute('aria-pressed',String(b===land));
+    delete sample.dataset.field;
+    panorama(sample,count);
+    say('purse',money(player.cash));
+    grid.replaceChildren(...deeds.slice(0,count+1).map(deed=>{
+      const b=button((deed===offer?'★ ':'✓ ')+deed.name);
+      b.className='g-deed';
+      b.setAttribute('aria-pressed',String(offer===deed));
+      b.onclick=()=>{
+        if(deed===offer)return;
+        shop.close();
+        playScene(deedChapter(deed),0,deps);
+      };
+      return b;
+    }));
+    apply.disabled=!offer || player.cash<offer.price;
+    apply.textContent=offer?'Buy '+offer.name+' · '+money(offer.price):'Market bought back!';
+    apply.onclick=listen(()=>{
+      if(!shop.open || !offer || !deps.controller.purchaseDeed(offer.index))return;
+      shop.close();
+      deps.sound.play('sale');
+      render();
+      playScene(deedChapter(offer),0,deps);
+    });
+  };
   const petTab=button('Pets');
   tabs.append(petTab);
   petTab.onclick=()=>{
@@ -96,10 +142,12 @@ export function installBoutique(deps,listen,getModel,render,guide){
   el('paint').onclick=listen(()=>{
     const {garden:g,level}=getModel();
     for(const tab of tabs.children)if(tab.dataset.slot && clothing(tab.dataset.slot))tab.hidden=!g.companion;
+    land.hidden=level<32;
     petTab.hidden=level<secondPetLevel || !g.companion || Object.keys(pets).every(k=>g.pets?.[k]);
     el('menu').open=false;
     const feature=guide.key('paint');
-    if(feature==='pets' && !petTab.hidden)petTab.click();
+    if(feature==='deeds')land.click();
+    else if(feature==='pets' && !petTab.hidden)petTab.click();
     else select(feature==='clothes'?'hat':'finish');
     shop.showModal();
     guide.visit('paint');

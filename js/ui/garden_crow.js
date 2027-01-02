@@ -1,4 +1,4 @@
-import { el,icon } from './garden_display.js?v=130';
+import { el,icon } from './garden_display.js?v=161';
 import { crowIcon } from './garden_pixels.js?v=134';
 
 // Allow three seconds of visible play. Hidden tabs never run down the rescue clock.

@@ -1,4 +1,4 @@
-import { tiers, gardenScale, mergeRates } from './garden_board.js?v=154';
+import { tiers, gardenScale, mergeRates } from './garden_board.js?v=161';
 
 export const dipLevel=8;
 // Tickets per thousand, in garden grade order. Mythic stays merge-only.
@@ -21,4 +21,4 @@ export function dipOffer({level,garden,seeds,aboard}){
   return {count,price,cost:count?price:0};
 }
 
-export const crowRank=spent=>[10,50,250,1000].filter(price=>spent>=price).length;
+export const crowRank=spent=>[10,50,250,1000,10000,100000,1000000].filter(price=>spent>=price).length;

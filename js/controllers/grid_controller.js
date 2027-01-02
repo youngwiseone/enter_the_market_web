@@ -1,4 +1,4 @@
-import { seedPrice, gardenDays, cropLadder } from '../sim/garden_board.js?v=154';
+import { seedPrice, gardenDays, cropLadder } from '../sim/garden_board.js?v=161';
 import { takeIntroCropMeta } from '../state/opening_state.js';
 import { withNewCropIdentity } from '../state/crop_identity.js';
 import { withTradingChallengeCropMeta } from '../state/trading_challenge.js';

@@ -1,5 +1,5 @@
-import { chartPoints,tiers } from '../sim/garden_board.js';
-import { plantSprite } from './garden_landscape.js?v=137';
+import { chartPoints,tiers } from '../sim/garden_board.js?v=161';
+import { plantSprite } from './garden_landscape.js?v=161';
 import { gardenMoney as money } from './garden_money.js';
 import { crowIcon } from './garden_pixels.js?v=112';
 import { getHarvestImagePath,getSeedPacketBaseImagePath,getSeedOverlayIconPath } from '../content/resource_paths.js';
@@ -15,7 +15,7 @@ export const portrait = (node,mood) => {
 };
 
 export function drawChart(state,plot) {
-  return drawPriceChart(chartPoints(state.marketHistory,state.player.day,plot.quote));
+  return drawPriceChart(chartPoints(state.marketHistory,state.player.day,plot.quote,state.player.garden?.rushes));
 }
 
 export function drawPriceChart(points){
@@ -57,6 +57,7 @@ export function scene({ title, mood, item, theft, guest, reduced, grade, rarity,
   area.classList.toggle('g-lunar',!!lunar);
   const face = document.createElement('div');
   face.className = guest ? 'g-guest' : 'g-face';
+  if(guest)face.dataset.guest=guest;
   if (guest) face.style.backgroundPosition = guestPosition(guest,true);
   else portrait(face,mood);
   const label = document.createElement('strong');
@@ -133,6 +134,8 @@ export function scene({ title, mood, item, theft, guest, reduced, grade, rarity,
 }
 
 export function guestPosition(name,happy) {
+  if(name==='Mum')return happy?'100% 100%':'0% 0%';
+  if(name==='Crow')return 'center';
   return ({Bea:'0%',Mina:'50%',Rowan:'100%'})[name] + (happy ? ' 100%' : ' 0%');
 }
 

@@ -2,10 +2,10 @@ import { getHarvestImagePath } from '../content/resource_paths.js';
 import { getQuickRollPreference } from './daily_roll_modal.js';
 import { getAppliedRollImpactPercent } from '../sim/daily_roll.js';
 import { gardenBurst } from './garden_particles.js?v=130';
-import { icon } from './garden_display.js?v=130';
+import { icon } from './garden_display.js?v=161';
 
 // The economy has already settled. Animations only read that exact roll.
-export function playGardenRoll(area,roll,{day,seeds,reduced,sound,finish}) {
+export function playGardenRoll(area,roll,{day,seeds,reduced,sound,finish,rush}) {
   const picks=roll.picks || [];
   const hits=[...roll.byItem.values()];
   const quiet=!hits.some(hit=>hit.adjustedImpactPct);
@@ -90,7 +90,17 @@ export function playGardenRoll(area,roll,{day,seeds,reduced,sound,finish}) {
     if (quick) land();
     else timers.push(setTimeout(land,480+(count-1)*130));
   }
-  area.setAttribute('aria-label','Market roll, Day '+day+'. '+(quiet?'Quiet market':hits.map(describe).join(', '))+'. Tap to skip.');
-  timers.push(setTimeout(close,quiet ? 520 : quick ? 850 : 1320+Math.min(hits.length-1,5)*180));
+  if(rush){
+    const left=rush.to-day+1;
+    title.textContent='DAY '+day+' · '+rush.name.toUpperCase()+' ×'+rush.factor+' · '+(left===1?'LAST DAY':left+' DAYS');
+    if(day===rush.from){
+      const headline=document.createElement('strong');
+      headline.textContent=rush.headline;
+      area.insertBefore(headline,windowEl);
+    }
+  }
+  const news=rush?.from===day?rush.headline+'. ':'';
+  area.setAttribute('aria-label',title.textContent+'. '+news+(quiet?'Quiet market':hits.map(describe).join(', '))+'. Tap to skip.');
+  timers.push(setTimeout(close,rush?.from===day ? 3800 : quiet ? 520 : quick ? 850 : 1320+Math.min(hits.length-1,5)*180));
   return close;
 }

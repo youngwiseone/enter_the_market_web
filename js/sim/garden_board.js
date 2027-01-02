@@ -38,7 +38,8 @@ const commonGold = {
   7:8800, 9:11500, 10:15000, 17:19000, 1:24000, 11:29500, 13:36000,
   16:42500, 8:50000, 18:59000, 19:69000, 20:80000, 21:93000, 22:108000,
   23:125000, 24:145000, 25:168000, 26:195000, 27:226000, 28:262000,
-  29:304000, 30:353000, 31:410000
+  29:304000, 30:353000, 31:410000,
+  36:490000, 37:600000, 38:735000, 39:900000, 40:1120000, 41:1430000, 42:1800000, 43:2300000, 44:2900000, 45:3650000, 46:4650000, 47:5900000, 48:7400000, 49:9250000, 50:11750000, 51:15100000, 52:19000000, 53:25300000, 54:33000000
 };
 
 export function gardenScale(item){
@@ -64,9 +65,12 @@ export function seedPrice(item,level,ladder) {
 
 // Show recorded market days at this crop's current grade and farm multiplier.
 // The final point always matches settlement, including the unrounded market tick.
-export function chartPoints(history, day, quote) {
-  const mult = quote.quote.saleMultiplier;
+export function chartPoints(history, day, quote,rushes=[]) {
+  const mult = quote.quote.saleMultiplier/(quote.frenzy||1);
   const points = (history || []).filter(e => e.day < day && Number.isFinite(e.prices?.[quote.itemId]))
-    .slice(-9).map(e => ({ day:e.day, price:e.prices[quote.itemId] * mult }));
+    .slice(-9).map(e=>{
+      const event=rushes.find(r=>r.id===quote.itemId && e.day>=r.from && e.day<=r.to);
+      return {day:e.day, price:e.prices[quote.itemId]*mult*(event?.factor||1)};
+    });
   return [...points, { day, price:quote.sellNow }];
 }
